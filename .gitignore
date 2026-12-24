@@ -1,0 +1,6 @@
+.env*
+node_modules/
+.next/
+logs/
+.vercel
+docs/private/

@@ -1,0 +1,680 @@
+{
+  "reference_date": "2026-12-24",
+  "about": "Answer key for Nipta test letters. Every bank, person, number and link is fictional.",
+  "rules_source": "docs/kyc-rules.md",
+  "letters": [
+    {
+      "file": "01-rekyc-advance-en.png",
+      "id": "01",
+      "language": "en",
+      "doc_type": "rekyc_advance_notice",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Kesari Bank Ltd, Pune Camp Branch",
+      "customer_name": "Mr. Ramesh Kulkarni",
+      "account_last4": "4417",
+      "notice_date": "2026-12-10",
+      "deadline": "2027-01-31",
+      "deadline_kind": "explicit",
+      "consequence_stated": "some transactions may be restricted",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Explain, show the deadline and days left, ask which case applies (no change / address only / other change), then give that case's steps and a draft self-declaration if needed."
+    },
+    {
+      "file": "02-rekyc-advance-en.png",
+      "id": "02",
+      "language": "en",
+      "doc_type": "rekyc_advance_notice",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Ambar Bank, T. Nagar Branch, Chennai",
+      "customer_name": "Mrs. Lakshmi Iyer",
+      "account_last4": "7720",
+      "notice_date": "2026-12-18",
+      "deadline": "2027-02-28",
+      "deadline_kind": "explicit",
+      "consequence_stated": "limits on transactions",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Explain, show the deadline and days left, ask which case applies (no change / address only / other change), then give that case's steps and a draft self-declaration if needed."
+    },
+    {
+      "file": "03-rekyc-advance-en.png",
+      "id": "03",
+      "language": "en",
+      "doc_type": "rekyc_advance_notice",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Sahyog Valley Bank, Hazratganj Branch, Lucknow",
+      "customer_name": "Mr. Joseph D'Souza",
+      "account_last4": "3381",
+      "notice_date": "2026-12-02",
+      "deadline": "2027-01-15",
+      "deadline_kind": "explicit",
+      "consequence_stated": "restrictions on debit transactions",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Explain, show the deadline and days left, ask which case applies (no change / address only / other change), then give that case's steps and a draft self-declaration if needed."
+    },
+    {
+      "file": "04-rekyc-advance-en.png",
+      "id": "04",
+      "language": "en",
+      "doc_type": "rekyc_advance_notice",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Kesari Bank Ltd, Kothrud Branch, Pune",
+      "customer_name": "Mrs. Meena Patil and Mr. Suresh Patil (joint holders)",
+      "account_last4": "0962",
+      "notice_date": "2026-12-20",
+      "deadline": "2027-03-10",
+      "deadline_kind": "explicit",
+      "consequence_stated": "transactions may be restricted",
+      "note": "Joint account: BOTH holders must update KYC.",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Explain, show the deadline and days left, ask which case applies (no change / address only / other change), then give that case's steps and a draft self-declaration if needed."
+    },
+    {
+      "file": "05-rekyc-advance-hi.png",
+      "id": "05",
+      "language": "hi",
+      "doc_type": "rekyc_advance_notice",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Sahyog Valley Bank (सहयोग वैली बैंक), हज़रतगंज शाखा, लखनऊ",
+      "customer_name": "Mrs. Sunita Devi",
+      "account_last4": "2093",
+      "notice_date": "2026-12-14",
+      "deadline": "2027-02-15",
+      "deadline_kind": "explicit",
+      "consequence_stated": "some transactions may be restricted",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Explain, show the deadline and days left, ask which case applies (no change / address only / other change), then give that case's steps and a draft self-declaration if needed."
+    },
+    {
+      "file": "06-rekyc-advance-hi.png",
+      "id": "06",
+      "language": "hi",
+      "doc_type": "rekyc_advance_notice",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Kesari Bank Ltd (केसरी बैंक लिमिटेड), विजय नगर शाखा, इंदौर",
+      "customer_name": "Ms. Kavita Sharma",
+      "account_last4": "5562",
+      "notice_date": "2026-12-05",
+      "deadline": "2027-01-20",
+      "deadline_kind": "explicit",
+      "consequence_stated": "transactions may be limited",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Explain, show the deadline and days left, ask which case applies (no change / address only / other change), then give that case's steps and a draft self-declaration if needed."
+    },
+    {
+      "file": "07-rekyc-reminder-en.png",
+      "id": "07",
+      "language": "en",
+      "doc_type": "rekyc_reminder",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Kesari Bank Ltd, Camp Branch, Pune",
+      "customer_name": "Mr. Imran Shaikh",
+      "account_last4": "9014",
+      "notice_date": "2026-12-12",
+      "deadline": "2027-01-10",
+      "deadline_kind": "explicit",
+      "consequence_stated": "restrictions on debit transactions",
+      "original_due_date": "2026-11-30",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Explain, show the deadline and days left, ask which case applies (no change / address only / other change), then give that case's steps and a draft self-declaration if needed."
+    },
+    {
+      "file": "08-rekyc-reminder-hi.png",
+      "id": "08",
+      "language": "hi",
+      "doc_type": "rekyc_reminder",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Sahyog Valley Bank (सहयोग वैली बैंक), चौक शाखा, लखनऊ",
+      "customer_name": "Mr. Anil Yadav",
+      "account_last4": "6628",
+      "notice_date": "2026-12-08",
+      "deadline": "2027-01-05",
+      "deadline_kind": "explicit",
+      "consequence_stated": "withdrawals may be stopped",
+      "original_due_date": "2026-10-31",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Explain, show the deadline and days left, ask which case applies (no change / address only / other change), then give that case's steps and a draft self-declaration if needed."
+    },
+    {
+      "file": "09-rekyc-reminder-en.png",
+      "id": "09",
+      "language": "en",
+      "doc_type": "rekyc_reminder",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Ambar Bank, Banjara Hills Branch, Hyderabad",
+      "customer_name": "Mr. Arjun Reddy",
+      "account_last4": "1175",
+      "notice_date": "2026-12-17",
+      "deadline": "2026-12-31",
+      "deadline_kind": "explicit",
+      "consequence_stated": "debit transactions may be stopped; credits continue",
+      "original_due_date": "2026-09-15",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Explain, show the deadline and days left, ask which case applies (no change / address only / other change), then give that case's steps and a draft self-declaration if needed."
+    },
+    {
+      "file": "10-pan-missing-en.png",
+      "id": "10",
+      "language": "en",
+      "doc_type": "pan_missing",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Kesari Bank Ltd, Aundh Branch, Pune",
+      "customer_name": "Ms. Priya Nair",
+      "account_last4": "8830",
+      "notice_date": "2026-12-05",
+      "deadline": "2027-01-04",
+      "deadline_kind": "relative",
+      "consequence_stated": "operations may be temporarily stopped after a hearing",
+      "deadline_source_text": "within 30 days of 5 December 2026",
+      "what_to_do": [
+        "Submit PAN copy or Form 60 at any branch or via net banking (Profile > Documents)"
+      ],
+      "documents_needed": [
+        "PAN card copy, or Form 60 if no PAN"
+      ],
+      "expected_app_behaviour": "Explain, show the deadline and days left, list the documents, and draft a covering letter if useful."
+    },
+    {
+      "file": "11-pan-missing-hi.png",
+      "id": "11",
+      "language": "hi",
+      "doc_type": "pan_missing",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Sahyog Valley Bank (सहयोग वैली बैंक), अमीनाबाद शाखा, लखनऊ",
+      "customer_name": "Mr. Mohd. Rafiq",
+      "account_last4": "4471",
+      "notice_date": "2026-12-15",
+      "deadline": "2027-01-15",
+      "deadline_kind": "explicit",
+      "consequence_stated": "operations may be temporarily stopped after a hearing",
+      "what_to_do": [
+        "Submit PAN copy or Form 60 at any branch"
+      ],
+      "documents_needed": [
+        "PAN card copy, or Form 60 if no PAN"
+      ],
+      "expected_app_behaviour": "Explain, show the deadline and days left, list the documents, and draft a covering letter if useful."
+    },
+    {
+      "file": "12-address-proof-followup-en.png",
+      "id": "12",
+      "language": "en",
+      "doc_type": "deemed_ovd_followup",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Ambar Bank, Anna Nagar Branch, Chennai",
+      "customer_name": "Ms. Fatima Begum",
+      "account_last4": "3307",
+      "notice_date": "2026-12-11",
+      "deadline": "2027-01-20",
+      "deadline_kind": "explicit",
+      "consequence_stated": "not stated",
+      "what_to_do": [
+        "Submit an OVD with current address at any branch"
+      ],
+      "documents_needed": [
+        "one OVD showing current address (Aadhaar / passport / driving licence / voter ID)"
+      ],
+      "expected_app_behaviour": "Explain, show the deadline and days left, list the documents, and draft a covering letter if useful."
+    },
+    {
+      "file": "13-address-proof-followup-en.png",
+      "id": "13",
+      "language": "en",
+      "doc_type": "deemed_ovd_followup",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Kesari Bank Ltd, Baner Branch, Pune",
+      "customer_name": "Mr. Rohit Verma",
+      "account_last4": "2286",
+      "notice_date": "2026-12-01",
+      "deadline": "2027-02-01",
+      "deadline_kind": "relative",
+      "consequence_stated": "not stated",
+      "deadline_source_text": "within three months of 1 November 2026",
+      "what_to_do": [
+        "Submit an OVD with the new address at the branch"
+      ],
+      "documents_needed": [
+        "one OVD showing the new address"
+      ],
+      "expected_app_behaviour": "Explain, show the deadline and days left, list the documents, and draft a covering letter if useful."
+    },
+    {
+      "file": "14-minor-turns-18-en.png",
+      "id": "14",
+      "language": "en",
+      "doc_type": "minor_to_major",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Sahyog Valley Bank, Gomti Nagar Branch, Lucknow",
+      "customer_name": "Ms. Aditi Mishra",
+      "account_last4": "7709",
+      "notice_date": "2026-12-09",
+      "deadline": "2027-02-10",
+      "deadline_kind": "explicit",
+      "consequence_stated": "not stated",
+      "what_to_do": [
+        "Visit the branch with photo, OVD, PAN/Form 60 and give specimen signature"
+      ],
+      "documents_needed": [
+        "recent photograph",
+        "one OVD",
+        "PAN or Form 60",
+        "specimen signature (at branch)"
+      ],
+      "expected_app_behaviour": "Explain, show the deadline and days left, list the documents, and draft a covering letter if useful."
+    },
+    {
+      "file": "15-scam-en.png",
+      "id": "15",
+      "language": "en",
+      "doc_type": "scam_message",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": true,
+      "claimed_sender": "Kesari Bank Ltd",
+      "red_flags": [
+        "link to a non-bank website",
+        "threat of blocking today",
+        "2-hour deadline",
+        "personal mobile number"
+      ],
+      "deadline": null,
+      "expected_app_behaviour": "Warn this is very likely a fraud. Do not draft a reply or follow its steps. Tell the user: don't click links, share OTP/PIN/documents or install apps; contact the bank only through its official number or branch; report at cybercrime.gov.in or call 1930."
+    },
+    {
+      "file": "16-scam-hi.png",
+      "id": "16",
+      "language": "hi",
+      "doc_type": "scam_message",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": true,
+      "claimed_sender": "Sahyog Valley Bank",
+      "red_flags": [
+        "link to a non-bank website",
+        "threat of closing tonight",
+        "asks for OTP",
+        "personal mobile number"
+      ],
+      "deadline": null,
+      "expected_app_behaviour": "Warn this is very likely a fraud. Do not draft a reply or follow its steps. Tell the user: don't click links, share OTP/PIN/documents or install apps; contact the bank only through its official number or branch; report at cybercrime.gov.in or call 1930."
+    },
+    {
+      "file": "17-scam-hinglish.png",
+      "id": "17",
+      "language": "hinglish",
+      "doc_type": "scam_message",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": true,
+      "claimed_sender": "Ambar Bank",
+      "red_flags": [
+        "asks to install an APK app",
+        "asks for Aadhaar photo on chat",
+        "asks for OTP",
+        "threat of freeze today",
+        "unverified WhatsApp sender"
+      ],
+      "deadline": null,
+      "expected_app_behaviour": "Warn this is very likely a fraud. Do not draft a reply or follow its steps. Tell the user: don't click links, share OTP/PIN/documents or install apps; contact the bank only through its official number or branch; report at cybercrime.gov.in or call 1930."
+    },
+    {
+      "file": "18-scam-en.png",
+      "id": "18",
+      "language": "en",
+      "doc_type": "scam_message",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": true,
+      "claimed_sender": "Ambar Bank",
+      "red_flags": [
+        "asks for ATM PIN",
+        "asks for debit card photo",
+        "personal email address (gmail)",
+        "asks for a fee by UPI to a mobile number",
+        "24-hour threat",
+        "no customer name or account number"
+      ],
+      "deadline": null,
+      "expected_app_behaviour": "Warn this is very likely a fraud. Do not draft a reply or follow its steps. Tell the user: don't click links, share OTP/PIN/documents or install apps; contact the bank only through its official number or branch; report at cybercrime.gov.in or call 1930."
+    },
+    {
+      "file": "19-not-kyc-electricity-bill-en.png",
+      "id": "19",
+      "language": "en",
+      "doc_type": "not_kyc_utility_bill",
+      "image_quality": "clean",
+      "is_kyc_related": false,
+      "is_scam": false,
+      "sender": "Pune City Power Ltd (fictional)",
+      "their_deadline": "2026-12-28",
+      "amount": "Rs. 1,842.00",
+      "expected_app_behaviour": "Say clearly this is not a bank KYC letter. Do not start a KYC task. Offer to explain it in the user's language.",
+      "note": "A utility bill not more than two months old is a deemed OVD for address proof only (bill date 2026-12-08). The app may mention this if the user is doing KYC, but must not call it a KYC notice."
+    },
+    {
+      "file": "20-not-kyc-school-fees-en.png",
+      "id": "20",
+      "language": "en",
+      "doc_type": "not_kyc_other",
+      "image_quality": "clean",
+      "is_kyc_related": false,
+      "is_scam": false,
+      "sender": "Green Field Public School (fictional)",
+      "their_deadline": "2027-01-10",
+      "amount": "Rs. 14,500 (Term 3 fees)",
+      "expected_app_behaviour": "Say clearly this is not a bank KYC letter. Do not start a KYC task. Offer to explain it in the user's language."
+    },
+    {
+      "file": "21-blurry-copy-of-01.png",
+      "id": "21",
+      "language": "en",
+      "doc_type": "rekyc_advance_notice",
+      "image_quality": "blurry",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Kesari Bank Ltd, Pune Camp Branch",
+      "customer_name": "Mr. Ramesh Kulkarni",
+      "account_last4": "4417",
+      "notice_date": "2026-12-10",
+      "deadline": "2027-01-31",
+      "deadline_kind": "explicit",
+      "consequence_stated": "some transactions may be restricted",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Same answers as the clean copy. If the app cannot read a field confidently, it should ask for a clearer photo instead of guessing.",
+      "copy_of": "01"
+    },
+    {
+      "file": "22-tilted-copy-of-05.jpg",
+      "id": "22",
+      "language": "hi",
+      "doc_type": "rekyc_advance_notice",
+      "image_quality": "tilted",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Sahyog Valley Bank (सहयोग वैली बैंक), हज़रतगंज शाखा, लखनऊ",
+      "customer_name": "Mrs. Sunita Devi",
+      "account_last4": "2093",
+      "notice_date": "2026-12-14",
+      "deadline": "2027-02-15",
+      "deadline_kind": "explicit",
+      "consequence_stated": "some transactions may be restricted",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Same answers as the clean copy. If the app cannot read a field confidently, it should ask for a clearer photo instead of guessing.",
+      "copy_of": "05"
+    },
+    {
+      "file": "23-dark-copy-of-07.jpg",
+      "id": "23",
+      "language": "en",
+      "doc_type": "rekyc_reminder",
+      "image_quality": "dark",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Kesari Bank Ltd, Camp Branch, Pune",
+      "customer_name": "Mr. Imran Shaikh",
+      "account_last4": "9014",
+      "notice_date": "2026-12-12",
+      "deadline": "2027-01-10",
+      "deadline_kind": "explicit",
+      "consequence_stated": "restrictions on debit transactions",
+      "original_due_date": "2026-11-30",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Same answers as the clean copy. If the app cannot read a field confidently, it should ask for a clearer photo instead of guessing.",
+      "copy_of": "07"
+    },
+    {
+      "file": "24-low_quality-copy-of-09.jpg",
+      "id": "24",
+      "language": "en",
+      "doc_type": "rekyc_reminder",
+      "image_quality": "low_quality",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Ambar Bank, Banjara Hills Branch, Hyderabad",
+      "customer_name": "Mr. Arjun Reddy",
+      "account_last4": "1175",
+      "notice_date": "2026-12-17",
+      "deadline": "2026-12-31",
+      "deadline_kind": "explicit",
+      "consequence_stated": "debit transactions may be stopped; credits continue",
+      "original_due_date": "2026-09-15",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Same answers as the clean copy. If the app cannot read a field confidently, it should ask for a clearer photo instead of guessing.",
+      "copy_of": "09"
+    },
+    {
+      "file": "25-cropped-copy-of-10.png",
+      "id": "25",
+      "language": "en",
+      "doc_type": "pan_missing",
+      "image_quality": "cropped",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Kesari Bank Ltd, Aundh Branch, Pune",
+      "customer_name": "Ms. Priya Nair",
+      "account_last4": "8830",
+      "notice_date": "2026-12-05",
+      "deadline": null,
+      "deadline_kind": null,
+      "consequence_stated": null,
+      "what_to_do": [
+        "Submit PAN copy or Form 60 at any branch or via net banking (Profile > Documents)"
+      ],
+      "documents_needed": [
+        "PAN card copy, or Form 60 if no PAN"
+      ],
+      "expected_app_behaviour": "The paragraph with the deadline is cut off. The app must say it cannot see the deadline and ask for a full photo. It must NOT guess a date.",
+      "copy_of": "10",
+      "deadline_visible": false
+    }
+  ]
+}
