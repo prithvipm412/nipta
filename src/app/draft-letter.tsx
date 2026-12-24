@@ -55,24 +55,26 @@ const TEXT = {
 export function DraftLetter({
   facts,
   planCase,
-  name,
+  details,
+  onDetails,
   language,
   title,
 }: {
   facts: Facts;
   planCase: PlanCase | null;
-  name: string;
+  /** Kept by the parent, so going back and forth between screens loses nothing. */
+  details: DraftDetails;
+  onDetails: (details: DraftDetails) => void;
   language: Language;
   title: (text: string) => ReactNode;
 }) {
-  const [details, setDetails] = useState<DraftDetails>({ name, last4: "", address: "", change: "", id: null, pan: null });
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   const t = TEXT[language];
   const kind = draftKind(facts.docType, planCase);
   if (!kind) return null;
 
   const set = (change: Partial<DraftDetails>) => {
-    setDetails((old) => ({ ...old, ...change }));
+    onDetails({ ...details, ...change });
     setStatus("idle");
   };
   const { text } = draftLetter({ kind, sender: facts.sender, details, language, today: todayInIndia() });

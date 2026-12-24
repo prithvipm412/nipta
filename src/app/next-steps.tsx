@@ -5,7 +5,7 @@ import { daysBetween, formatDate, todayInIndia } from "@/lib/dates";
 import { explain } from "@/lib/explain";
 import type { Facts, Language } from "@/lib/facts";
 import { needsCase, PLAN_CASES, planFor, type Line, type PlanCase } from "@/lib/rules";
-import { draftKind } from "@/lib/draft";
+import { draftKind, type DraftDetails } from "@/lib/draft";
 import { DraftLetter } from "./draft-letter";
 import { Practice } from "./practice";
 import { card, primary, secondary } from "./styles";
@@ -65,6 +65,8 @@ export function NextSteps({ facts, names, onStartAgain }: { facts: Facts; names:
   const [language, setLanguage] = useState<Language>("en");
   const [screen, setScreen] = useState<"explain" | "case" | "plan" | "draft" | "practice">("explain");
   const [planCase, setPlanCase] = useState<PlanCase | null>(null);
+  // Only in memory: it goes when the page closes or another letter is started.
+  const [details, setDetails] = useState<DraftDetails>({ name: names[0] ?? "", last4: "", address: "", change: "", id: null, pan: null });
   const heading = useRef<HTMLHeadingElement>(null);
   const t = TEXT[language];
   const asksCase = needsCase(facts.docType);
@@ -134,7 +136,7 @@ export function NextSteps({ facts, names, onStartAgain }: { facts: Facts; names:
   } else if (screen === "draft") {
     body = (
       <>
-        <DraftLetter facts={facts} planCase={asksCase ? planCase : null} name={names[0] ?? ""} language={language} title={title} />
+        <DraftLetter facts={facts} planCase={asksCase ? planCase : null} details={details} onDetails={setDetails} language={language} title={title} />
         <button type="button" className={secondary} onClick={() => setScreen("practice")}>
           {t.toPractice}
         </button>
