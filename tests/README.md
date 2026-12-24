@@ -49,6 +49,10 @@ If a new recording fails here, Sarvam read the letter wrongly. Don't edit the re
 
 Puts 30 invented documents, fees, dates and consequences into the explanation and every version of the letter to the bank, in English and Hindi. If any of them is used, the check fails. Add new ones here when you think of them. If Sarvam starts writing any other text shown to users, test it here too.
 
+## The voice practice: `tests/eval/practice-lines.test.ts`
+
+Lists every line the clerk and the feedback can say, for every possible set of answers. The check fails if one states a date, fee or consequence, or names a document that isn't in `docs/kyc-rules.md`. If a rule changes, update the allowed names in this file.
+
 ## Held-out messages
 
 The eval also runs 15 text messages through the app's own scam check, as if the model had noticed nothing. They show whether the check works on wording it wasn't built around.
