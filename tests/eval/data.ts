@@ -15,7 +15,9 @@ const letterSchema = z.object({
   is_scam: z.boolean(),
   sender: z.string().optional(),
   claimed_sender: z.string().optional(),
+  notice_date: z.string().optional(),
   deadline: z.string().nullish(),
+  deadline_kind: z.enum(["explicit", "relative"]).nullish(),
   their_deadline: z.string().optional(),
   deadline_source_text: z.string().optional(),
 });
@@ -34,7 +36,6 @@ const fixtureSchema = z.object({
   imageSha256: z.string(),
   source: z.enum(["hand-written", "sarvam"]),
   recordedAt: z.string().nullable(),
-  trap: z.string().optional(),
   ocrText: z.string().min(1),
   // Loose, so a real recording may carry extra fields the app asks for.
   extraction: z.looseObject({

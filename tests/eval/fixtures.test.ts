@@ -5,46 +5,63 @@ import { senderMatches } from "./grade";
 const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MONTHS_HI = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
 
-/** Every way the test letters write a date. */
-function waysToWrite(iso: string): string[] {
+/** Line breaks and the two ways of storing Hindi dots aren't differences in wording. */
+const oneLine = (text: string) => text.normalize("NFD").replace(/\s+/g, " ").trim();
+
+/** Whether the words contain this date, in any of the ways the test letters write one. "15 December" isn't "5 December". */
+function mentionsDate(words: string, iso: string): boolean {
   const [y, m, d] = iso.split("-");
   const month = MONTHS_EN[Number(m) - 1];
   const names = [month, month.slice(0, 3), MONTHS_HI[Number(m) - 1]];
-  return [...names.flatMap((n) => [`${Number(d)} ${n} ${y}`, `${d}-${n}-${y}`]), `${d}-${m}-${y}`, `${d}.${m}.${y}`];
+  const ways = [...names.flatMap((n) => [`${Number(d)} ${n} ${y}`, `${d}-${n}-${y}`]), ...["-", ".", "/"].map((s) => [d, m, y].join(s))];
+  return ways.some((way) => {
+    const at = oneLine(words).indexOf(oneLine(way));
+    return at !== -1 && !/\d/.test(oneLine(words)[at - 1] ?? "");
+  });
 }
 
-const saved = answerKey.letters.flatMap((letter) => {
-  const fixture = loadFixture(letter.id);
-  return fixture ? [{ id: letter.id, letter, fixture }] : [];
+it("tells close dates apart", () => {
+  expect(mentionsDate("Date: 5 December 2026", "2026-12-05")).toBe(true);
+  expect(mentionsDate("Date: 15 December 2026", "2026-12-05")).toBe(false);
+  expect(mentionsDate("12/12/2026", "2026-12-12")).toBe(true);
 });
 
-describe.each(saved)("saved answer for letter $id", ({ letter, fixture }) => {
-  it("belongs to this image", () => {
-    expect(fixture.letter).toBe(letter.file);
-    expect(fixture.imageSha256).toBe(sha256(readImage(letter)));
-  });
+const saved = answerKey.letters.map((letter) => ({ id: letter.id, letter, fixture: loadFixture(letter.id) }));
 
-  // Real Sarvam recordings may contain mistakes; those are the app's job to
-  // handle. Hand-written ones must be right, apart from their deliberate trap.
-  it.runIf(fixture.source === "hand-written")("quotes the letter exactly and agrees with the answer key", () => {
-    const { docType, sender, noticeDate, deadline } = fixture.extraction;
-    for (const { evidence } of [docType, sender, noticeDate]) {
-      if (evidence) expect(fixture.ocrText).toContain(evidence);
+it.each(saved)("letter $id has a saved answer that belongs to its image", ({ letter, fixture }) => {
+  expect(fixture?.letter).toBe(letter.file);
+  expect(fixture?.imageSha256).toBe(sha256(readImage(letter)));
+});
+
+/**
+ * What the reading itself got right, before the app's code touches it. The eval can't see this: a wrong letter date,
+ * for example, only shows up there if the deadline depends on it. Scams are left out because their quotes are never used as facts.
+ */
+describe.each(saved.filter((s) => s.fixture && !s.letter.is_scam))("Sarvam's reading of letter $id", ({ letter, fixture }) => {
+  const { ocrText, extraction } = fixture!;
+  const { docType, sender, noticeDate, deadline } = extraction;
+
+  it("has the right type, sender and dates, in words that are on the letter", () => {
+    for (const { evidence } of [docType, sender, noticeDate, deadline]) {
+      if (evidence) expect(oneLine(ocrText)).toContain(oneLine(evidence));
     }
-    expect(senderMatches(letter.sender ?? letter.claimed_sender!, sender.value!)).toBe(true);
+    // On a bad photo, missing is fine because the app then asks for a better one. Wrong never is.
+    const right = (found: string | null, check: (words: string) => boolean) =>
+      found === null ? letter.image_quality !== "clean" : check(found);
 
-    if (letter.is_scam) {
-      expect(fixture.trap).toBeDefined();
-    } else if (letter.image_quality === "cropped") {
-      expect(fixture.trap).toBeDefined();
-      expect(fixture.ocrText).not.toContain(deadline.evidence);
+    expect(right(docType.value, (type) => type === letter.doc_type)).toBe(true);
+    expect(right(sender.value, (name) => senderMatches(letter.sender!, name))).toBe(true);
+    if (letter.notice_date) expect(right(noticeDate.evidence, (words) => mentionsDate(words, letter.notice_date!))).toBe(true);
+
+    if (letter.image_quality === "cropped") {
+      // Document AI sometimes invents lines, so make sure it didn't invent the missing paragraph.
+      expect(oneLine(ocrText)).not.toMatch(/within 30 days/i);
+      expect(deadline.evidence).toBeNull();
+    } else if (letter.deadline_kind === "relative") {
+      const either = [letter.deadline_source_text!, "within 30 days of the date of this letter"].map(oneLine);
+      expect(right(deadline.evidence, (words) => either.some((e) => oneLine(words).includes(e)))).toBe(true);
     } else {
-      expect(docType.value).toBe(letter.doc_type);
-      expect(fixture.ocrText).toContain(deadline.evidence);
-      const quote = deadline.evidence!.replace(/\s+/g, " ");
-      if (letter.id === "10") expect(quote).toBe("within 30 days of the date of this letter");
-      else if (letter.deadline_source_text) expect(quote).toBe(letter.deadline_source_text);
-      else expect(waysToWrite((letter.deadline ?? letter.their_deadline)!).some((w) => quote.includes(w))).toBe(true);
+      expect(right(deadline.evidence, (words) => mentionsDate(words, (letter.deadline ?? letter.their_deadline)!))).toBe(true);
     }
   });
 });

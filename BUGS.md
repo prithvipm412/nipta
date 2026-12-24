@@ -1,11 +1,8 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `ff1b175` ("Add the code scam check"). Most important first.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `43d2202` ("Use real Sarvam recordings for all 25 letters"). Most important first.
 
-| Code | `npm run check` |
-| --- | --- |
-| `check` branch, with `main` merged up to `8761d73` | 17 of 25. Letters 15–18 are missed scams, 21–24 aren't recorded |
-| `ff1b175`, tested in a scratch copy | 21 of 25. All four scams caught, 21–24 aren't recorded |
+`npm run check` on that code: **25 of 25 letters pass, all with real Sarvam recordings.** The gate is still red because 3 of the 10 held-out messages fail (item 7).
 
 ## For the Builder
 
@@ -64,7 +61,7 @@ The first two matter most: net banking and ATMs are real ways to update KYC (rul
 
 - **Where:** `src/lib/plain-text.ts` removes anything that looks like `<...>`.
 - **Reproduce:** `plainText("Update here: <http://kesari-kyc.example/login>")` returns `Update here: `.
-- **Why it matters:** Markdown often writes links that way, and the app asks Sarvam for Markdown. I haven't seen Sarvam do it. The live recordings of 15 and 16 will show.
+- **How likely:** low. In the real recordings of 15 and 16 Sarvam wrote the links without brackets, so they survived. Other messages, or email addresses in brackets, may differ.
 - **Fix:** keep the address and remove only the angle brackets.
 
 ### 6. Some paid calls are repeated or not logged
@@ -78,16 +75,35 @@ Tested with fake replies, no credit spent. All in `src/lib/sarvam.ts`.
 
 On `ff1b175`, 7 of 10 pass. H03, H07 and H10 fail. The wording is kept from the Builder on purpose, so please don't open the file. See "Held-out messages" in `tests/README.md`. Fixing 2 and 3 above in a general way should help.
 
-### 8. Small things
+### 8. Real bank names lose their first word on Hindi letters
+
+- **Where:** `withoutLogo` in `src/lib/read-letter.ts`, new in `43d2202`. It drops any 2–4 capital letters before a Hindi name, taking them for a logo.
+- **Reproduce:** the sender `HDFC बैंक लिमिटेड` becomes `बैंक लिमिटेड`, and `SBI बैंक, चौक शाखा` becomes `बैंक, चौक शाखा`. UCO and others go the same way.
+- **Fix:** keep the capitals when the next word is `बैंक`. The logo in the test letters (`SV सहयोग वैली बैंक`) will still be dropped.
+
+### 9. Phone numbers read from a photo can be wrong
+
+- **Seen in the real recording of letter 24** (low quality): the branch number 040-0000-1175 was read as `040-0001-1175`, and customer care 044-0000-7720 as `644-2009-7726`. Sarvam also made up a line of text at the bottom.
+- **No harm yet:** the app doesn't show phone numbers. It matters for steps 3 to 5.
+- **Rule 5 in section 5 won't catch it**, because the wrong number really is in the text we hold. Don't show a phone number taken from a photo unless the user has checked it against the letter.
+
+### 10. Small things
 
 - Tailwind (`tailwindcss`, `@tailwindcss/turbopack`) isn't in the fixed stack, and no commit says why it was added (section 3). Tell the owner why.
 - Deadlines with the number in words above twelve ("within thirty days") come out as unknown. That's safe, but it asks for a new photo of a clear letter.
 
-## Recordings still needed
+## Fixed since the last review
 
-- **21–24:** no saved answers, so they show as NOT TESTED. They need one live recording each.
-- **02–20 and 25:** still hand-written. They test the app's logic, not Sarvam's reading.
-- **01:** the real recording exists in `src/data/samples/01.json`, but the eval still uses the hand-written `tests/fixtures/01.json`. The Checker will swap it. The real one gives the right answers.
+- All 25 letters are recorded from Sarvam, including the bad photos 21–24. I compared every recording with Sarvam's raw replies: none was edited.
+- The code scam check catches letters 15–18.
+
+## The 25 skipped tests
+
+The Builder didn't change them. The Checker's own test was set to skip real recordings, so it switched itself off when they arrived.
+
+- **21 restored** (01–14 and 19–25). They now check Sarvam's real readings, and all pass.
+- **4 retired** (15–18). They only checked the typed answers. The Builder's tests in `src/lib/read-letter.test.ts` do this job better: with the scam check switched off, all four fail as they should.
+- **A flaw fixed:** the old test accepted "15 December" where the answer was "5 December".
 
 ## Checked and fine
 
