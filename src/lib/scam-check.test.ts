@@ -79,4 +79,5 @@ it("isn't fooled by safety advice placed in front of a request", () => {
 describe("wider set of made-up messages", () => {
   const scams = Object.entries(examples.scam).flatMap(([rule, list]) => list.map((text) => [rule, text]));
   it.each(scams)("%s: %s", (rule, text) => expect(flags(text)).toContain(rule));
+  it.each(examples.genuine)("genuine: %s", (text) => expect(findScamFlags(text)).toEqual([]));
 });

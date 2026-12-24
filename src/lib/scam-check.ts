@@ -17,9 +17,18 @@ const ADVICE_WORDS =
 const NEVER = "\\b(?:never|not|don['’]t)\\s+(?:ever\\s+|to\\s+)?";
 const WORDS = `(?:[\\s,/]+(?:${ADVICE_WORDS})\\b)*`;
 const SAFETY_ADVICE = [
+  new RegExp(`${NEVER}(?:call|phone|contact|message|e-?mail|text|sms)\\b${WORDS}\\s+(?:to\\s+)?(?:ask|request)(?:ing)?\\b${WORDS}(?:\\s+send you${WORDS})?`, "g"),
+  new RegExp(`${NEVER}(?:respond|reply|react|answer)\\s+to\\b${WORDS}\\s+(?:asking|requesting|claiming|that ask|which ask)${REST}`, "g"),
+  new RegExp(`${NEVER}sends?(?:\\s+(?:you|any|out|sms|or|and))*\\s+links?\\b${WORDS}`, "g"),
   new RegExp(`${NEVER}(?:asks?|request|share|disclose|reveal|give|tell|click|open|install|download|scan|make|pay|transfer)\\b${WORDS}`, "g"),
+  // Warnings about fraud: "scammers send fake links", "messages saying your account is blocked are fake".
+  new RegExp(`\\b(?:scammers?|fraudsters?|cheats|criminals|fake (?:kyc|links?|messages?|calls?|sms|apps?))\\b${REST}`, "g"),
+  new RegExp(`\\b(?:messages?|calls?|links?|sms|e-?mails?)\\b(?:(?!${STOP}).){0,100}\\b(?:are|is) (?:fake|fraud|scams?|false)\\b`, "g"),
+  new RegExp(`\\b(?:beware|be (?:careful|alert|aware|cautious|wary)|stay alert|avoid)\\b(?:(?!${STOP}).){0,60}\\b(?:who|that|which|asking|claiming|pretending)\\b${REST}`, "g"),
+  new RegExp(`\\bignore\\b(?:(?!${STOP}).){0,60}\\b(?:asking|that ask|which ask|requesting|claiming)\\b${REST}`, "g"),
   /कभी(?: भी)?(?:(?!भेज|बता|।|[.!?]).){0,150}? (?:नहीं|नही|न) (?:माँग|मांग|पूछ|कहत|भेजत)\S*/g,
   /(?:otp|pin|cvv|ओटीपी|पिन|पासवर्ड|लिंक|ऐप|link|app)(?:(?!भेज|।|[.!?]).){0,80}? (?:(?:साझा|शेयर|क्लिक|इंस्टॉल|डाउनलोड) (?:न|ना|मत|नहीं) कर|(?:न|ना|मत) (?:बता|दें|दे|खोल))\S*/g,
+  /\b(?:otp|pin|cvv|password|link|app)\b(?:(?!bhej|[.!?]).){0,60}? (?:na|mat|nahi|nahin) (?:bata|share|click|de|den|dein|khol|install|download|kar)\w*/g,
   /\bkabhi(?: bhi)?(?:(?!bhej|bata|[.!?]).){0,100}? (?:nahi|nahin|na) (?:mang|maang|puch)\S*/g,
 ];
 
