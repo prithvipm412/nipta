@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import examples from "./scam-check.examples.json";
 import { findScamFlags } from "./scam-check";
 
 const flags = (text: string) => findScamFlags(text).join(" ");
@@ -24,6 +25,19 @@ describe("each hard flag on its own", () => {
     ["आपका खाता आज रात 12 बजे बंद हो जाएगा", "rushes"],
     ["Aaj update nahi hua toh account freeze ho jayega", "rushes"],
     ["+91 98000 41762\nText Message · Today\nDear Customer, your KYC is pending.", "mobile"],
+    ["Update your KYC here: http://kesaribank-help.example", "link"],
+    ["Update your KYC at www.kesari-customer-help.example to keep your account active", "link"],
+    ["Complete your KYC today to continue using your account", "rushes"],
+    ["Your KYC must be completed tonight", "rushes"],
+    ["Your account will be blocked within two hours", "rushes"],
+    ["KYC आज ही पूरा करें", "rushes"],
+    ["Enter your OTP and card number to finish KYC", "OTP"],
+    ["KYC ke liye OTP dena hoga", "OTP"],
+    ["KYC ke liye aapka ATM PIN chahiye", "OTP"],
+    ["Reply from your email to ambar.kyc@gmail.com", "personal email"],
+    ["KYC fee Rs. 99, pay to 9800012345@ptyes", "UPI"],
+    ["Pay Rs. 10 on PhonePe or Google Pay to update KYC", "UPI"],
+    ["Ambar Bank KYC Dept\nonline\n+91 98000 41762\nYour KYC is pending.", "mobile"],
   ])("%s", (text, expected) => expect(flags(text)).toContain(expected));
 });
 
@@ -43,10 +57,26 @@ describe("genuine wording stays clear", () => {
     "Your acknowledgement will reach you within 24 hours",
     "VM-KESARI\nText Message · Today\nYour KYC update is due by 31 January 2027. Your account may be closed later.",
     "We will write to your registered email ramesh@gmail.com",
+    "Log in to net banking with your user ID and password and submit the self-declaration under Services.",
+    "Insert your debit card at any Kesari Bank ATM and submit the self-declaration.",
+    "Submit the self-declaration at any ATM using your debit card and PIN.",
+    "Your KYC will be updated within 48 hours of submitting the documents.",
+    "Beware of fraudsters who ask you to share your OTP or PIN.",
+    "Please do not respond to calls or emails asking you to share your password.",
+    "Bank staff will never call you to ask for your PIN or send you links.",
+    "Your KYC was updated today. No action is needed.",
+    "Submit the form at T.Nagar Branch.",
+    "To,\nMr. Ramesh Kulkarni\n98000 41762\nYour KYC is due.",
   ])("%s", (text) => expect(findScamFlags(text)).toEqual([]));
 });
 
 it("isn't fooled by safety advice placed in front of a request", () => {
   expect(flags("The Bank never asks for your OTP but please send your OTP now")).toContain("OTP");
+  expect(flags("Beware of fraudsters who call you, but please share your OTP with this number")).toContain("OTP");
   expect(flags("Never share your PIN with anyone. Reply with your PIN to continue")).toContain("OTP");
+});
+
+describe("wider set of made-up messages", () => {
+  const scams = Object.entries(examples.scam).flatMap(([rule, list]) => list.map((text) => [rule, text]));
+  it.each(scams)("%s: %s", (rule, text) => expect(flags(text)).toContain(rule));
 });
