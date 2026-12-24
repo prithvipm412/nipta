@@ -34,12 +34,17 @@ export function isInLetter(letter: string, evidence: string | null): evidence is
   return false;
 }
 
-/** Document AI reads a round logo as text: "KB Kesari Bank Ltd". Drops it only when it's the initials of the name, or Latin before a Hindi name. */
+const HINDI_INITIALS: Record<string, string> = {
+  A: "अआऐ", B: "बभ", C: "कचसछ", D: "दडधढ", E: "एइई", F: "फ", G: "गजघ", H: "ह", I: "इईआ", J: "जझ", K: "कख", L: "ल",
+  M: "म", N: "न", O: "ओऑ", P: "पफ", R: "र", S: "सशष", T: "तटथठ", U: "उऊय", V: "व", W: "व", Y: "य", Z: "ज",
+};
+
+/** Document AI reads a round logo as text: "KB Kesari Bank Ltd". Drops it only when it's the initials of the name, so "HDFC बैंक" stays whole. */
 function withoutLogo(sender: string): string {
   const [logo, ...name] = sender.split(/\s+/);
-  if (!/^[A-Z]{2,4}$/.test(logo) || name.length < 2) return sender;
-  const initials = name.slice(0, logo.length).map((w) => w[0]).join("");
-  return initials === logo || /^[\u0900-\u097F]/.test(name[0]) ? sender.slice(logo.length).trim() : sender;
+  if (!/^[A-Z]{2,4}$/.test(logo) || name.length < logo.length) return sender;
+  const isLogo = [...logo].every((letter, i) => name[i][0] === letter || HINDI_INITIALS[letter]?.includes(name[i][0]));
+  return isLogo ? sender.slice(logo.length).trim() : sender;
 }
 
 function checkedSender(letter: string, { value, evidence }: Extraction["sender"]): string | null {

@@ -71,6 +71,11 @@ it.each([
   ["KB Kesari Bank Ltd", "Kesari Bank Ltd"],
   ["SV सहयोग वैली बैंक", "सहयोग वैली बैंक"],
   ["DCB Bank Ltd", "DCB Bank Ltd"],
+  ["KB केसरी बैंक लिमिटेड", "केसरी बैंक लिमिटेड"],
+  ["HDFC बैंक लिमिटेड", "HDFC बैंक लिमिटेड"],
+  ["SBI बैंक, चौक शाखा", "SBI बैंक, चौक शाखा"],
+  ["UCO बैंक", "UCO बैंक"],
+  ["AU स्मॉल फाइनेंस बैंक", "AU स्मॉल फाइनेंस बैंक"],
 ])("cleans the logo from %s", (sender, expected) => {
   const answer = { ...found, sender: { value: sender, evidence: sender } };
   expect(checkExtraction(`${sender}\n${sample.ocrText}`, answer, today).sender).toBe(expected);
