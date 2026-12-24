@@ -130,6 +130,11 @@ describe("Sarvam's second opinion", () => {
     expect(reading).toMatchObject({ scamResult: "likely", isScam: true, sender: null, deadline: null });
     expect(reading.scamFlags[0]).toContain("telling what you see on your phone");
   });
+  it("counts words that look like advice, when Sarvam says they are the fraud", () => {
+    const text = "Your KYC is on hold. Do not say your OTP loudly to others, hum tak pahunchana kaafi hai.";
+    const reading = withOpinion(clean, text, { verdict: "likely_scam", quotes: ["Do not say your OTP loudly to others, hum tak pahunchana kaafi hai"] });
+    expect(reading).toMatchObject({ scamResult: "likely", isScam: true });
+  });
   it("can never remove a code warning", () => {
     const scam = checkExtraction("Share your OTP to update KYC", found, today);
     expect(withOpinion(scam, "Share your OTP to update KYC", { verdict: "no_signs", quotes: [] })).toEqual(scam);

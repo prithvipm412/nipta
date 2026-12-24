@@ -27,6 +27,18 @@ describe("who is to be told, and what", () => {
   });
 });
 
+// Sarvam isn't asked about a message this short, so the code check has to be enough.
+it.each([
+  ["OTP please", "Your OTP is 482913"],
+  ["Sir OTP aaya?", "OTP valid for 5 minutes"],
+  ["KYC ke liye OTP", "No OTP needed for KYC"],
+  ["Reply with the code.", "Quote the branch code."],
+  ["कोड भेजो", "पिन कोड लिखें"],
+])("a very short request counts: %s | %s", (request, notice) => {
+  expect(asksForCode(request)).toBe(true);
+  expect(findScamFlags(notice)).toEqual([]);
+});
+
 it("a PIN sent by post is not a request for it", () => {
   for (const text of [
     "Your new debit card PIN will arrive by post. Tell us once you receive the card. Never share the PIN.",

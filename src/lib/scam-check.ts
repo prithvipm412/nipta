@@ -167,7 +167,7 @@ function blamesForLink(everything: string): boolean {
   const link = "(?:the|our|this|that|your)\\s+(?:\\w+\\s+)?links?\\b";
   const complaint = `(?<!\\b(?:if|unless|in case) )\\byou(?:['’]ve| have| did| had| still have| still)?\\s?(?:not|n['’]t)\\s+(?:yet\\s+)?(?!(?:get|got|receive|need|have|require|been)\\w*\\b)\\w+\\s+(?:(?:on|to|through|via|using|with|from|by)\\s+)?${link}`;
   const notOpened = "\\b(?:our|the|this|your)\\s+(?:\\w+\\s+)?links?\\s+(?:has|have|was|is)\\s+(?:still\\s+)?not\\s+(?:yet\\s+)?been\\s+(?:yet\\s+)?(?:opened|used|clicked|completed|filled|visited|answered)\\b";
-  const noReply = "\\b(?:not|no|never)\\s+(?:yet\\s+)?(?:(?:received|got|had|seen)\\s+)?(?:\\w+\\s+){0,2}(?:reply|response|answer|action)\\b[^.!?]{0,15}\\blinks?\\b";
+  const noReply = "\\b(?:not|no|never)\\s+(?:yet\\s+)?(?:(?:received|got|had|seen)\\s+)?(?:\\w+\\s+){0,2}(?:reply|response|answer|action)\\b(?:(?!\\b(?:if|when|any)\\b)[^.!?]){0,30}\\b(?:the|our|this|that|your)\\s+(?:\\w+\\s+)?links?\\b";
   if (has(`${complaint}|${notOpened}|${noReply}`).test(everything)) return true;
   return everything.split(/[.!?](?=\s|$)|।/).some((s) => threatensUnless(s, link, "\\w+", "\\blinks?\\b|लिंक"));
 }
@@ -201,7 +201,7 @@ function asksInHinglish(text: string): boolean {
   const code = "(?:\\botp\\b|\\bpin\\b(?! ?code)|\\bpassword\\b|\\bcvv\\b|(?<!pin |ifsc |branch |postal )\\bcode\\b|\\b(?:message|msg|sms|phone|mobile)\\b(?! (?:number|no)\\b)[^.!?]{0,25}(?<!\\b(?:account|customer|phone|mobile|reference|khata|pan|aadhaar) )\\bnumber\\b|\\bnumber\\b[^.!?]{0,15}\\b(?:aa?y[aei]\\w*|mil[aei])\\b|\\bcard number\\b|\\b(?:teen|char|chaar|chhe|che|\\d) (?:ank|digit|number)\\b)";
   const say = "\\b(?:bol(?:o|na|iye|iyega|en|ein|do)?|bata(?:o|na|iye|iyega|yen|yein|do|den|dein)?|suna(?:o|na|iye|do)?|padh(?:o|na|iye|do)?|likh(?:o|na|iye|do)?|bhej(?:o|na|iye|do)?|de ?do|de ?dijiye|dijiye|dedo|(?:share|forward|type) (?:kar|karo|kijiye|karna))\\b";
   const plain = "(?:(?!\\b(?:na|mat|nahi|nahin|nhi|kabhi|koi|kisi|agar|form|patra)\\b)[^.!?।])";
-  return has(`${code}${plain}{0,60}?${say}(?! (?:mat|nahi)\\b)|${say}(?:(?!,)${plain}){0,25}?${code}|(?:\\botp|\\bpin|\\bpassword|\\bcvv|\\bcode)\\b (?:kya|kitna) (?:hai|tha|aaya|aya)\\b`).test(text);
+  return has(`${code}${plain}{0,60}?${say}(?! (?:kar |ke )?(?:mat|nahi)\\b)|${say}(?:(?!,)${plain}){0,25}?${code}|(?:\\botp|\\bpin|\\bpassword|\\bcvv|\\bcode)\\b (?:kya|kitna) (?:hai|tha|aaya|aya)\\b`).test(text);
 }
 
 function asksForSecret(text: string, sentences: string[], message: string): boolean {
@@ -209,14 +209,14 @@ function asksForSecret(text: string, sentences: string[], message: string): bool
   if (wantsTheCode(everything)) return true;
   if (everything.split(/[.!?](?=\s|$)|।/).some((s) => threatensUnless(s, SECRET, "share|give|tell|send|provide|disclose|read|forward|submit|confirm"))) return true;
   // Logging in to net banking or using a card at an ATM is a real way to update KYC, so those don't count.
-  const ownUse = "\\b(?:using|log ?in|sign ?in|insert|swipe|press \\d)\\b|\\bwith your (?:user|customer|debit|atm|registered|card)";
+  const ownUse = "\\b(?:using|log ?in|sign ?in|insert|swipe|press \\d)\\b|\\bwith your (?:user|customer|debit|atm|registered|card)|\\bon the bank['’]s own (?:web ?site|app)\\b";
   const give = "(?:hand over|send|share|give|tell|provide|e-?mail|forward|confirm|submit|whatsapp|attach|upload)";
   const refused = "\\b(?:not|never|no|nor|nobody|cannot|without)\\b|n['’]t\\b";
   const asked = has(
-    `(?<!(?:${refused})[^.!?,;]{0,30})(?<!\\b(?:we|bank|he|she)(?:['’](?:ll|ve)| will| shall| have| has| also| then| now){0,2} )\\b(?:${give}|(?:reply|respond)(?: with)?|enter|type|text|fill|put|write|mention|key in|speak(?: out)?|say|read(?: me| us| out)?)(?:s|ing)?\\b(?:(?!${ownUse}|${refused}).){0,90}?(?:${SECRET})|(?<!(?:${refused})[^.!?,;]{0,30})\\b(?:need|require)s?\\b(?:(?!${ownUse}|${refused}).){0,90}?(?:${SECRET})(?![^.!?]{0,15}\\b(?:log|sign) ?in\\b)`,
+    `(?<!(?:${refused})[^.!?,;]{0,30})(?<!\\b(?:we|bank|he|she)(?:['’](?:ll|ve)| will| shall| have| has| also| then| now){0,2} )\\b(?:${give}|(?:reply|respond)(?: with)?|enter|type|text|fill|put|write|mention|key in|speak(?: out)?|say|read(?: me| us| out)?)(?:s|ing)?\\b(?:(?!${ownUse}|${refused}).){0,90}?(?:${SECRET})(?!\\s+(?:only\\s+)?(?:${ownUse}))|(?<!(?:${refused})[^.!?,;]{0,30})\\b(?:need|require)s?\\b(?:(?!${ownUse}|${refused}).){0,90}?(?:${SECRET})(?![^.!?]{0,15}\\b(?:log|sign) ?in\\b)`,
   );
   const handedOver = has(
-    `(?:${SECRET})[^.!?]{0,45}?(?:\\bready\\b|\\b(?:bhej(?![aei] (?:ja|ga|hai|tha)|enge|ega|t[aei]\\b)|bata)|\\b(?:dena|dijiye|de do|chahiye|share k)|(?<!\\b(?:not|never|no longer) )\\b(?:required|needed)\\b(?! (?:only )?(?:when|if)\\b)|\\bmust be (?:shared|sent|provided)|भेज(?!(?:ा|ी|े) (?:जा|ग|है|था)|ेंगे|ेगा|ता|ते|ती)|बता|बोलिए|बोलो|सुना|पढ\u093c?(?:कर|\\s?के)|दें|दीजिए|देना|चाहिए|साझा|शेयर|डालें|दर्ज कर)`,
+    `(?:${SECRET})[^.!?]{0,45}?(?:(?<!\\b(?:is|are|will be) )\\bready\\b|\\b(?:bhej(?![aei] (?:ja|ga|hai|tha)|enge|ega|t[aei]\\b)|bata)|\\b(?:dena|dijiye|de do|(?<!aapko(?: hi)? pata hona )chahiye|share k)|(?<!\\b(?:not|never|no longer) )\\b(?:required|needed)\\b(?! (?:only )?(?:when|if)\\b)|\\bmust be (?:shared|sent|provided)|भेज(?!(?:ा|ी|े) (?:जा|ग|है|था)|ेंगे|ेगा|ता|ते|ती)|बता|बोलिए|बोलो|सुना|पढ\u093c?(?:कर|\\s?के)|दें|दीजिए|देना|(?<!आपको(?: ही)? पता होना )चाहिए|साझा|शेयर|डालें|दर्ज कर)`,
   );
   if (has(`\\bwhat(?:'s| is| was) (?:the |your )(?:${SECRET})`).test(everything)) return true;
   const inOwnBanking = /\b(?:log ?in to|through|via|using|in|on) (?:\w+ ){0,3}(?:net|internet|mobile) ?banking/.test(everything);

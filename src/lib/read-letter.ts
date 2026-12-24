@@ -122,13 +122,12 @@ function scamReading(scamFlags: string[]): Reading {
 
 /**
  * Adds Sarvam's second opinion. It can raise the warning, never lower it. With no answer the result is "not sure".
- * A "likely" verdict needs words that really are in the message, outside the bank's own safety advice.
+ * A "likely" verdict needs words that really are in the message. They may look like advice: "tell nobody the OTP except me".
  */
 export function withOpinion(reading: Reading, letter: string, opinion: Opinion | null): Reading {
   if (reading.scamResult === "likely") return reading;
   if (opinion?.verdict === "no_signs") return reading;
-  const requests = withoutSafetyAdvice(letter);
-  const quotes = (opinion?.quotes ?? []).filter((quote) => quote.trim().length > 3 && isInLetter(requests, quote));
+  const quotes = (opinion?.quotes ?? []).filter((quote) => quote.trim().length > 3 && isInLetter(letter, quote));
   if (opinion?.verdict === "likely_scam" && quotes.length) return scamReading(quotes.slice(0, 3).map((quote) => `It says: “${quote.replace(/\s+/g, " ").trim()}”`));
   return { ...reading, scamResult: "not-sure" };
 }
