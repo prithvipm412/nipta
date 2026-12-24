@@ -73,7 +73,7 @@ Tested with fake replies, no credit spent. All in `src/lib/sarvam.ts`.
 
 ### 7. Three held-out messages fail
 
-On `ff1b175`, 7 of 10 pass. H03, H07 and H10 fail. The wording is kept from the Builder on purpose, so please don't open the file. See "Held-out messages" in `tests/README.md`. Fixing 2 and 3 above in a general way should help.
+On `43d2202`, 7 of 10 pass. H03, H07 and H10 fail. The wording is kept from the Builder on purpose, so please don't open the file. See "Held-out messages" in `tests/README.md`. Fixing 2 and 3 above in a general way should help.
 
 ### 8. Real bank names lose their first word on Hindi letters
 
