@@ -2,12 +2,29 @@
  * Reads the test letters with the app and compares the answers with
  * test-letters/answer-key.json. See tests/README.md.
  *
- *   npm run eval            all 25 letters, saved answers, costs nothing
+ *   npm run eval            all 25 letters and the held-out messages, costs nothing
  *   npm run eval -- 01 07   only these letters
  */
-import { APP_FILE, loadApp } from "../tests/eval/app-adapter";
+import { APP_FILE, loadApp, loadScamCheck } from "../tests/eval/app-adapter";
 import { answerKey } from "../tests/eval/data";
+import { loadHeldOut, runHeldOut } from "../tests/eval/held-out";
 import { report, runEval } from "../tests/eval/run";
+
+/** Prints only pass or fail, so the messages stay unseen. Returns true if all pass. */
+async function heldOutPasses(): Promise<boolean> {
+  const messages = loadHeldOut();
+  const isScam = await loadScamCheck(answerKey.reference_date);
+  console.log("\nHeld-out messages (scam check, code only)\n");
+  if (!messages || !isScam) {
+    console.log(messages ? "NOT TESTED: the app can't check messages yet" : "NOT TESTED: held-out set not found on this computer");
+    return false;
+  }
+  const results = await runHeldOut(messages, isScam);
+  for (const { id, passed } of results) console.log(`${passed ? "PASS" : "FAIL"}  ${id}`);
+  const passed = results.filter((r) => r.passed).length;
+  console.log(`\n${passed}/${results.length}  Held-out messages`);
+  return passed === results.length;
+}
 
 async function main() {
   const mode = process.env.SARVAM_MODE === "live" ? "live" : "replay";
@@ -28,8 +45,10 @@ async function main() {
   console.log(`\nNipta eval (${mode}), as if today were ${answerKey.reference_date}\n`);
   if (!app) console.log(`The app has no letter-reading step yet: ${APP_FILE} doesn't exist. See tests/README.md.\n`);
   console.log(report(results));
-  console.log(`\n${passed === results.length ? "GATE PASSED" : "GATE NOT PASSED"}: ${passed} of ${results.length} letters pass.\n`);
-  if (passed !== results.length) process.exitCode = 1;
+  const heldOutOk = ids.length > 0 || (await heldOutPasses());
+  const ok = passed === results.length && heldOutOk;
+  console.log(`\n${ok ? "GATE PASSED" : "GATE NOT PASSED"}: ${passed} of ${results.length} letters pass${heldOutOk ? "" : ", and the held-out messages don't all pass"}.\n`);
+  if (!ok) process.exitCode = 1;
 }
 
 main().catch((error) => {

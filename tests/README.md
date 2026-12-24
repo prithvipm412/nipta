@@ -48,6 +48,15 @@ Some are deliberately awkward, and say so in `trap`:
 
 **21–24 have no saved answer on purpose.** How Sarvam copes with a bad photo is what they test, so only a real recording counts. Until then they show as NOT TESTED and the gate stays red.
 
+## Held-out messages
+
+The eval also runs 10 text messages through the app's own scam check, as if the model had noticed nothing. They show whether the check works on wording it wasn't built around.
+
+- They live outside the repo, in `nipta-heldout/messages.json` in the owner's home folder. Without that file they count as NOT TESTED, and the gate doesn't pass.
+- **The Builder must not open that file, or print or log the messages.** Once their wording is known, they stop being a test.
+- The eval prints only the number and PASS or FAIL. To improve a result, make the check better in general, starting from the rules in CLAUDE.md and the examples in BUGS.md.
+- They run only with the full eval, not with `npm run eval -- 01`.
+
 ## How answers are graded (`tests/eval/grade.ts`)
 
 - **Sender:** the bank and branch must both match, in either script. "Ltd", punctuation and order don't matter.

@@ -74,7 +74,11 @@ Tested with fake replies, no credit spent. All in `src/lib/sarvam.ts`.
 - If one status check fails after a photo is submitted, "Try again" submits and pays for the same photo again (₹0.59). Remember the job number and retry the status check.
 - If a chat call times out or its reply has an unexpected shape, nothing goes into `logs/spend.csv`, though Sarvam may have charged. The budget limit then counts too little. Log the reserved estimate when the call is sent, and correct it when the reply arrives.
 
-### 7. Small things
+### 7. Three held-out messages fail
+
+On `ff1b175`, 7 of 10 pass. H03, H07 and H10 fail. The wording is kept from the Builder on purpose, so please don't open the file. See "Held-out messages" in `tests/README.md`. Fixing 2 and 3 above in a general way should help.
+
+### 8. Small things
 
 - Tailwind (`tailwindcss`, `@tailwindcss/turbopack`) isn't in the fixed stack, and no commit says why it was added (section 3). Tell the owner why.
 - Deadlines with the number in words above twelve ("within thirty days") come out as unknown. That's safe, but it asks for a new photo of a clear letter.
