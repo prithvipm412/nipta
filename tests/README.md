@@ -28,7 +28,7 @@ It should be the same function the server route uses, so the eval tests the real
 
 - `ocrText` is the text from Document AI.
 - `extraction` is the JSON from the chat model. The deadline has only `evidence` (the exact words), never a date, because code works out dates.
-- `source` is `hand-written` or `sarvam`.
+- `source` is `sarvam` for a real recording. All 25 are real, recorded on 25 December 2026. If one is ever typed by hand, mark it `hand-written`, and the eval prints a warning.
 
 In replay mode, `src/lib/sarvam.ts` should find them like this, so changing a prompt doesn't break the lookup:
 
@@ -37,16 +37,13 @@ In replay mode, `src/lib/sarvam.ts` should find them like this, so changing a pr
 
 After changing the extraction prompt, record again. Otherwise replay keeps testing the old answers.
 
-## Hand-written answers and their traps
+## Tests of the recordings: `tests/eval/fixtures.test.ts`
 
-There was no Sarvam key when these were made. Letters 01–20 and 25 were typed from the images. They test the app's own logic, not Sarvam's reading. Replace them with real recordings (`source: "sarvam"`).
+- **All 25:** a saved answer exists and belongs to its image. A missing recording fails the check.
+- **The 21 letters that aren't scams:** Sarvam's own reading has the right type, sender, letter date and deadline, in words that are on the letter. On a bad photo a field may be missing, but not wrong. This tells you whether a failure comes from Sarvam's reading or from the app's code.
+- **Scams (15–18):** not included, because their quotes are never used as facts. `src/lib/read-letter.test.ts` checks that the code catches all four even when the model sees nothing. It also checks that an invented deadline on letter 25 is rejected. Please keep those tests: they replace the traps in the old typed answers.
 
-Some are deliberately awkward, and say so in `trap`:
-
-- **15–18:** the model misses the scam, so the code check must catch it.
-- **25:** the model claims deadline words that aren't on the page, so the evidence check must reject them.
-
-**21–24 have no saved answer on purpose.** How Sarvam copes with a bad photo is what they test, so only a real recording counts. Until then they show as NOT TESTED and the gate stays red.
+If a new recording fails here, Sarvam read the letter wrongly. Don't edit the recording to make it pass.
 
 ## Held-out messages
 
