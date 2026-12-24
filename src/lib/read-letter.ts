@@ -17,7 +17,10 @@ export type Reading = {
   deadlineWords: string | null;
   /** The letter's own words for what happens if nothing is done. */
   consequence: string | null;
-  isJoint: boolean;
+  /** Names after a title such as Mr or श्री, for the user to confirm. They never leave the phone after this. */
+  holders: string[];
+  /** The letter talks about joint accounts, so the app asks about a second holder. */
+  mentionsJoint: boolean;
 };
 
 const MIN_TEXT = 40;
@@ -50,6 +53,28 @@ function withoutLogo(sender: string): string {
   return isLogo ? sender.slice(logo.length).trim() : sender;
 }
 
+const TITLE = "(?:Mr|Mrs|Ms|Miss|Dr|Smt|Shri|Sri|Kum|M/s|श्रीमती|श्रीमान|श्री|सुश्री|कुमारी|डॉ)\\.?";
+
+/** The people the letter is addressed to. A guardian or "son of" isn't an account holder. */
+export function accountHolders(letter: string): string[] {
+  const lines = letter.split("\n").map((line) => line.trim().replace(/^(?:to|सेवा में)[\s,:-]+/i, ""));
+  const first = lines.findIndex((line) => new RegExp(`^${TITLE}\\s*\\p{L}`, "iu").test(line));
+  if (first === -1) return [];
+  const address: string[] = [];
+  for (const line of lines.slice(first)) {
+    if (!new RegExp(`^(?:(?:and|&|व|और|एवं)\\s+)?${TITLE}\\s*\\p{L}`, "iu").test(line)) break;
+    address.push(line);
+  }
+  return address
+    .join(" & ")
+    .replace(/\(.*?\)/g, " ")
+    .split(/(?:^|\s)(?:[scwd]\/o|son of|wife of|daughter of|care of|through|guardian|अभिभावक|पुत्र|पुत्री|पत्नी|द्वारा)(?![\p{L}\p{M}])/iu)[0]
+    .split(new RegExp(`\\s*(?:&|,|\\s(?:and|व|और|एवं)\\s)\\s*(?=(?:(?:and|व|और|एवं)\\s+)?${TITLE})`, "iu"))
+    .map((name) => name.replace(/^(?:and|&|व|और|एवं)\s+/i, "").replace(/[\s,&]+$/, "").replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .slice(0, 4);
+}
+
 function checkedSender(letter: string, { value, evidence }: Extraction["sender"]): string | null {
   if (!isInLetter(letter, evidence)) return null;
   const wordsOf = (s: string) => normalise(s).match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
@@ -70,7 +95,8 @@ function scamReading(scamFlags: string[]): Reading {
     needsBetterPhoto: false,
     deadlineWords: null,
     consequence: null,
-    isJoint: false,
+    holders: [],
+    mentionsJoint: false,
   };
 }
 
@@ -102,7 +128,8 @@ export function checkExtraction(letter: string, found: Extraction, today: string
     needsBetterPhoto: !docType || !sender || (isKycType(docType) && !deadline),
     deadlineWords: deadline ? deadlineWords : null,
     consequence: consequence && isInLetter(letter, consequence) ? consequence.replace(/\s+/g, " ").trim() : null,
-    isJoint: /\bjoint\b|संयुक्त/i.test(letter),
+    holders: accountHolders(letter),
+    mentionsJoint: /\bjoint\b|संयुक्त/i.test(letter),
   };
 }
 
@@ -121,7 +148,8 @@ export async function readLetter(input: { image: Uint8Array; mimeType: string; t
       needsBetterPhoto: true,
       deadlineWords: null,
       consequence: null,
-      isJoint: false,
+      holders: [],
+    mentionsJoint: false,
     };
   }
   return checkExtraction(letter, await extractFields(letter), input.today);

@@ -5,7 +5,7 @@ import { daysBetween, formatDate, todayInIndia } from "@/lib/dates";
 import { isKycType, KYC_TYPES, type KycType } from "@/lib/doc-types";
 import type { PhotoProblem } from "@/lib/photo-check";
 import type { Reading } from "@/lib/read-letter";
-import type { Facts } from "@/lib/facts";
+import { safeConsequence, type Facts } from "@/lib/facts";
 import { NextSteps } from "./next-steps";
 import { preparePhoto } from "./prepare-photo";
 import { card, primary, secondary } from "./styles";
@@ -248,6 +248,11 @@ function ConfirmFields({
   const [sender, setSender] = useState(reading.sender ?? "");
   const [deadline, setDeadline] = useState(reading.deadline ?? "");
   const [docType, setDocType] = useState<KycType | "">(isKycType(reading.docType) ? reading.docType : "");
+  const [holders, setHolders] = useState(reading.holders.join("\n"));
+  const names = holders.split("\n").map((name) => name.trim()).filter(Boolean);
+  // The letter's sentence belongs to the letter as we read it, so it goes if the bank or the request was wrong.
+  const readRight = sender.trim() === (reading.sender ?? "") && docType === reading.docType;
+  const consequence = readRight ? safeConsequence({ consequence: reading.consequence, deadline: deadline || null }) : null;
   const [editing, setEditing] = useState(reading.needsBetterPhoto);
   const ready = sender.trim() !== "" && docType !== "";
 
@@ -256,7 +261,7 @@ function ConfirmFields({
       className="space-y-4"
       onSubmit={(event) => {
         event.preventDefault();
-        if (ready) onConfirm({ sender: sender.trim(), deadline: deadline || null, docType, consequence: reading.consequence, isJoint: reading.isJoint });
+        if (ready) onConfirm({ sender: sender.trim(), deadline: deadline || null, docType, consequence, isJoint: names.length > 1 });
       }}
     >
       {reading.needsBetterPhoto && (
@@ -289,6 +294,10 @@ function ConfirmFields({
               ))}
             </select>
           </label>
+          <label className="block text-sm font-semibold text-muted">
+            Account holders, one name on each line
+            <textarea className={`${input} text-ink`} rows={2} value={holders} onChange={(e) => setHolders(e.target.value)} />
+          </label>
         </div>
       ) : (
         <dl className={`${card} space-y-4 text-lg`}>
@@ -306,7 +315,25 @@ function ConfirmFields({
             <dt className="text-sm font-semibold text-muted">What the letter asks</dt>
             <dd>{docType && KYC_TYPES[docType]}</dd>
           </div>
+          {names.length > 0 && (
+            <div>
+              <dt className="text-sm font-semibold text-muted">{names.length > 1 ? "Account holders (joint account)" : "Account holder"}</dt>
+              <dd>{names.join(", ")}</dd>
+            </div>
+          )}
+          {consequence && (
+            <div>
+              <dt className="text-sm font-semibold text-muted">If nothing is done, the letter says</dt>
+              <dd className="text-base">“{consequence}”</dd>
+            </div>
+          )}
         </dl>
+      )}
+
+      {reading.mentionsJoint && names.length < 2 && (
+        <p className="text-muted">
+          The letter mentions joint accounts. If yours has another holder, {editing ? "add their name above" : "tap “Fix something” and add their name"}.
+        </p>
       )}
 
       <button type="submit" className={`${primary} disabled:opacity-50`} disabled={!ready}>

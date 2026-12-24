@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { daysBetween, formatDate, todayInIndia } from "@/lib/dates";
-import { plainExplanation, type Facts, type Language } from "@/lib/facts";
+import { explain } from "@/lib/explain";
+import type { Facts, Language } from "@/lib/facts";
 import { needsCase, PLAN_CASES, planFor, type Line, type PlanCase } from "@/lib/rules";
 import { card, primary, secondary } from "./styles";
 
 const TEXT = {
   en: {
     explainTitle: "What this letter means",
-    explaining: "Putting it in simple words…",
     listen: "Read it aloud",
     loading: "Getting the voice ready…",
     stop: "Stop",
@@ -33,7 +33,6 @@ const TEXT = {
   },
   hi: {
     explainTitle: "इस पत्र का मतलब",
-    explaining: "आसान शब्दों में लिख रहे हैं…",
     listen: "पढ़कर सुनाएँ",
     loading: "आवाज़ तैयार हो रही है…",
     stop: "रोकें",
@@ -61,7 +60,6 @@ export function NextSteps({ facts, onStartAgain }: { facts: Facts; onStartAgain:
   const [language, setLanguage] = useState<Language>("en");
   const [screen, setScreen] = useState<"explain" | "case" | "plan">("explain");
   const [planCase, setPlanCase] = useState<PlanCase | null>(null);
-  const [explanations, setExplanations] = useState<Partial<Record<Language, string>>>({});
   const heading = useRef<HTMLHeadingElement>(null);
   const t = TEXT[language];
   const asksCase = needsCase(facts.docType);
@@ -71,25 +69,7 @@ export function NextSteps({ facts, onStartAgain }: { facts: Facts; onStartAgain:
     window.scrollTo(0, 0);
   }, [screen]);
 
-  const explanation = explanations[language];
-  useEffect(() => {
-    if (explanation) return;
-    const stop = new AbortController();
-    const show = (text: string) => !stop.signal.aborted && setExplanations((all) => ({ ...all, [language]: text }));
-    fetch("/api/explain", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ facts, language }),
-      signal: stop.signal,
-    })
-      .then(async (response) => {
-        const { text } = (await response.json()) as { text?: string };
-        show(text || plainExplanation(facts, language));
-      })
-      // With no internet, the fixed wording still works.
-      .catch(() => show(plainExplanation(facts, language)));
-    return () => stop.abort();
-  }, [explanation, facts, language]);
+  const explanation = explain(facts, language).text;
 
   const title = (text: string) => (
     <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">
@@ -103,9 +83,9 @@ export function NextSteps({ facts, onStartAgain }: { facts: Facts; onStartAgain:
       <>
         {title(t.explainTitle)}
         <div className={`${card} text-lg leading-relaxed`} aria-live="polite">
-          {explanation ?? <span className="text-muted">{t.explaining}</span>}
+          {explanation}
         </div>
-        {explanation && <ReadAloud key={explanation} text={explanation} language={language} />}
+        <ReadAloud key={explanation} text={explanation} language={language} />
         <button type="button" className={primary} onClick={() => setScreen(asksCase ? "case" : "plan")}>
           {t.toPlan}
         </button>

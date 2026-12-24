@@ -1,4 +1,22 @@
 {
-  "[\"en\",\"rekyc_advance_notice\",\"Kesari Bank Ltd, Pune Camp Branch\",\"2027-01-31\",\"If KYC is not updated by the due date, some transactions in your account may be restricted.\",false]": "This letter is from Kesari Bank Ltd. The bank wants you to update your KYC details with the bank. The last date is 31 January 2027. If nothing is done, some transactions in your account may be restricted.",
-  "[\"hi\",\"rekyc_advance_notice\",\"Kesari Bank Ltd, Pune Camp Branch\",\"2027-01-31\",\"If KYC is not updated by the due date, some transactions in your account may be restricted.\",false]": "यह पत्र Kesari Bank Ltd की तरफ से आया है। वे चाहते हैं कि आप बैंक में अपनी KYC जानकारी अपडेट करें। इसकी आखिरी तारीख 31 जनवरी 2027 है। अगर आप कुछ नहीं करते हैं, तो आपके खाते के कुछ लेन-देन में रुकावट आ सकती है।"
+  "en deemed_ovd_followup no date": "This letter is from {bank}. The bank would like you to {request}.",
+  "en deemed_ovd_followup with date": "This letter is from {bank}. The bank would like you to {request}. The last date for this is {deadline}.",
+  "en minor_to_major no date": "This letter is from {bank}. The bank would like you to {request}.",
+  "en minor_to_major with date": "This letter is from {bank}. The bank would like you to {request}. The last date for this is {deadline}.",
+  "en pan_missing no date": "This letter is from {bank}. The bank would like you to {request}.",
+  "en pan_missing with date": "This letter is from {bank}. The bank would like you to {request}. Please complete this by {deadline}.",
+  "en rekyc_advance_notice no date": "This letter is from {bank}. The bank would like you to {request}.",
+  "en rekyc_advance_notice with date": "This letter is from {bank}. The bank would like you to {request}. The last date for this is {deadline}.",
+  "en rekyc_reminder no date": "This letter is from {bank}. The bank would like you to {request}.",
+  "en rekyc_reminder with date": "This letter is from {bank}. The bank would like you to {request}. The last date for this is {deadline}.",
+  "hi deemed_ovd_followup no date": "यह पत्र {bank} की ओर से आया है। बैंक चाहता है कि आप {request}।",
+  "hi deemed_ovd_followup with date": "यह पत्र {bank} की ओर से आया है। बैंक चाहता है कि आप {request}। कृपया यह काम {deadline} तक पूरा कर लें।",
+  "hi minor_to_major no date": "यह पत्र {bank} की ओर से आया है। बैंक चाहता है कि आप {request}।",
+  "hi minor_to_major with date": "यह पत्र {bank} की ओर से आया है। बैंक चाहता है कि आप {request}। कृपया यह काम {deadline} तक पूरा कर लें।",
+  "hi pan_missing no date": "यह पत्र {bank} की ओर से आया है। बैंक चाहता है कि आप {request}।",
+  "hi pan_missing with date": "यह पत्र {bank} की ओर से आया है। बैंक चाहता है कि आप {request}। कृपया यह काम {deadline} तक पूरा कर लें।",
+  "hi rekyc_advance_notice no date": "यह पत्र {bank} की ओर से आया है। बैंक चाहता है कि आप {request}।",
+  "hi rekyc_advance_notice with date": "यह पत्र {bank} की ओर से आया है। बैंक चाहता है कि आप {request}। कृपया यह काम {deadline} तक पूरा कर लें।",
+  "hi rekyc_reminder no date": "यह पत्र {bank} की ओर से आया है। बैंक चाहता है कि आप {request}।",
+  "hi rekyc_reminder with date": "यह पत्र {bank} की ओर से आया है। बैंक चाहता है कि आप {request}। कृपया यह काम {deadline} तक पूरा कर लें।"
 }

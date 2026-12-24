@@ -5,7 +5,7 @@ import { z } from "zod";
 import sample01 from "../data/samples/01.json";
 import { ReadProblem } from "./errors";
 import { isKycType } from "./doc-types";
-import { CONSEQUENCE_PROMPT, consequenceSchema, EXTRACTION_PROMPT, extractionSchema, fieldsSchema, type Extraction } from "./extraction";
+import { CONSEQUENCE_PROMPT, consequenceSchema, EXTRACTION_PROMPT, extractionSchema, fieldsSchema, OPINION_PROMPT, opinionSchema, type Extraction, type Opinion } from "./extraction";
 import { plainText } from "./plain-text";
 
 const BASE = "https://api.sarvam.ai";
@@ -25,7 +25,7 @@ const SPEND_FILE = path.join(root, "logs/spend.csv");
 const CACHE_DIR = path.join(root, "logs/cache");
 const FIXTURE_DIR = path.join(root, "tests/fixtures");
 
-type Saved = { imageSha256: string; ocrText: string; extraction: unknown };
+type Saved = { imageSha256: string; ocrText: string; extraction: unknown; opinion?: unknown };
 
 // The public site has no daily limit counter yet, so it may only use saved answers.
 export const isLive = () => process.env.SARVAM_MODE === "live" && !process.env.VERCEL;
@@ -183,6 +183,22 @@ export async function chat<T>(job: string, messages: Message[], schema: z.ZodTyp
     } catch {
       throw new ReadProblem("sarvam", "answer in the wrong shape");
     }
+  });
+}
+
+/** Sarvam's view on whether the text is a scam. Null when there isn't one, which the app treats as "not sure". */
+export async function secondOpinion(text: string): Promise<Opinion | null> {
+  if (!isLive()) {
+    const saved = savedAnswers().find((s) => s.ocrText === text && s.opinion);
+    return saved ? opinionSchema.parse(saved.opinion) : null;
+  }
+  const messages: Message[] = [
+    { role: "system", content: OPINION_PROMPT },
+    { role: "user", content: text },
+  ];
+  return chat("scam-opinion", messages, opinionSchema, 500).catch((error) => {
+    console.error("second opinion failed:", error instanceof ReadProblem ? error.message : "unknown");
+    return null;
   });
 }
 

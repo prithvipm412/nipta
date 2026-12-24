@@ -37,3 +37,6 @@ it("tells joint holders that everyone must act", () => {
   expect(planFor({ docType: "rekyc_advance_notice", isJoint: true }, "other_change")?.notes[0].rule).toBe("R11");
   expect(planFor({ docType: "rekyc_advance_notice", isJoint: false }, "other_change")?.notes).toEqual([]);
 });
+it("gives the originals-and-copy tip only where R5 does", () => {
+  for (const [name, plan] of all) expect(plan.suggestCopies).toBe(name.endsWith("other_change"));
+});

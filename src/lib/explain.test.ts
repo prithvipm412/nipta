@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import savedTexts from "../data/saved-explanations.json";
 import { KYC_TYPES, type KycType } from "./doc-types";
-import { explain, findUnsupported } from "./explain";
-import { plainExplanation, type Facts } from "./facts";
+import { explain, explanationShapes, savedKey } from "./explain";
+import { factsSchema, plainExplanation, safeConsequence, type Facts, type Language } from "./facts";
+import { fill, findUnapproved, shape } from "./safe-text";
 
 const facts: Facts = {
   docType: "rekyc_advance_notice",
@@ -10,61 +12,123 @@ const facts: Facts = {
   consequence: "If KYC is not updated by the due date, some transactions in your account may be restricted.",
   isJoint: false,
 };
-const good = "Kesari Bank Ltd has written to you. Please update your KYC details by 31 January 2027. Otherwise some transactions may be restricted.";
+const good = {
+  en: "This letter is from {bank}. The bank wants you to {request}. The last date is {deadline}.",
+  hi: "यह पत्र {bank} से आया है। बैंक चाहता है कि आप {request}। इसकी आखिरी तारीख {deadline} है।",
+};
+const types = Object.keys(KYC_TYPES) as KycType[];
 
-it("accepts text that only uses known facts", () => expect(findUnsupported(good, facts, "en")).toBeNull());
-
-it.each([
-  ["a wrong date", good.replace("31 January", "30 January")],
-  ["a date cut short", good.replace("31 January 2027", "1 January 2027")],
-  ["a second date", `${good} You were first told on 10 December 2026.`],
-  ["an amount", `${good} The fee is Rs 100.`],
-  ["a phone number", `${good} Call 020-0000-4417.`],
-  ["a period in words", `${good} The bank will confirm in two months.`],
-  ["extra time", `${good} You can ask for more time.`],
-  ["a link", `${good} Visit www.kesaribank.example.`],
-  ["a document nobody asked for", `${good} Take your Aadhaar.`],
-  ["no deadline at all", "Kesari Bank Ltd asks you to update your KYC details."],
-  ["the wrong language", "Kesari Bank Ltd ने पत्र भेजा है। 31 January 2027 तक KYC अपडेट करें।"],
-])("rejects %s", (_, text) => expect(findUnsupported(text, facts, "en")).not.toBeNull());
-
-it("rejects a consequence the letter doesn't state", () => {
-  const silent = { ...facts, consequence: null };
-  expect(findUnsupported("Kesari Bank Ltd asks you to update your KYC details by 31 January 2027.", silent, "en")).toBeNull();
-  expect(findUnsupported("Kesari Bank Ltd asks for your KYC by 31 January 2027. If nothing is done, the bank may take action.", silent, "en")).not.toBeNull();
-  expect(findUnsupported("Kesari Bank Ltd चाहता है कि आप 31 जनवरी 2027 तक KYC अपडेट करें। अगर नहीं किया, तो बैंक कार्रवाई कर सकता है।", silent, "hi")).not.toBeNull();
-});
-it("rejects a consequence made to sound certain", () => {
-  expect(findUnsupported(good.replace("may be restricted", "will stop"), facts, "en")).not.toBeNull();
-});
-it("rejects the wrong language around a Hindi or English bank name", () => {
-  const hindiBank = { ...facts, sender: "केसरी बैंक, पुणे", consequence: null };
-  expect(findUnsupported("This letter is from केसरी बैंक, पुणे. Please update your KYC details by 31 January 2027.", hindiBank, "en")).toBeNull();
-  expect(findUnsupported("केसरी बैंक ने यह पत्र भेजा है। 31 January 2027 तक KYC अपडेट करें।", hindiBank, "en")).not.toBeNull();
-  expect(findUnsupported("Kesari Bank Ltd चाहता है कि आप 31 जनवरी 2027 तक KYC अपडेट करें। इसका consequence यह है कि लेन-देन रुक सकता है।", facts, "hi")).not.toBeNull();
-});
-it("must tell joint holders that everyone has to act", () => {
-  expect(findUnsupported(good, { ...facts, isJoint: true }, "en")).not.toBeNull();
-  expect(findUnsupported(`${good} Every holder must do this.`, { ...facts, isJoint: true }, "en")).toBeNull();
-});
-it("rejects a respelt bank name", () => {
-  expect(findUnsupported(good.replace("Kesari", "Kesri"), facts, "en")).not.toBeNull();
+it.each(["en", "hi"] as const)("accepts approved sentences and fills in the confirmed facts (%s)", (language) => {
+  const { text, from } = explain(facts, language, good[language]);
+  expect(from).toBe("ai");
+  expect(text).toContain(facts.sender);
+  expect(text).toContain(language === "en" ? "31 January 2027" : "31 जनवरी 2027");
+  expect(text).toContain(facts.consequence);
 });
 
-it("rejects any date when the deadline isn't known", () => {
-  expect(findUnsupported(good, { ...facts, deadline: null }, "en")).not.toBeNull();
-});
-
-describe("fixed wording", () => {
-  it.each(Object.keys(KYC_TYPES) as KycType[])("states the facts for %s in both languages", (docType) => {
-    expect(plainExplanation({ ...facts, docType }, "en")).toContain("31 January 2027");
-    expect(plainExplanation({ ...facts, docType }, "hi")).toContain("31 जनवरी 2027");
-    expect(plainExplanation({ ...facts, docType, deadline: null }, "en")).toContain("ask your branch");
+// The Checker's list from BUGS.md, 25 December, then more of the same kinds.
+const BAD: [Language, string][] = [
+  ["en", "Take your birth certificate and ration card."],
+  ["en", "Bring an electricity bill."],
+  ["en", "Bring two photos."],
+  ["en", "Take your identity card."],
+  ["hi", "अपना राशन कार्ड और बिजली का बिल साथ लाएँ।"],
+  ["en", "There is a fee of five hundred rupees."],
+  ["en", "You will have to pay a penalty."],
+  ["hi", "इसके लिए पाँच सौ रुपये लगेंगे।"],
+  ["hi", "आपको जुर्माना देना होगा।"],
+  ["en", "Please go before Monday."],
+  ["en", "Please go tomorrow."],
+  ["en", "Do it in a fortnight."],
+  ["en", "The bank first wrote in December about this."],
+  ["hi", "सोमवार से पहले शाखा जाएँ।"],
+  ["en", "Otherwise your account may be closed and you may lose your money."],
+  ["en", "Kesari Bank Ltd wrote this letter on 31 January 2027."],
+  ["en", "Your account will be frozen."],
+  ["en", "Your account may be blocked."],
+  ["hi", "आपका खाता बंद हो सकता है।"],
+  ["en", "The fee is Rs 100."],
+  ["en", "Call 020-0000-4417."],
+  ["en", "Take your Aadhaar."],
+  ["en", "You can ask for more time."],
+  ["en", "Visit www.kesaribank.example."],
+  ["en", "The bank will confirm in two months."],
+  ["en", "Don't worry, there is no hurry."],
+  ["en", "This message is safe."],
+  ["en", "Please tell us your OTP."],
+];
+describe("one bad sentence and the fixed wording is used instead", () => {
+  it.each(BAD)("%s: %s", (language, sentence) => {
+    for (const written of [`${good[language]} ${sentence}`, `${sentence} ${good[language]}`, `${good[language]}\n${sentence}`]) {
+      const { text, from } = explain(facts, language, written);
+      expect(from).toBe("fixed");
+      expect(text).not.toContain(sentence);
+    }
   });
 });
 
-it("always gives an explanation, even with no saved answer", async () => {
-  const answer = await explain({ ...facts, sender: "Some Other Bank" }, "hi");
-  expect(answer.from).toBe("template");
-  expect(answer.text).toContain("Some Other Bank");
+it.each([
+  ["the date in the wrong place", "This letter is from {bank}. The bank wants you to {request}. It was written on {deadline}."],
+  ["words added to an approved sentence", good.en.replace("{request}", "{request} and pay a fee")],
+  ["a denial", good.en.replace("wants you to", "does not want you to")],
+  ["a date typed by the AI", good.en.replace("{deadline}", "31 January 2027")],
+  ["a missing last date", "This letter is from {bank}. The bank wants you to {request}."],
+  ["an unknown placeholder", `${good.en} Take {documents}.`],
+  ["a repeated placeholder", `${good.en} The last date is {deadline}.`],
+  ["nothing", ""],
+])("rejects %s", (_, written) => expect(explain(facts, "en", written).from).toBe("fixed"));
+
+it("uses no date at all when the last date isn't known", () => {
+  const unknown = { ...facts, deadline: null };
+  expect(explain(unknown, "en", good.en).from).toBe("fixed");
+  expect(explain(unknown, "en").text).toContain("couldn't find a definite last date");
+  expect(explain(unknown, "en").text).not.toMatch(/\d/);
+});
+
+describe.each(types)("%s", (docType) => {
+  it.each(["en", "hi"] as const)("the saved text is approved, with and without a date (%s)", (language) => {
+    for (const hasDeadline of [true, false]) {
+      const written = (savedTexts as Record<string, string>)[savedKey(docType, language, hasDeadline)];
+      expect(findUnapproved(written ?? "", explanationShapes(language, hasDeadline))).toBeNull();
+      const filled = { ...facts, docType, deadline: hasDeadline ? facts.deadline : null };
+      expect(explain(filled, language).text).not.toMatch(/[{}]/);
+      expect(plainExplanation(filled, language)).not.toMatch(/[{}]/);
+    }
+  });
+});
+
+describe("after the user corrects a field, the old value is gone", () => {
+  const quote = "Please complete the updation by 19 January 2027 to avoid restrictions on debit transactions in your account.";
+  it.each(["en", "hi"] as const)("letter 07 misread as 19 January, corrected to 10 January (%s)", (language) => {
+    const corrected: Facts = { ...facts, docType: "rekyc_reminder", deadline: "2027-01-10", consequence: quote };
+    for (const text of [explain(corrected, language).text, plainExplanation(corrected, language)]) {
+      expect(text).not.toContain("19");
+      expect(text).toContain("10 ");
+    }
+  });
+  it("keeps the sentence when its date is the confirmed one, in any style", () => {
+    expect(safeConsequence({ consequence: quote, deadline: "2027-01-19" })).toBe(quote);
+    expect(safeConsequence({ consequence: quote.replace("19 January 2027", "19-01-2027"), deadline: "2027-01-19" })).not.toBeNull();
+    expect(safeConsequence({ consequence: quote, deadline: null })).toBeNull();
+  });
+  it.each([
+    "For help, you can call 040-0001-1175.",
+    "You may write to help@kesaribank.example.",
+    "Transactions may stop on Monday.",
+    "Transactions may stop within thirty days.",
+    "A charge of Rs 100 may apply.",
+    "खाते से निकासी 5 जनवरी 2027 के बाद रुक सकती है।",
+    "Dear Customer, KYC of your account is due.",
+  ])("never repeats: %s", (consequence) => expect(safeConsequence({ consequence, deadline: "2027-01-10" })).toBeNull());
+});
+
+it("doesn't treat a bank name with braces as a placeholder", () => {
+  expect(fill("{bank} {deadline}", { bank: "{deadline}", deadline: "x" })).toBe("{deadline} x");
+  expect(factsSchema.safeParse(facts).success).toBe(true);
+});
+
+it("builds shapes where every optional choice works", () => {
+  for (const text of ["please do this", "kindly do this", "do this"]) expect(shape("[please|kindly] do this").test(text)).toBe(true);
+  expect(shape("[please|kindly] do this").test("pleasedo this")).toBe(false);
+  expect(shape("do this").test("do this and pay")).toBe(false);
 });

@@ -5,7 +5,14 @@ import type { Facts } from "./facts";
 export type RuleId = "R3" | "R4" | "R5" | "R6" | "R7" | "R9" | "R11";
 export type PlanCase = "no_change" | "address_only" | "other_change";
 export type Line = { rule: RuleId; en: string; hi: string };
-export type Plan = { steps: Line[]; documents: Line[]; ids: Line[]; notes: Line[]; suggestCopies: boolean };
+export type Plan = {
+  steps: Line[];
+  documents: Line[];
+  ids: Line[];
+  notes: Line[];
+  /** R5 gives this tip only for "other change". */
+  suggestCopies: boolean;
+};
 
 export const PLAN_CASES: { value: PlanCase; en: string; hi: string }[] = [
   { value: "no_change", en: "Nothing has changed", hi: "कुछ नहीं बदला" },
@@ -32,7 +39,7 @@ const PLANS: Record<PlanCase | "pan_missing" | "deemed_ovd_followup" | "minor_to
     steps: [
       {
         rule: "R3",
-        en: "Choose how to tell the bank: your registered mobile number or email, an ATM, internet or mobile banking, or a signed letter at a branch. Your letter says which of these your bank accepts.",
+        en: "Choose how to tell the bank: your registered mobile number or email, an ATM, internet or mobile banking, or a signed letter at a branch. Check your letter to see which of these your bank accepts.",
         hi: "तय करें कि बैंक को कैसे बताना है: रजिस्टर्ड मोबाइल नंबर या ईमेल, ATM, इंटरनेट या मोबाइल बैंकिंग, या शाखा में हस्ताक्षर किया हुआ पत्र। आपका बैंक इनमें से क्या मानता है, यह पत्र में देखें।",
       },
       {
@@ -49,7 +56,7 @@ const PLANS: Record<PlanCase | "pan_missing" | "deemed_ovd_followup" | "minor_to
     steps: [
       {
         rule: "R4",
-        en: "Choose how to tell the bank: your registered mobile number or email, an ATM, internet or mobile banking, or a signed letter at a branch. Your letter says which of these your bank accepts.",
+        en: "Choose how to tell the bank: your registered mobile number or email, an ATM, internet or mobile banking, or a signed letter at a branch. Check your letter to see which of these your bank accepts.",
         hi: "तय करें कि बैंक को कैसे बताना है: रजिस्टर्ड मोबाइल नंबर या ईमेल, ATM, इंटरनेट या मोबाइल बैंकिंग, या शाखा में हस्ताक्षर किया हुआ पत्र। आपका बैंक इनमें से क्या मानता है, यह पत्र में देखें।",
       },
       { rule: "R4", en: "Give a self-declaration with your new address.", hi: "अपने नए पते के साथ स्व-घोषणा दें।" },
@@ -80,8 +87,8 @@ const PLANS: Record<PlanCase | "pan_missing" | "deemed_ovd_followup" | "minor_to
     steps: [
       {
         rule: "R9",
-        en: "Give your branch your PAN. If you don't have a PAN, fill in and give Form 60 instead.",
-        hi: "अपनी शाखा में अपना PAN दें। अगर PAN नहीं है, तो उसकी जगह फ़ॉर्म 60 भरकर दें।",
+        en: "Give the bank your PAN, at your branch or in another way your letter allows. If you don't have a PAN, fill in and give Form 60 instead.",
+        hi: "बैंक को अपना PAN दें, अपनी शाखा में या पत्र में बताए किसी और तरीके से। अगर PAN नहीं है, तो उसकी जगह फ़ॉर्म 60 भरकर दें।",
       },
     ],
     documents: [pan("R9")],
@@ -93,7 +100,7 @@ const PLANS: Record<PlanCase | "pan_missing" | "deemed_ovd_followup" | "minor_to
         hi: "खाता कुछ समय के लिए रोकने से पहले बैंक को आपको सूचना और अपनी बात रखने का उचित मौका देना होगा। उसका इंतज़ार न करें। कोई दिक्कत हो, तो शाखा को अभी बताएँ।",
       },
     ],
-    suggestCopies: true,
+    suggestCopies: false,
   },
   deemed_ovd_followup: {
     steps: [
@@ -109,7 +116,7 @@ const PLANS: Record<PlanCase | "pan_missing" | "deemed_ovd_followup" | "minor_to
         hi: "बिजली-पानी का बिल या किरायानामा पते का सिर्फ़ अस्थायी प्रमाण है, इसलिए इस बार वह काफ़ी नहीं है।",
       },
     ],
-    suggestCopies: true,
+    suggestCopies: false,
   },
   minor_to_major: {
     steps: [
@@ -123,7 +130,7 @@ const PLANS: Record<PlanCase | "pan_missing" | "deemed_ovd_followup" | "minor_to
       { rule: "R7", en: "The account holder's signature, given at the branch", hi: "खाताधारक के हस्ताक्षर, जो शाखा में देने होंगे" },
     ],
     ids: IDS,
-    suggestCopies: true,
+    suggestCopies: false,
   },
 };
 

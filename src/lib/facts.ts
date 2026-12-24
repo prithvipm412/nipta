@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { formatDate } from "./dates";
-import { KYC_TYPES, KYC_TYPES_HI, type KycType } from "./doc-types";
+import { formatDate, normalise } from "./dates";
+import { KYC_TYPES, type KycType } from "./doc-types";
+import { fill } from "./safe-text";
 
 export type Language = "en" | "hi";
 
@@ -16,22 +17,74 @@ export const factsSchema = z.object({
 });
 export type Facts = z.infer<typeof factsSchema>;
 
-export function plainExplanation(facts: Facts, language: Language): string {
-  const { docType, sender, deadline, consequence, isJoint } = facts;
-  if (language === "hi") {
-    return [
-      `यह पत्र ${sender} से आया है।`,
-      `बैंक आपसे यह चाहता है: ${KYC_TYPES_HI[docType]}।`,
-      deadline ? `इसकी आख़िरी तारीख ${formatDate(deadline, "hi")} है।` : "हमें इस पत्र में पक्की आख़िरी तारीख नहीं मिली। अपनी शाखा से पूछ लें।",
-      consequence && `पत्र में लिखा है: “${consequence}”`,
-      isJoint && "यह संयुक्त खाता है, इसलिए हर खाताधारक को यह काम करना होगा।",
-    ].filter(Boolean).join(" ");
+const REQUEST: Record<Language, Record<KycType, string>> = {
+  en: {
+    rekyc_advance_notice: "update your KYC details with the bank",
+    rekyc_reminder: "update your KYC details with the bank",
+    pan_missing: "give the bank your PAN or Form 60",
+    deemed_ovd_followup: "give the bank an ID document that shows your current address",
+    minor_to_major: "update the account, because its holder has turned 18",
+  },
+  hi: {
+    rekyc_advance_notice: "बैंक में अपनी KYC जानकारी अपडेट करें",
+    rekyc_reminder: "बैंक में अपनी KYC जानकारी अपडेट करें",
+    pan_missing: "बैंक को अपना PAN या फ़ॉर्म 60 दें",
+    deemed_ovd_followup: "बैंक को ऐसा पहचान पत्र दें जिसमें आपका मौजूदा पता हो",
+    minor_to_major: "खाता अपडेट करें, क्योंकि खाताधारक अब 18 साल के हो गए हैं",
+  },
+};
+
+/** What the approved placeholders stand for. Everything here is confirmed by the user or fixed by the rules. */
+export const explanationValues = ({ docType, sender, deadline }: Facts, language: Language): Record<string, string> => ({
+  bank: sender,
+  request: REQUEST[language][docType],
+  ...(deadline ? { deadline: formatDate(deadline, language) } : {}),
+});
+
+const RESULT = /\b(?:may|might|will|can|could|shall|to avoid)\b|सकत|जाएग|होग/;
+const ANY_DATE_OR_NUMBER =
+  /\d|₹|\b(?:jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)(?:uary|ruary|ch|il|e|y|ust|tember|ober|ember)?\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(?:today|tomorrow|tonight|day|days|weeks?|months?|years?|hours?|fortnight|rupees?|rs)\b|जनवरी|फरवरी|मार्च|अप्रैल|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर|सोमवार|मंगलवार|बुधवार|गुरुवार|शुक्रवार|शनिवार|रविवार|आज|कल |दिन|हफ्त|महीन|साल|वर्ष|घंट|रुप/;
+const CONTACT = /@|https?:|www\.|\b[\w-]+\.(?:com|in|org|net|example)\b/;
+
+/**
+ * The letter's own sentence about what happens if nothing is done, or null when it isn't safe to repeat.
+ * It may not carry a date the user has since corrected, a misread phone number, or the name of another bank.
+ */
+export function safeConsequence({ consequence, deadline }: Pick<Facts, "consequence" | "deadline">): string | null {
+  if (!consequence) return null;
+  let rest = normalise(consequence);
+  if (!RESULT.test(rest) || CONTACT.test(rest)) return null;
+  if (deadline) {
+    const [y, m, d] = deadline.split("-");
+    const sameDate = [formatDate(deadline), formatDate(deadline, "hi"), `${d}-${m}-${y}`, `${d}/${m}/${y}`, `${d}.${m}.${y}`];
+    for (const date of sameDate) rest = rest.replace(new RegExp(`(?<!\\d)${normalise(date).replaceAll(".", "\\.")}(?!\\d)`, "g"), " ");
   }
-  return [
-    `This letter is from ${sender}.`,
-    `The bank asks you to do this: ${KYC_TYPES[docType]}.`,
-    deadline ? `The last date is ${formatDate(deadline)}.` : "We couldn't find a definite last date in this letter. Please ask your branch.",
-    consequence && `The letter says: “${consequence}”`,
-    isJoint && "This is a joint account, so every holder must do this.",
-  ].filter(Boolean).join(" ");
+  return ANY_DATE_OR_NUMBER.test(rest) ? null : consequence;
+}
+
+/** Sentences that always come from code, never from the AI. */
+export function closingSentences(facts: Facts, language: Language): string {
+  const consequence = safeConsequence(facts);
+  const lines =
+    language === "hi"
+      ? [
+          !facts.deadline && "हमें इस पत्र में पक्की आख़िरी तारीख नहीं मिली। अपनी शाखा से पूछ लें।",
+          consequence && `पत्र में लिखा है: “${consequence}”`,
+          facts.isJoint && "यह संयुक्त खाता है, इसलिए हर खाताधारक को यह काम करना होगा।",
+        ]
+      : [
+          !facts.deadline && "We couldn't find a definite last date in this letter. Please ask your branch.",
+          consequence && `The letter says: “${consequence}”`,
+          facts.isJoint && "This is a joint account, so every holder must do this.",
+        ];
+  return lines.filter(Boolean).join(" ");
+}
+
+/** Fixed wording, used whenever the AI's sentences aren't approved. */
+export function plainExplanation(facts: Facts, language: Language): string {
+  const text =
+    language === "hi"
+      ? `यह पत्र {bank} से आया है। बैंक चाहता है कि आप {request}।${facts.deadline ? " इसकी आख़िरी तारीख {deadline} है।" : ""}`
+      : `This letter is from {bank}. The bank asks you to {request}.${facts.deadline ? " The last date is {deadline}." : ""}`;
+  return [fill(text, explanationValues(facts, language)), closingSentences(facts, language)].filter(Boolean).join(" ");
 }

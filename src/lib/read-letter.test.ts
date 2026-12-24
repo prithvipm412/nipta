@@ -2,9 +2,14 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import sample from "../data/samples/01.json";
 import { extractionSchema } from "./extraction";
-import { checkExtraction, isInLetter, readLetter } from "./read-letter";
+import { accountHolders, checkExtraction, isInLetter, readLetter } from "./read-letter";
 
 const today = "2026-12-24";
+const loadAll = () =>
+  Array.from({ length: 25 }, (_, i) => {
+    const id = String(i + 1).padStart(2, "0");
+    return { id, ...(JSON.parse(readFileSync(`tests/fixtures/${id}.json`, "utf8")) as { ocrText: string }) };
+  });
 const found = extractionSchema.parse(sample.extraction);
 
 it("reads letter 01 from its image", async () => {
@@ -79,4 +84,21 @@ it.each([
 ])("cleans the logo from %s", (sender, expected) => {
   const answer = { ...found, sender: { value: sender, evidence: sender } };
   expect(checkExtraction(`${sender}\n${sample.ocrText}`, answer, today).sender).toBe(expected);
+});
+
+describe("account holders", () => {
+  it.each([
+    ["Mr. Ramesh Kulkarni\nFlat 4", ["Mr. Ramesh Kulkarni"]],
+    ["To,\nMrs. Meena Patil and Mr. Suresh Patil (joint holders)\nPune", ["Mrs. Meena Patil", "Mr. Suresh Patil"]],
+    ["Mrs. Meena Patil\nMr. Suresh Patil\nPune", ["Mrs. Meena Patil", "Mr. Suresh Patil"]],
+    ["श्रीमती सुनीता देवी व श्री राम लाल\nलखनऊ", ["श्रीमती सुनीता देवी", "श्री राम लाल"]],
+    ["Ms. Aditi Mishra, D/o Mr. Anil Mishra\nLucknow", ["Ms. Aditi Mishra"]],
+    ["Ms. Aditi Mishra through guardian Mr. Anil Mishra", ["Ms. Aditi Mishra"]],
+    ["Mr. Joseph D'Souza\nFor joint accounts, each holder must update KYC separately.\nMr. Rao, Branch Manager", ["Mr. Joseph D'Souza"]],
+    ["Dear Customer\nFor joint accounts, each holder must update KYC separately.", []],
+  ])("%s", (letter, names) => expect(accountHolders(letter)).toEqual(names));
+
+  it.each(loadAll())("letter $id: two holders only for letter 04", ({ id, ocrText }) => {
+    expect(accountHolders(ocrText).length > 1).toBe(id === "04");
+  });
 });
