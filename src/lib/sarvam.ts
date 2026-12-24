@@ -28,7 +28,8 @@ const isLive = () => process.env.SARVAM_MODE === "live" && !process.env.VERCEL;
 const sha256 = (data: Uint8Array | string) => createHash("sha256").update(data).digest("hex");
 
 function savedAnswers(): Saved[] {
-  const fixtures = existsSync(FIXTURE_DIR)
+  // Some test answers are wrong on purpose, so the public site must never use them.
+  const fixtures = !process.env.VERCEL && existsSync(FIXTURE_DIR)
     ? readdirSync(FIXTURE_DIR)
         .filter((f) => f.endsWith(".json"))
         .map((f) => JSON.parse(readFileSync(path.join(FIXTURE_DIR, f), "utf8")) as Saved)

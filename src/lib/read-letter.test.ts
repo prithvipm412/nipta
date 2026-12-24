@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import sample from "../data/samples/01.json";
 import { extractionSchema } from "./extraction";
 import { checkExtraction, isInLetter, readLetter } from "./read-letter";
@@ -36,4 +36,11 @@ it("uses the letter's words when the model names a different bank", () => {
 
 it("refuses a letter with no saved answer instead of making one up", async () => {
   await expect(readLetter({ image: new Uint8Array([1]), mimeType: "image/png", today })).rejects.toThrow("no-saved-answer");
+});
+
+it("never uses test answers on the public site", async () => {
+  vi.stubEnv("VERCEL", "1");
+  const image = readFileSync("test-letters/15-scam-en.png");
+  await expect(readLetter({ image, mimeType: "image/png", today })).rejects.toThrow("no-saved-answer");
+  vi.unstubAllEnvs();
 });
