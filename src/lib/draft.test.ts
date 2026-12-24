@@ -47,6 +47,20 @@ it("puts in only what the user typed or chose", () => {
   expect(draftLetter({ ...base, details, kind: "no_change", language: "en" }).text).not.toMatch(/passport|PAN|MG Road/);
 });
 
+it("only ever offers copies of an ID or PAN card, never the card itself", () => {
+  for (const kind of DRAFT_KINDS) {
+    for (const pan of [null, "pan", "form60"] as const) {
+      for (const id of [null, 0]) {
+        const details: DraftDetails = { ...empty, id, pan };
+        const en = draftLetter({ ...base, details, kind, language: "en" }).text;
+        expect(en.replace(/a copy of my (?:ID|PAN card)/g, "")).not.toMatch(/\bmy (?:ID|PAN)\b/);
+        const hi = draftLetter({ ...base, details, kind, language: "hi" }).text;
+        expect(hi.replace(/पहचान पत्र \([^)]*\) की कॉपी|PAN कार्ड की कॉपी/g, "")).not.toMatch(/मेर[ाे] (?:पहचान पत्र|PAN)/);
+      }
+    }
+  }
+});
+
 it("offers the same IDs as the rules, in the same order", () => {
   expect(ID_NAMES.en).toHaveLength(IDS.length);
   expect(ID_NAMES.hi).toHaveLength(IDS.length);

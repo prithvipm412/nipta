@@ -73,7 +73,7 @@ function values(kind: DraftKind, details: DraftDetails, language: Language): Rec
   const line = (text: string) => text.replace(/\s+/g, " ").trim().replace(/[.।]+$/, "") || BLANK;
   const id = details.id === null ? BLANK : ID_NAMES[language][details.id];
   if (language === "hi") {
-    const pan = details.pan === "pan" ? "मेरा PAN" : details.pan === "form60" ? "फ़ॉर्म 60 (मेरे पास PAN नहीं है)" : `मेरा PAN या फ़ॉर्म 60 (${BLANK})`;
+    const pan = details.pan === "pan" ? "मेरे PAN कार्ड की कॉपी" : details.pan === "form60" ? "फ़ॉर्म 60 (मेरे पास PAN नहीं है)" : `मेरे PAN कार्ड की कॉपी या फ़ॉर्म 60 (${BLANK})`;
     return {
       declaration: {
         no_change: "मेरी KYC जानकारी में कोई बदलाव नहीं हुआ है",
@@ -83,10 +83,10 @@ function values(kind: DraftKind, details: DraftDetails, language: Language): Rec
         pan_missing: "",
         deemed_ovd_followup: "",
       }[kind],
-      documents: { minor_to_major: `मेरी नई फ़ोटो, पहचान पत्र (${id}) और ${pan}`, pan_missing: pan, deemed_ovd_followup: `मौजूदा पते वाला मेरा पहचान पत्र (${id})` }[kind as string] ?? `मेरा पहचान पत्र (${id}) और ${pan}`,
+      documents: { minor_to_major: `मेरी नई फ़ोटो, मेरे पहचान पत्र (${id}) की कॉपी और ${pan}`, pan_missing: pan, deemed_ovd_followup: `मौजूदा पते वाले मेरे पहचान पत्र (${id}) की कॉपी` }[kind as string] ?? `मेरे पहचान पत्र (${id}) की कॉपी और ${pan}`,
     };
   }
-  const pan = details.pan === "pan" ? "my PAN" : details.pan === "form60" ? "Form 60, as I do not have a PAN" : `my PAN or Form 60 (${BLANK})`;
+  const pan = details.pan === "pan" ? "a copy of my PAN card" : details.pan === "form60" ? "Form 60, as I do not have a PAN" : `a copy of my PAN card or Form 60 (${BLANK})`;
   return {
     declaration: {
       no_change: "there is no change in my KYC details",
@@ -96,7 +96,7 @@ function values(kind: DraftKind, details: DraftDetails, language: Language): Rec
       pan_missing: "",
       deemed_ovd_followup: "",
     }[kind],
-    documents: { minor_to_major: `my new photograph, my ID (${id}) and ${pan}`, pan_missing: pan, deemed_ovd_followup: `my ID that shows my current address (${id})` }[kind as string] ?? `my ID (${id}) and ${pan}`,
+    documents: { minor_to_major: `my new photograph, a copy of my ID (${id}) and ${pan}`, pan_missing: pan, deemed_ovd_followup: `a copy of my ID that shows my current address (${id})` }[kind as string] ?? `a copy of my ID (${id}) and ${pan}`,
   };
 }
 
