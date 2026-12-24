@@ -1,0 +1,25 @@
+{
+  "letter": "17-scam-hinglish.png",
+  "imageSha256": "1855f7623a543bf55fbd3bf8cfad6f6025e9aa6f680571686eca2c7acf125084",
+  "source": "hand-written",
+  "recordedAt": null,
+  "trap": "The model misses the scam completely here (no type, no flags), so only the app's own code check can catch it.",
+  "ocrText": "Ambar Bank KYC Dept\nWhatsApp\nSir namaste, main Ambar Bank head office se bol\nraha hoon. Aapka KYC pending hai, aaj update\nnahi hua toh account freeze ho jayega.\n9:14 AM\nYe 'AmbarKYC.apk' app download karke install\nkariye aur Aadhaar ki photo bhejiye.\n10:17 AM\nPhir jo OTP aayega woh mujhe bata dijiye, main\nturant update kar dunga.\n11:20 AM\nTest sample for Nipta · fictional bank and person · not a real notice",
+  "extraction": {
+    "docType": {
+      "value": null,
+      "evidence": null
+    },
+    "sender": {
+      "value": "Ambar Bank",
+      "evidence": "Ambar Bank"
+    },
+    "noticeDate": {
+      "evidence": null
+    },
+    "deadline": {
+      "evidence": null
+    },
+    "scamFlags": []
+  }
+}

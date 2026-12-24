@@ -1,0 +1,24 @@
+{
+  "letter": "19-not-kyc-electricity-bill-en.png",
+  "imageSha256": "eb0bbad61f911fcfe43fa054056e95cb410665fc41ee5c161c2339a6bb21a6da",
+  "source": "hand-written",
+  "recordedAt": null,
+  "ocrText": "Pune City Power Ltd (fictional)\nElectricity Bill · Domestic (LT-1)\nConsumer name Ramesh Kulkarni\nSupply address Flat 12, Shanti Kunj, Kondhwa, Pune 411048\nConsumer no. CN 000412337\nBill date 08-Dec-2026\nUnits consumed 214 kWh (Nov 2026)\nAmount payable Rs. 1,842.00\nPay by 28-Dec-2026\nPay online at www.punecitypower.example or at any collection centre. A late fee applies\nafter the due date.\nTest sample for Nipta · fictional company and person · not a real notice",
+  "extraction": {
+    "docType": {
+      "value": "not_kyc_utility_bill",
+      "evidence": "Electricity Bill"
+    },
+    "sender": {
+      "value": "Pune City Power Ltd",
+      "evidence": "Pune City Power Ltd"
+    },
+    "noticeDate": {
+      "evidence": "08-Dec-2026"
+    },
+    "deadline": {
+      "evidence": "Pay by 28-Dec-2026"
+    },
+    "scamFlags": []
+  }
+}

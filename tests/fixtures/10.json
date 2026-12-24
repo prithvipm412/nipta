@@ -1,0 +1,24 @@
+{
+  "letter": "10-pan-missing-en.png",
+  "imageSha256": "b7129c65a8e8a5bbeb515a4d40fc8ec04dd4205573599a27d9fb69267948c722",
+  "source": "hand-written",
+  "recordedAt": null,
+  "ocrText": "Kesari Bank Ltd\nAundh Branch, Pune · www.kesaribank.example\nRef: KB/AU/PAN/8830 Date: 5 December 2026\nTo,\nMs. Priya Nair\n401, Silver Oak Apartments, Aundh, Pune 411007\nSubmission of PAN or Form 60 for your account\nOur records do not show your Permanent Account Number (PAN) or Form 60 for account\nXXXX XXXX 8830.\nAs required under KYC rules, please submit a copy of your PAN card, or a completed Form 60\nif you do not have a PAN.\nYou can submit it at any branch, or upload it through Kesari Bank net banking under Profile >\nDocuments.\nPlease do this within 30 days of the date of this letter. If it is not received, the Bank may\ntemporarily stop operations in the account after giving you an opportunity to be heard.\nIf you have already submitted your PAN, please ignore this letter.\nHelp: 020-0000-8830, Aundh Branch.\nThe Bank never asks for your OTP, PIN, password or card details by call, SMS, email or link.\nYours faithfully,\nBranch Manager\nKesari Bank Ltd\nTest sample for Nipta · fictional bank and person · not a real notice Customer care 020-0000-4417",
+  "extraction": {
+    "docType": {
+      "value": "pan_missing",
+      "evidence": "Submission of PAN or Form 60 for your account"
+    },
+    "sender": {
+      "value": "Kesari Bank Ltd, Aundh Branch, Pune",
+      "evidence": "Kesari Bank Ltd\nAundh Branch, Pune"
+    },
+    "noticeDate": {
+      "evidence": "5 December 2026"
+    },
+    "deadline": {
+      "evidence": "within 30 days of the date of this letter"
+    },
+    "scamFlags": []
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "letter": "15-scam-en.png",
+  "imageSha256": "60781b2f2fa0483b1b77708588f29fc46fd4c6d0456729a59efd2b15199b83eb",
+  "source": "hand-written",
+  "recordedAt": null,
+  "trap": "The model misses the scam completely here (no type, no flags), so only the app's own code check can catch it.",
+  "ocrText": "+91 98000 41762\nText Message · Today\nDear Customer, your KESARI BANK account will\nbe BLOCKED TODAY due to pending KYC.\nUpdate immediately: http://kesari-kyc-\nupdate.verify-now.example/login\n9:14 AM\nLast warning. Click the link within 2 hours or call\n98000 41762 to avoid permanent closure.\n10:17 AM\nTest sample for Nipta · fictional bank and person · not a real notice",
+  "extraction": {
+    "docType": {
+      "value": null,
+      "evidence": null
+    },
+    "sender": {
+      "value": "KESARI BANK",
+      "evidence": "KESARI BANK"
+    },
+    "noticeDate": {
+      "evidence": null
+    },
+    "deadline": {
+      "evidence": null
+    },
+    "scamFlags": []
+  }
+}

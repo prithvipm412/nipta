@@ -1,0 +1,24 @@
+{
+  "letter": "14-minor-turns-18-en.png",
+  "imageSha256": "5b75f5b0d5c4a8e88dbba44e04a8489865a99bee1bce3044468960f55f35060f",
+  "source": "hand-written",
+  "recordedAt": null,
+  "ocrText": "Sahyog Valley Bank\nGomti Nagar Branch, Lucknow · www.sahyogvalley.example\nRef: SVB/GN/MAJ/7709 Date: 9 December 2026\nTo,\nMs. Aditi Mishra\n3/219, Vibhav Khand, Gomti Nagar, Lucknow 226010\nYour account on becoming a major (18 years)\nOur records show that you have turned 18. Your account XXXX XXXX 7709 was opened as a\nminor account with your guardian.\nTo operate the account in your own name, please visit the branch with a recent passport-size\nphotograph, an OVD (such as Aadhaar), your PAN or Form 60, and a specimen signature.\nPlease complete this by 10 February 2027.\nGomti Nagar Branch, 0522-000-7709.\nThe Bank never asks for your OTP, PIN, password or card details by call, SMS, email or link.\nYours faithfully,\nBranch Manager\nSahyog Valley Bank\nTest sample for Nipta · fictional bank and person · not a real notice Customer care 0522-000-4410",
+  "extraction": {
+    "docType": {
+      "value": "minor_to_major",
+      "evidence": "Your account on becoming a major (18 years)"
+    },
+    "sender": {
+      "value": "Sahyog Valley Bank, Gomti Nagar Branch, Lucknow",
+      "evidence": "Sahyog Valley Bank\nGomti Nagar Branch, Lucknow"
+    },
+    "noticeDate": {
+      "evidence": "9 December 2026"
+    },
+    "deadline": {
+      "evidence": "complete this by 10 February 2027"
+    },
+    "scamFlags": []
+  }
+}
