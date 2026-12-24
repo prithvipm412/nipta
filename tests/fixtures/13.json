@@ -19,6 +19,9 @@
     "deadline": {
       "evidence": "within three months of 1 November 2026"
     },
-    "scamFlags": []
+    "scamFlags": [],
+    "consequence": {
+      "evidence": null
+    }
   }
 }

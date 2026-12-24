@@ -19,6 +19,9 @@
     "deadline": {
       "evidence": "on or before 31 January 2027"
     },
-    "scamFlags": []
+    "scamFlags": [],
+    "consequence": {
+      "evidence": "If KYC is not updated by the due date, some transactions in your account may be restricted."
+    }
   }
 }

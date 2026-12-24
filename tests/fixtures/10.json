@@ -19,6 +19,9 @@
     "deadline": {
       "evidence": "within 30 days of the date of this letter"
     },
-    "scamFlags": []
+    "scamFlags": [],
+    "consequence": {
+      "evidence": "If it is not received, the Bank may temporarily stop operations in the account after giving you an opportunity to be heard."
+    }
   }
 }

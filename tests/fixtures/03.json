@@ -19,6 +19,9 @@
     "deadline": {
       "evidence": "on 15 Jan 2027"
     },
-    "scamFlags": []
+    "scamFlags": [],
+    "consequence": {
+      "evidence": "Accounts without updated KYC may face restrictions on debit transactions after the due date."
+    }
   }
 }

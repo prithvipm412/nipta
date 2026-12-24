@@ -19,6 +19,9 @@
     "deadline": {
       "evidence": "Please complete this by 10 February 2027."
     },
-    "scamFlags": []
+    "scamFlags": [],
+    "consequence": {
+      "evidence": null
+    }
   }
 }

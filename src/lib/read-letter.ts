@@ -15,6 +15,9 @@ export type Reading = {
   needsBetterPhoto: boolean;
   /** The letter's own words for the deadline, to show the user. */
   deadlineWords: string | null;
+  /** The letter's own words for what happens if nothing is done. */
+  consequence: string | null;
+  isJoint: boolean;
 };
 
 const MIN_TEXT = 40;
@@ -66,6 +69,8 @@ function scamReading(scamFlags: string[]): Reading {
     daysLeft: null,
     needsBetterPhoto: false,
     deadlineWords: null,
+    consequence: null,
+    isJoint: false,
   };
 }
 
@@ -85,6 +90,7 @@ export function checkExtraction(letter: string, found: Extraction, today: string
   // Reminders mention the old due date too. Without the letter's own date we can't tell them apart.
   if (deadline && !noticeDate && deadline < today) deadline = null;
   const sender = checkedSender(letter, found.sender);
+  const consequence = found.consequence?.evidence ?? null;
 
   return {
     docType,
@@ -95,6 +101,8 @@ export function checkExtraction(letter: string, found: Extraction, today: string
     daysLeft: deadline ? daysBetween(today, deadline) : null,
     needsBetterPhoto: !docType || !sender || (isKycType(docType) && !deadline),
     deadlineWords: deadline ? deadlineWords : null,
+    consequence: consequence && isInLetter(letter, consequence) ? consequence.replace(/\s+/g, " ").trim() : null,
+    isJoint: /\bjoint\b|संयुक्त/i.test(letter),
   };
 }
 
@@ -112,6 +120,8 @@ export async function readLetter(input: { image: Uint8Array; mimeType: string; t
       daysLeft: null,
       needsBetterPhoto: true,
       deadlineWords: null,
+      consequence: null,
+      isJoint: false,
     };
   }
   return checkExtraction(letter, await extractFields(letter), input.today);

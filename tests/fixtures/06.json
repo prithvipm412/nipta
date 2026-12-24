@@ -19,6 +19,9 @@
     "deadline": {
       "evidence": "20.01.2027 तक देय है"
     },
-    "scamFlags": []
+    "scamFlags": [],
+    "consequence": {
+      "evidence": "नियत तिथि तक KYC अद्यतन न होने पर खाते में लेन-देन सीमित किए जा सकते हैं।"
+    }
   }
 }

@@ -19,6 +19,9 @@
     "deadline": {
       "evidence": "falls due on 28-02-2027"
     },
-    "scamFlags": []
+    "scamFlags": [],
+    "consequence": {
+      "evidence": "Not updating KYC in time may lead to limits on transactions in the account."
+    }
   }
 }

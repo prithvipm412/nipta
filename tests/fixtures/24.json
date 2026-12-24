@@ -19,6 +19,9 @@
     "deadline": {
       "evidence": "by 31 December 2026"
     },
-    "scamFlags": []
+    "scamFlags": [],
+    "consequence": {
+      "evidence": "After this date, debit transactions in the account may be stopped until KYC is updated."
+    }
   }
 }

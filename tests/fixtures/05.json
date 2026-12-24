@@ -19,6 +19,9 @@
     "deadline": {
       "evidence": "15 फ़रवरी 2027 तक"
     },
-    "scamFlags": []
+    "scamFlags": [],
+    "consequence": {
+      "evidence": "समय पर KYC अपडेट न करने पर आपके खाते में कुछ लेन-देन पर रोक लग सकती है।"
+    }
   }
 }

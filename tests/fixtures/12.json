@@ -19,6 +19,9 @@
     "deadline": {
       "evidence": "on or before 20 January 2027"
     },
-    "scamFlags": []
+    "scamFlags": [],
+    "consequence": {
+      "evidence": null
+    }
   }
 }

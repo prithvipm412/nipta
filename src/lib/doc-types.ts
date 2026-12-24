@@ -7,6 +7,14 @@ export const KYC_TYPES = {
   minor_to_major: "Update the account because its holder has turned 18",
 } as const;
 
+export const KYC_TYPES_HI: Record<keyof typeof KYC_TYPES, string> = {
+  rekyc_advance_notice: "बैंक में अपनी KYC जानकारी अपडेट करें",
+  rekyc_reminder: "बैंक में अपनी KYC जानकारी अपडेट करें (यह याद दिलाने वाला पत्र है)",
+  pan_missing: "बैंक को अपना PAN या फ़ॉर्म 60 दें",
+  deemed_ovd_followup: "बैंक को ऐसा पहचान पत्र दें जिसमें आपका मौजूदा पता हो",
+  minor_to_major: "खाता अपडेट करें, क्योंकि खाताधारक अब 18 साल के हो गए हैं",
+};
+
 export type KycType = keyof typeof KYC_TYPES;
 
 export const DOC_TYPES = [

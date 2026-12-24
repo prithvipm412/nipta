@@ -19,6 +19,9 @@
     "deadline": {
       "evidence": "by 10 January 2027"
     },
-    "scamFlags": []
+    "scamFlags": [],
+    "consequence": {
+      "evidence": "Please complete the updation by 10 January 2027 to avoid restrictions on debit transactions in your account."
+    }
   }
 }

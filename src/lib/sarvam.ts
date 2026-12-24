@@ -4,7 +4,8 @@ import path from "node:path";
 import { z } from "zod";
 import sample01 from "../data/samples/01.json";
 import { ReadProblem } from "./errors";
-import { EXTRACTION_PROMPT, extractionSchema, type Extraction } from "./extraction";
+import { isKycType } from "./doc-types";
+import { CONSEQUENCE_PROMPT, consequenceSchema, EXTRACTION_PROMPT, extractionSchema, fieldsSchema, type Extraction } from "./extraction";
 import { plainText } from "./plain-text";
 
 const BASE = "https://api.sarvam.ai";
@@ -22,7 +23,7 @@ const FIXTURE_DIR = path.join(root, "tests/fixtures");
 type Saved = { imageSha256: string; ocrText: string; extraction: unknown };
 
 // The public site has no daily limit counter yet, so it may only use saved answers.
-const isLive = () => process.env.SARVAM_MODE === "live" && !process.env.VERCEL;
+export const isLive = () => process.env.SARVAM_MODE === "live" && !process.env.VERCEL;
 
 const sha256 = (data: Uint8Array | string) => createHash("sha256").update(data).digest("hex");
 
@@ -150,10 +151,10 @@ const chatSchema = z.object({
   usage: z.object({ prompt_tokens: z.number(), completion_tokens: z.number() }),
 });
 
-type Message = { role: "system" | "user"; content: string };
+export type Message = { role: "system" | "user"; content: string };
 
 /** One chat call that must answer in the given shape. */
-async function chat<T>(job: string, messages: Message[], schema: z.ZodType<T>, maxTokens: number): Promise<T> {
+export async function chat<T>(job: string, messages: Message[], schema: z.ZodType<T>, maxTokens: number): Promise<T> {
   const body = JSON.stringify({
     model: CHAT_MODEL,
     temperature: 0,
@@ -180,6 +181,15 @@ async function chat<T>(job: string, messages: Message[], schema: z.ZodType<T>, m
   });
 }
 
+/** Nice to have: without it, the explanation just leaves the consequence out. */
+export async function extractConsequence(ocrText: string): Promise<{ evidence: string | null }> {
+  const messages: Message[] = [
+    { role: "system", content: CONSEQUENCE_PROMPT },
+    { role: "user", content: ocrText },
+  ];
+  return chat("consequence", messages, consequenceSchema, 400).catch(() => ({ evidence: null }));
+}
+
 /** The fields and the exact words they came from, from the chat model. Not yet checked. */
 export async function extractFields(ocrText: string): Promise<Extraction> {
   if (!isLive()) {
@@ -191,5 +201,7 @@ export async function extractFields(ocrText: string): Promise<Extraction> {
     { role: "system", content: EXTRACTION_PROMPT },
     { role: "user", content: ocrText },
   ];
-  return chat("extract", messages, extractionSchema, 2000);
+  const fields = await chat("extract", messages, fieldsSchema, 2000);
+  if (!isKycType(fields.docType.value)) return fields;
+  return { ...fields, consequence: await extractConsequence(ocrText) };
 }

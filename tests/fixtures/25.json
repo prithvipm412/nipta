@@ -19,6 +19,9 @@
     "deadline": {
       "evidence": null
     },
-    "scamFlags": []
+    "scamFlags": [],
+    "consequence": {
+      "evidence": null
+    }
   }
 }
