@@ -58,6 +58,7 @@ This is async (job → poll → results), not a single request — the server ro
 - **Response:** `{ request_id, transcript, language_code, language_probability, words, segments }`.
 - **What we use (tested 25 December 2026):** `mode=transcribe` with `hi-IN` or `en-IN`, following the language the user picked. WebM recorded in Chrome and MP3 both work. MP4 from an iPhone is on the supported list but not tested yet.
 - **Retention:** the speech-to-text page doesn't say. Sarvam's privacy policy (https://www.sarvam.ai/privacy-policy) says inputs are kept for 30 days after last access by default. The app says Sarvam "may keep it".
+- **What Nipta saves:** nothing. The recording, its text and the AI's verdict are never written to disk. In `src/lib/sarvam.ts` saving is off unless a call asks for it, and only our own fixed texts and audio and the 25 test letters do. Nothing from a real letter is saved either.
 
 ---
 
@@ -69,7 +70,7 @@ This is async (job → poll → results), not a single request — the server ro
 - **Required fields:** `text` (1–2,500 chars; write Indic words in native script), `language_code` (one of `bn-IN, en-IN, gu-IN, hi-IN, kn-IN, ml-IN, mr-IN, od-IN, pa-IN, ta-IN, te-IN`).
 - **Speakers:** `bulbul:v4-flash` uses persona IDs like `<name>_<language>_<style>` (e.g. `simran_en_customer`); default `shubh_enhi_ads`. Speaker IDs are not shared between v3 and v4-flash — mismatched speaker/model returns `400`.
 - **Optional:** `pace` (0.5–2.0), `pitch` (-0.5–0.5), `loudness` (0.1–2.5), `temperature` (0.01–1.0), `speech_sample_rate` (8000–48000 Hz, default 22050), `output_audio_codec` (`mp3|linear16|mulaw|alaw|opus|flac|aac|wav`, default wav), `enable_preprocessing`, `dict_id`.
-- **Response:** JSON, not raw audio bytes: `{ "request_id": "...", "audios": ["<base64>", ...] }` — decode and cache the result.
+- **Response:** JSON, not raw audio bytes: `{ "request_id": "...", "audios": ["<base64>", ...] }` — decode it, and save it only for our own fixed lines.
 - **Note on our own beta TTS model:** per `CLAUDE.md` §4, its name/model-ID/docs link must never appear here or anywhere public. Its model ID lives only in `.env.local` / Vercel env as `SARVAM_TTS_BETA_MODEL`; code refers to it only as "Sarvam's latest TTS model" and falls back to `bulbul:v4-flash` automatically on empty config, error or >4s timeout.
 
 ---

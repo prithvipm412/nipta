@@ -11,7 +11,7 @@ const TEXT = {
     title: "Practise your bank visit",
     intro: "A pretend bank clerk will ask you a few questions, six at most. Answer aloud, as you would at the branch.",
     notReal: "This is only practice. The clerk is a computer voice, and nothing goes to your bank.",
-    privacy: "Your voice is sent to Sarvam to turn it into text, and Sarvam may keep it. Nipta doesn't keep it. Don't say real account, Aadhaar, PAN or OTP numbers.",
+    privacy: "What you say or type is sent to Sarvam, which turns speech into text and checks your answer. Sarvam may keep it. Nipta doesn't save your voice or your words. Don't give real account, Aadhaar, PAN or OTP numbers.",
     selfMode: "The app can't listen just now, so you'll check your own answers. Your voice isn't recorded.",
     start: "Start",
     getting: "Getting ready…",
@@ -24,7 +24,7 @@ const TEXT = {
     type: "Type instead",
     typeLabel: "Your answer",
     send: "Send",
-    thinking: "Listening to your answer…",
+    thinking: "Checking your answer…",
     heard: "You said",
     unheard: "We couldn't hear that. Please try again, close to the phone.",
     noMic: "The phone didn't allow the microphone. You can type your answer.",
@@ -43,7 +43,7 @@ const TEXT = {
     title: "बैंक जाने का अभ्यास करें",
     intro: "बैंक क्लर्क की भूमिका में एक आवाज़ आपसे कुछ सवाल पूछेगी, ज़्यादा से ज़्यादा छह। बोलकर जवाब दें, जैसे शाखा में देंगे।",
     notReal: "यह सिर्फ़ अभ्यास है। क्लर्क कंप्यूटर की आवाज़ है, और बैंक को कुछ नहीं भेजा जाता।",
-    privacy: "आपकी आवाज़ को शब्दों में बदलने के लिए Sarvam को भेजा जाता है, और Sarvam उसे रख सकता है। Nipta उसे नहीं रखता। असली खाता, आधार, PAN या OTP नंबर न बोलें।",
+    privacy: "आप जो बोलते या लिखते हैं, वह Sarvam को भेजा जाता है। Sarvam आवाज़ को शब्दों में बदलता है और आपका जवाब जाँचता है। Sarvam इसे रख सकता है। Nipta आपकी आवाज़ या आपके शब्द सेव नहीं करता। असली खाता, आधार, PAN या OTP नंबर न दें।",
     selfMode: "ऐप अभी सुन नहीं सकता, इसलिए अपने जवाब आप खुद जाँचेंगे। आपकी आवाज़ रिकॉर्ड नहीं होती।",
     start: "शुरू करें",
     getting: "तैयार हो रहा है…",
@@ -56,7 +56,7 @@ const TEXT = {
     type: "लिखकर जवाब दें",
     typeLabel: "आपका जवाब",
     send: "भेजें",
-    thinking: "आपका जवाब सुन रहे हैं…",
+    thinking: "आपका जवाब जाँच रहे हैं…",
     heard: "आपने कहा",
     unheard: "हम सुन नहीं पाए। फ़ोन के पास आकर फिर से बोलें।",
     noMic: "फ़ोन ने माइक की अनुमति नहीं दी। आप लिखकर जवाब दे सकते हैं।",
@@ -137,6 +137,8 @@ export function Practice({ kind, language, title }: { kind: DraftKind; language:
     if (!question) return;
     const all = [...turns, { id: question.id, covered }];
     const next = nextQuestion(kind, all);
+    // Only needed for "Try again".
+    lastAnswer.current = null;
     setTurns(all);
     setHeard(words);
     setNote(null);

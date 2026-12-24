@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import sample01 from "../data/samples/01.json";
@@ -43,6 +43,9 @@ function savedAnswers(): Saved[] {
   return [...fixtures, sample01];
 }
 
+/** One of our 25 made-up test letters, by its photo or its text. */
+const isTestLetter = (part: "imageSha256" | "ocrText", value: string) => savedAnswers().some((letter) => letter[part] === value);
+
 function reserve(cost: number) {
   const lines = existsSync(SPEND_FILE) ? readFileSync(SPEND_FILE, "utf8").trim().split("\n").slice(1) : [];
   const spent = lines.reduce((sum, line) => sum + Number(line.split(",")[2]), 0);
@@ -70,7 +73,12 @@ async function paid<T>(job: string, estimate: number, run: () => Promise<{ value
   }
 }
 
-async function cached<T>(key: string, run: () => Promise<T>): Promise<T> {
+/**
+ * Saves a paid answer on this computer, so we don't pay for it twice. Off unless `save` is true, which is only for our own
+ * fixed texts and the test letters. Nothing a person says, and nothing from a real letter, may ever be written down.
+ */
+async function cached<T>(save: boolean, key: string, run: () => Promise<T>): Promise<T> {
+  if (!save) return run();
   const file = path.join(CACHE_DIR, `${key}.json`);
   if (existsSync(file)) return JSON.parse(readFileSync(file, "utf8")) as T;
   const result = await run();
@@ -107,6 +115,9 @@ const resultsSchema = z.object({
   ),
 });
 
+/** Photos already sent, so "Try again" picks up the same paid job. In memory only: gone when the app stops. */
+const jobs = new Map<string, string>();
+
 /** The letter's text, from Document AI. */
 export async function readText(image: Uint8Array, mimeType: string): Promise<string> {
   const hash = sha256(image);
@@ -116,18 +127,18 @@ export async function readText(image: Uint8Array, mimeType: string): Promise<str
     return saved.ocrText;
   }
 
-  const raw = await cached(`parse-${hash}`, async () => {
-    // Remembering the job means "Try again" picks up the same paid job instead of starting another.
-    const jobId = await cached(`job-${hash}`, () =>
-      paid("parse", PARSE_PRICE, async () => {
+  const raw = await cached(isTestLetter("imageSha256", hash), `parse-${hash}`, async () => {
+    const jobId =
+      jobs.get(hash) ??
+      (await paid("parse", PARSE_PRICE, async () => {
         const form = new FormData();
         form.append("file", new Blob([new Uint8Array(image)], { type: mimeType }), mimeType === "image/png" ? "letter.png" : "letter.jpg");
         form.append("output_format", "md");
         form.append("auto_orient", "true");
         const { job_id } = jobSchema.parse(await call("/doc-ai/v1/job/parse", { method: "POST", body: form }));
         return { value: job_id, cost: PARSE_PRICE };
-      }),
-    );
+      }));
+    jobs.set(hash, jobId);
 
     const giveUpAt = Date.now() + 60_000;
     for (;;) {
@@ -135,7 +146,7 @@ export async function readText(image: Uint8Array, mimeType: string): Promise<str
       const { status } = statusSchema.parse(await call(`/doc-ai/v1/job/${jobId}/status`));
       if (status === "completed" || status === "partially_completed") break;
       if (status === "failed" || status === "rejected") {
-        rmSync(path.join(CACHE_DIR, `job-${hash}.json`), { force: true });
+        jobs.delete(hash);
         throw new ReadProblem("unreadable", status);
       }
       if (Date.now() > giveUpAt) throw new ReadProblem("slow", "parse");
@@ -160,7 +171,7 @@ const chatSchema = z.object({
 export type Message = { role: "system" | "user"; content: string };
 
 /** One chat call that must answer in the given shape. */
-export async function chat<T>(job: string, messages: Message[], schema: z.ZodType<T>, maxTokens: number): Promise<T> {
+export async function chat<T>(job: string, messages: Message[], schema: z.ZodType<T>, maxTokens: number, { save = false } = {}): Promise<T> {
   const body = JSON.stringify({
     model: CHAT_MODEL,
     temperature: 0,
@@ -171,7 +182,7 @@ export async function chat<T>(job: string, messages: Message[], schema: z.ZodTyp
     response_format: { type: "json_schema", json_schema: { name: job, strict: true, schema: z.toJSONSchema(schema) } },
   });
 
-  return cached(`${job}-${sha256(body)}`, async () => {
+  return cached(save, `${job}-${sha256(body)}`, async () => {
     const content = await paid(job, body.length * INPUT_PRICE + maxTokens * OUTPUT_PRICE, async () => {
       const reply = chatSchema.parse(
         await call("/v2/chat/completions", { method: "POST", headers: { "Content-Type": "application/json" }, body }),
@@ -197,7 +208,7 @@ export async function secondOpinion(text: string): Promise<Opinion | null> {
     { role: "system", content: OPINION_PROMPT },
     { role: "user", content: text },
   ];
-  return chat("scam-opinion", messages, opinionSchema, 500).catch((error) => {
+  return chat("scam-opinion", messages, opinionSchema, 500, { save: isTestLetter("ocrText", text) }).catch((error) => {
     console.error("second opinion failed:", error instanceof ReadProblem ? error.message : "unknown");
     return null;
   });
@@ -209,7 +220,7 @@ export async function extractConsequence(ocrText: string): Promise<{ evidence: s
     { role: "system", content: CONSEQUENCE_PROMPT },
     { role: "user", content: ocrText },
   ];
-  return chat("consequence", messages, consequenceSchema, 400).catch(() => ({ evidence: null }));
+  return chat("consequence", messages, consequenceSchema, 400, { save: isTestLetter("ocrText", ocrText) }).catch(() => ({ evidence: null }));
 }
 
 /** The fields and the exact words they came from, from the chat model. Not yet checked. */
@@ -223,7 +234,7 @@ export async function extractFields(ocrText: string): Promise<Extraction> {
     { role: "system", content: EXTRACTION_PROMPT },
     { role: "user", content: ocrText },
   ];
-  const fields = await chat("extract", messages, fieldsSchema, 2000);
+  const fields = await chat("extract", messages, fieldsSchema, 2000, { save: isTestLetter("ocrText", ocrText) });
   if (!isKycType(fields.docType.value)) return fields;
   return { ...fields, consequence: await extractConsequence(ocrText) };
 }
@@ -232,23 +243,21 @@ export async function extractFields(ocrText: string): Promise<Extraction> {
 const LISTEN_PRICE = (0.49 / 2) * GST;
 const transcriptSchema = z.object({ transcript: z.string().nullable() });
 
-/** What the user said, as text. Clips must be 30 seconds or shorter. */
+/** What the user said, as text. Clips must be 30 seconds or shorter. Neither the clip nor the text is saved. */
 export async function listen(audio: Uint8Array, mimeType: string, language: "en" | "hi"): Promise<string> {
   if (!isLive()) throw new ReadProblem("no-saved-answer");
-  return cached(`listen-${sha256(audio)}-${language}`, () =>
-    paid("listen", LISTEN_PRICE, async () => {
-      const form = new FormData();
-      form.append("file", new Blob([new Uint8Array(audio)], { type: mimeType }), `answer.${mimeType.split("/")[1]}`);
-      form.append("model", "saaras:v4");
-      form.append("mode", "transcribe");
-      form.append("language_code", `${language}-IN`);
-      const { transcript } = transcriptSchema.parse(await call("/speech-to-text", { method: "POST", body: form }, { timeout: 20_000 }));
-      return { value: (transcript ?? "").trim(), cost: LISTEN_PRICE };
-    }),
-  );
+  return paid("listen", LISTEN_PRICE, async () => {
+    const form = new FormData();
+    form.append("file", new Blob([new Uint8Array(audio)], { type: mimeType }), `answer.${mimeType.split("/")[1]}`);
+    form.append("model", "saaras:v4");
+    form.append("mode", "transcribe");
+    form.append("language_code", `${language}-IN`);
+    const { transcript } = transcriptSchema.parse(await call("/speech-to-text", { method: "POST", body: form }, { timeout: 20_000 }));
+    return { value: (transcript ?? "").trim(), cost: LISTEN_PRICE };
+  });
 }
 
-/** Whether a spoken answer covered the point. The words it relies on must really be in the answer. */
+/** Whether a spoken answer covered the point. The words it relies on must really be in the answer. Nothing is saved. */
 export async function judgeAnswer(question: string, good: string, answer: string): Promise<boolean> {
   if (!isLive()) throw new ReadProblem("no-saved-answer");
   const messages: Message[] = [
@@ -287,14 +296,17 @@ async function speakWith(job: string, model: string, price: number, text: string
   });
 }
 
-/** An MP3 of the text as base64. Uses Sarvam's latest TTS model when it's set up and quick enough, otherwise Bulbul v4 Flash. */
-export async function speak(text: string, language: "en" | "hi", { latestTimeout = 4000, voice = "reader" as Voice } = {}): Promise<string> {
+/**
+ * An MP3 of the text as base64. Uses Sarvam's latest TTS model when it's set up and quick enough, otherwise Bulbul v4 Flash.
+ * Save only our own fixed lines, such as the clerk's. The text read aloud on the site comes from someone's letter.
+ */
+export async function speak(text: string, language: "en" | "hi", { latestTimeout = 4000, voice = "reader" as Voice, save = false } = {}): Promise<string> {
   if (!isLive()) throw new ReadProblem("no-saved-answer");
   const latest = process.env.SARVAM_TTS_BETA_MODEL;
   const key = sha256(`${voice === "reader" ? "" : `${voice}|`}${language}|${text}`);
   if (latest) {
     try {
-      return await cached(`speech-latest-${key}`, async () => {
+      return await cached(save, `speech-latest-${key}`, async () => {
         const options = { base: process.env.SARVAM_TTS_BETA_URL || undefined, timeout: latestTimeout };
         const parts = await Promise.all(
           splitText(text, LATEST_SPEECH_LIMIT).map((part) => speakWith("speech-latest", latest, LATEST_SPEECH_PRICE, part, language, voice, options)),
@@ -305,5 +317,5 @@ export async function speak(text: string, language: "en" | "hi", { latestTimeout
       console.error("latest voice failed, using the other one:", error instanceof ReadProblem ? error.code : "unknown");
     }
   }
-  return cached(`speech-${key}`, async () => (await speakWith("speech", "bulbul:v4-flash", SPEECH_PRICE, text, language, voice)).toString("base64"));
+  return cached(save, `speech-${key}`, async () => (await speakWith("speech", "bulbul:v4-flash", SPEECH_PRICE, text, language, voice)).toString("base64"));
 }

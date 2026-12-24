@@ -12,7 +12,7 @@ async function main() {
   const saved: Record<string, string> = {};
   async function work() {
     for (let line; (line = lines.shift()); ) {
-      const audio = await speak(line.text, line.language, { voice: "clerk", latestTimeout: 60_000 });
+      const audio = await speak(line.text, line.language, { voice: "clerk", latestTimeout: 60_000, save: true });
       writeFileSync(`public/audio/clerk/${line.clip}.mp3`, Buffer.from(audio, "base64"));
       saved[line.clip] = line.text;
       await new Promise((resolve) => setTimeout(resolve, 500));

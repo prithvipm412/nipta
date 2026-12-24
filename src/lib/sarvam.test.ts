@@ -1,7 +1,8 @@
-import { mkdtempSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const image = new Uint8Array([1, 2, 3]);
 let folder: string;
@@ -9,6 +10,15 @@ let sarvam: typeof import("./sarvam");
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const spent = () =>
   readFileSync(path.join(folder, "logs/spend.csv"), "utf8").trim().split("\n").slice(1).reduce((sum, line) => sum + Number(line.split(",")[2]), 0);
+
+/** Every file the app has written, with what's in it. */
+const written = () =>
+  readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.join(entry.parentPath, entry.name))
+    .map((file) => ({ file: path.relative(folder, file), text: readFileSync(file, "utf8") }));
+const chatReply = (answer: unknown) => reply({ choices: [{ message: { content: JSON.stringify(answer) } }], usage: { prompt_tokens: 10, completion_tokens: 10 } });
+const sound = () => reply({ audios: [Buffer.from("sound").toString("base64")] });
 
 beforeEach(async () => {
   folder = mkdtempSync(path.join(tmpdir(), "nipta-"));
@@ -71,11 +81,11 @@ it("uses the other voice when the latest one fails, without an error", async () 
   vi.stubGlobal("fetch", async (_: string, init: RequestInit) => {
     const { model } = JSON.parse(init.body as string);
     models.push(model);
-    return model === "latest-model" ? reply({}, 503) : reply({ audios: [Buffer.from("sound").toString("base64")] });
+    return model === "latest-model" ? reply({}, 503) : sound();
   });
-  expect(Buffer.from(await sarvam.speak("Hello.", "en"), "base64").toString()).toBe("sound");
+  expect(Buffer.from(await sarvam.speak("Hello.", "en", { save: true }), "base64").toString()).toBe("sound");
   expect(models).toEqual(["latest-model", "bulbul:v4-flash"]);
-  await sarvam.speak("Hello.", "en").catch(() => {});
+  await sarvam.speak("Hello.", "en", { save: true }).catch(() => {});
   expect(models.filter((m) => m === "bulbul:v4-flash")).toHaveLength(1);
 });
 
@@ -107,4 +117,54 @@ it("can't listen, or spend, on the public site or in replay mode", async () => {
   vi.stubEnv("SARVAM_MODE", "replay");
   await expect(sarvam.judgeAnswer("a", "b", "c")).rejects.toThrow("no-saved-answer");
   expect(fetch).not.toHaveBeenCalled();
+});
+
+describe("what is written to disk", () => {
+  it("nothing a person says in the practice, spoken or typed", async () => {
+    vi.stubGlobal("fetch", async (url: string) =>
+      url.endsWith("/speech-to-text") ? reply({ transcript: "Mera naam Asha hai, passport laayi hoon" }) : chatReply({ verdict: "does_it", quote: "passport laayi hoon" }),
+    );
+    const heard = await sarvam.listen(image, "audio/webm", "hi");
+    expect(heard).toContain("Asha");
+    await sarvam.judgeAnswer("Which ID?", "Name the ID.", heard);
+    await sarvam.judgeAnswer("Which ID?", "Name the ID.", "I typed passport laayi hoon");
+    expect(written().map(({ file }) => file)).toEqual(["logs/spend.csv"]);
+    for (const { text } of written()) expect(text).not.toMatch(/asha|passport|hoon|does_it/i);
+  });
+
+  it("asks Sarvam again when the same thing is said twice, because nothing was kept", async () => {
+    let calls = 0;
+    vi.stubGlobal("fetch", async () => (calls++, reply({ transcript: "Yes" })));
+    await sarvam.listen(image, "audio/webm", "en");
+    await sarvam.listen(image, "audio/webm", "en");
+    expect(calls).toBe(2);
+  });
+
+  const letter = "Dear Mrs. Asha Rao, your KYC is due.";
+  const readIt = async () => {
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url.endsWith("/parse")) return reply({ job_id: "job1" });
+      if (url.endsWith("/status")) return reply({ status: "completed" });
+      if (url.endsWith("/results")) return reply({ documents: [{ pages: [{ blocks: [{ text: letter, reading_order: 1 }] }] }] });
+      if (url.endsWith("/text-to-speech")) return sound();
+      return chatReply({ verdict: "no_signs", quotes: [] });
+    });
+    const text = await sarvam.readText(image, "image/png");
+    expect(text).toBe(letter);
+    await sarvam.secondOpinion(text);
+    await sarvam.speak(`This letter says: ${text}`, "en");
+  };
+  it("nothing from a real letter, not even the audio of its explanation", async () => {
+    await readIt();
+    expect(written().map(({ file }) => file)).toEqual(["logs/spend.csv"]);
+    for (const { text } of written()) expect(text).not.toMatch(/asha|kyc/i);
+  });
+  it("one of our own test letters is saved, so it isn't paid for twice", async () => {
+    mkdirSync(path.join(folder, "tests/fixtures"), { recursive: true });
+    const saved = { imageSha256: createHash("sha256").update(image).digest("hex"), ocrText: letter };
+    writeFileSync(path.join(folder, "tests/fixtures/01.json"), JSON.stringify(saved));
+    await readIt();
+    const files = written().map(({ file }) => file.replace(/-[0-9a-f]{64}/, ""));
+    expect(files.sort()).toEqual(["logs/cache/parse.json", "logs/cache/scam-opinion.json", "logs/spend.csv", "tests/fixtures/01.json"]);
+  });
 });

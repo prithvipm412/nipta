@@ -31,7 +31,7 @@ Return JSON with one field, "text".${problem && `\n\nYour last answer was reject
       },
       { role: "user", content: `Write the explanation for this kind of letter: ${KYC_TYPES[docType]}` },
     ];
-    const { text } = await chat("write-text", messages, z.object({ text: z.string() }), 300);
+    const { text } = await chat("write-text", messages, z.object({ text: z.string() }), 300, { save: true });
     const found = findUnapproved(text, explanationShapes(language, hasDeadline));
     if (!found) return text.trim();
     problem = found;
@@ -83,7 +83,7 @@ Return JSON with one field, "text".${problem && `\n\nYour last answer was reject
       },
       { role: "user", content: `Write the body of the letter. Use ${shapes.required.map((name) => `{${name}}`).join(" and ")}.` },
     ];
-    const { text } = await chat("write-text", messages, z.object({ text: z.string() }), 400);
+    const { text } = await chat("write-text", messages, z.object({ text: z.string() }), 400, { save: true });
     const found = findUnapproved(text, shapes);
     if (!found) return text.trim();
     problem = found;
