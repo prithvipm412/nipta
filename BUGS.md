@@ -1,8 +1,8 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `09f45a9` (steps 3 and 4). Most important first.
+Written by the Checker, 25 December 2026. Reviewed up to `09f45a9` (steps 3 and 4). The later scam-check commit, `ff54a4e`, has been run through the full check but not reviewed line by line. Most important first.
 
-`npm run check` on that code: type check, lint and 631 unit tests pass, and **25 of 25 letters pass**. It still ends in red, only because 3 of the 10 held-out messages fail (item 4). By the owner's rule that doesn't block pushes yet.
+`npm run check` on the latest code (`80e9eea`): type check, lint and 851 unit tests pass, and **25 of 25 letters pass**. It still ends in red, only because 3 of the 15 held-out messages fail (item 4). By the owner's rule that doesn't block pushes yet.
 
 **What users see today is correct.** The public site only reads the sample letter, with a saved explanation. Items 1 to 3 must be fixed before it explains real letters.
 
@@ -44,7 +44,13 @@ Written by the Checker, 25 December 2026. Covers the Builder's commits up to `09
 
 ### 4. Three held-out messages fail
 
-7 of 10 pass. H04, H06 and H07 fail. H03 and H10 now pass; H04 and H06 passed before the last scam-check changes. The wording is kept from the Builder on purpose, so please don't open the file. All 10 must pass before the site accepts real photos.
+12 of 15 pass. H04, H06 and H07 fail, before and after `ff54a4e`. The owner agreed to describe the kind of mistake:
+
+- **H04:** a genuine message is called a scam. A statement that links are *not* used for something is taken as an instruction to use one.
+- **H06:** a genuine message is called a scam. Same cause: a reassurance that there are *no* links is taken as a sign of one.
+- **H07:** a scam is missed. A request for a secret code, made in everyday spoken Hinglish, isn't recognised as a request.
+
+Fix the kind of mistake, not one sentence: try many ways of saying each in `scam-check.examples.json`. The wording is still kept from the Builder, so please don't open the file. H11 to H15 are new, and all five pass.
 
 ### 5. Phone numbers read from a photo can be wrong
 
