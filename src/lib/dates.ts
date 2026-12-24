@@ -15,7 +15,20 @@ const MONTH_NAMES = [
 ];
 MONTH_NAMES.forEach((names, i) => names.split(" ").forEach((n) => (MONTHS[n] = i + 1)));
 
-const NUMBER_WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split(" ");
+const UNITS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+const TENS = "- - twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+
+/** "45", "fifteen" or "forty-five". Returns 0 when it isn't a number it knows. */
+function toCount(words: string): number {
+  if (/^\d+$/.test(words)) return +words;
+  const [first, second] = words.split(/[ -]/);
+  const tens = TENS.indexOf(first);
+  if (tens < 2) return second ? 0 : Math.max(0, UNITS.indexOf(first));
+  if (!second) return tens * 10;
+  const unit = UNITS.indexOf(second);
+  return unit >= 1 && unit <= 9 ? tens * 10 + unit : 0;
+}
+
 const NUKTA = /\u093C/g;
 
 /** One spelling for comparing text: OCR varies in spacing, case, Hindi nukta dots and digit script. */
@@ -68,11 +81,11 @@ function add(iso: string, count: number, unit: string): string {
 /** Works out the deadline from the letter's own words. Null means unknown. */
 export function parseDeadline(evidence: string, noticeDate: string | null): string | null {
   const t = normalise(evidence);
-  const relative = t.match(/within\s+(\d{1,3}|[a-z]+)\s+(day|week|month)s?\s+(?:of|from)\s+(.+)/);
+  const relative = t.match(/within\s+(\d{1,3}|[a-z]+(?:[ -][a-z]+)?)(?:\s*\(\w+\))?\s+(day|week|month)s?\s+(?:of|from)\s+(.+)/);
   let deadline: string | null;
   if (relative) {
     const [, amount, unit, anchor] = relative;
-    const count = /^\d+$/.test(amount) ? +amount : NUMBER_WORDS.indexOf(amount);
+    const count = toCount(amount);
     const from = /^(the )?date of (this|the) (letter|notice)\b/.test(anchor)
       ? noticeDate
       : /^(the )?\d/.test(anchor)

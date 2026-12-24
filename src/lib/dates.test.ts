@@ -27,6 +27,9 @@ describe("parseDeadline", () => {
   const notice = "2026-12-05";
   it.each([
     ["within 30 days of the date of this letter", "2027-01-04"],
+    ["within thirty days of the date of this letter", "2027-01-04"],
+    ["within thirty (30) days of the date of this letter", "2027-01-04"],
+    ["within forty-five days from the date of this notice", "2027-01-19"],
     ["within three months of 1 November 2026", "2027-02-01"],
     ["on or before 31 January 2027", "2027-01-31"],
   ])("works out %s", (text, iso) => expect(parseDeadline(text, notice)).toBe(iso));
@@ -40,6 +43,7 @@ describe("parseDeadline", () => {
   it.each([
     "within 30 days of receiving this letter dated 5 December 2026",
     "within 30 days",
+    "within several days of the date of this letter",
     "30 दिनों के भीतर",
     "5 December 2026",
     "30 November 2026",
