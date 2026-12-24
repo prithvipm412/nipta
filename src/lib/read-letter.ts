@@ -2,6 +2,7 @@ import { daysBetween, normalise, parseDate, parseDeadline } from "./dates";
 import { isKycType, type DocType } from "./doc-types";
 import type { Extraction } from "./extraction";
 import { extractFields, readText } from "./sarvam";
+import { findScamFlags, withoutSafetyAdvice } from "./scam-check";
 
 export type Reading = {
   docType: DocType | null;
@@ -42,23 +43,29 @@ function checkedSender(letter: string, { value, evidence }: Extraction["sender"]
   return evidence.split("\n").map((line) => line.trim()).filter(Boolean).join(", ");
 }
 
+function scamReading(scamFlags: string[]): Reading {
+  return {
+    docType: "scam_message",
+    isScam: true,
+    scamFlags,
+    sender: null,
+    deadline: null,
+    daysLeft: null,
+    needsBetterPhoto: false,
+    deadlineWords: null,
+  };
+}
+
 /** Turns the model's claims into facts. Anything the letter's own words don't support becomes unknown. */
 export function checkExtraction(letter: string, found: Extraction, today: string): Reading {
+  // The model can add a warning but can't remove one. Quoting the bank's own safety advice doesn't count.
+  const requests = withoutSafetyAdvice(letter);
+  const quoted = found.scamFlags.filter((flag) => isInLetter(requests, flag)).map((flag) => `It says: “${flag.replace(/\s+/g, " ")}”`);
+  const scamFlags = [...findScamFlags(letter), ...quoted];
+  if (scamFlags.length) return scamReading(scamFlags);
+  if (found.docType.value === "scam_message") return scamReading(["It reads like a known KYC fraud message."]);
+
   const docType = isInLetter(letter, found.docType.evidence) ? found.docType.value : null;
-
-  if (docType === "scam_message" || found.scamFlags.length > 0) {
-    return {
-      docType: "scam_message",
-      isScam: true,
-      scamFlags: found.scamFlags.length ? found.scamFlags : ["It reads like a known KYC fraud message"],
-      sender: null,
-      deadline: null,
-      daysLeft: null,
-      needsBetterPhoto: false,
-      deadlineWords: null,
-    };
-  }
-
   const noticeDate = isInLetter(letter, found.noticeDate.evidence) ? parseDate(found.noticeDate.evidence) : null;
   const deadlineWords = isInLetter(letter, found.deadline.evidence) ? found.deadline.evidence : null;
   const deadline = deadlineWords ? parseDeadline(deadlineWords, noticeDate) : null;
@@ -78,6 +85,8 @@ export function checkExtraction(letter: string, found: Extraction, today: string
 
 export async function readLetter(input: { image: Uint8Array; mimeType: string; today: string }): Promise<Reading> {
   const letter = await readText(input.image, input.mimeType);
+  const scamFlags = findScamFlags(letter);
+  if (scamFlags.length) return scamReading(scamFlags);
   if (letter.trim().length < MIN_TEXT) {
     return {
       docType: null,
