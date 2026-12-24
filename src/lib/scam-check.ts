@@ -35,16 +35,20 @@ const WORDS = `(?:[\\s,/]+(?:${ADVICE_WORDS})\\b)*`;
 // "If KYC is not updated through this link" still counts as a request.
 const THING = "(?:web |sms )?(?:links?|urls?|apps?|otps?|codes?|fees?)";
 const NOT_IF = "(?<!\\b(?:if|unless|until|in case)\\b[^.!?]{0,60})";
+// A new request starts here, so the "not" before it isn't about the link: "KYC is not done yet, please check link".
+const NEW_REQUEST = "please|pls|plz|kindly|just|must|should|now|today|immediately|urgently|yet|so|then|but|opened|clicked|visited|tapped|pressed|checked|followed";
+const OWN_VERB = "click|open|tap|use|visit|press|follow|check|see|view";
+const UNFINISHED = `(?:done|completed?|updated?|verified|finished|submitted)\\s+${THING}\\b`;
 const HI_IF = "(?![^।.!?]{0,30}(?:\\s|^)(?:to|toh|warna|varna|तो|वरना)(?=\\s|$))";
 const NOT_USED = [
   new RegExp(`${NOT_IF}\\b(?:no|without)\\s+(?:(?:any|an?|such|other|kind|of|need|for|to|use)\\s+){0,3}${THING}\\b(?:\\s*(?:,|/|or|and)\\s*(?:any |an? )?${THING}\\b)*`, "g"),
   new RegExp(
-    `${NOT_IF}\\b(?:not|never|cannot|stopped|\\w+n['’]t)\\s+(?:(?:(?<=\\b(?:to|not|never|n['’]t)\\s)(?:click|open|tap|use|visit|press|follow)|(?!(?:this|the|that|these|below|given|following|our|it|click|open|tap|use|visit|press|follow)\\b)[\\w-]+)\\s+){0,6}?${THING}\\b(?:\\s*(?:,|/|or|and)\\s*${THING}\\b)*`,
+    `${NOT_IF}\\b(?:not|never|cannot|stopped|\\w+n['’]t)\\s+(?:(?:(?<=\\b(?:to|not|never|n['’]t)\\s)(?:${OWN_VERB})|(?!(?:this|the|that|these|below|given|following|our|it|${OWN_VERB}|${NEW_REQUEST})\\b|${UNFINISHED})[\\w-]+)\\s+){0,6}?${THING}\\b(?!\\s*(?::|below\\b|here\\b|given below\\b))(?:\\s*(?:,|/|or|and)\\s*${THING}\\b)*`,
     "g",
   ),
   new RegExp(`${NOT_IF}\\b${THING}\\s+(?:is|are|was|were|will be)\\s+(?:not|never)\\s+(?:ever )?(?:used|sent|needed|required|included|provided|given|necessary|involved|shared|part)\\b`, "g"),
-  new RegExp(`(?<!(?:इस|दिए|गए|नीचे|के)\\s)(?:लिंक|ओटीपी|ऐप)(?:(?![।.!?,]|क्लिक|दबा|खोल).){0,40}?(?:नहीं|नही)(?=\\s|[।.!?,]|$)${HI_IF}`, "g"),
-  new RegExp(`(?<!\\b(?:is|iss|ye|yeh|niche|neeche|diye|gaye)\\s)\\b(?:links?|otp|apps?)\\b(?:(?![.!?,]|click|khol|daba|bata|bhej).){0,40}?\\b(?:nahi|nahin|nhi)\\b${HI_IF}`, "g"),
+  new RegExp(`(?<!(?:इस|दिए|गए|नीचे|के)\\s)(?:लिंक|ओटीपी|ऐप)(?:(?![।.!?,]|क्लिक|दबा|खोल).){0,40}?(?:नहीं|नही)(?=\\s|[।.!?,]|$)(?!\\s+(?:खोल[ाी]|देखा|दबाया|आया|आई|मिला))${HI_IF}`, "g"),
+  new RegExp(`(?<!\\b(?:is|iss|ye|yeh|niche|neeche|diye|gaye)\\s)\\b(?:links?|otp|apps?)\\b(?:(?![.!?,]|click|khol|daba|bata|bhej).){0,40}?\\b(?:nahi|nahin|nhi)\\b(?!\\s+(?:khol[aei]|dekha|dabaya|aa?y[aei]|mil[aei]|kiy[ae])\\b)${HI_IF}`, "g"),
 ];
 
 const SAFETY_ADVICE = [
@@ -60,8 +64,11 @@ const SAFETY_ADVICE = [
   new RegExp(`\\b(?:someone|anyone|people|callers?|they) (?:may|might|can|could|will) (?:call|say|claim|pretend|message|ask|text)\\b${REST}`, "g"),
   /कभी(?: भी)?(?:(?!भेज|बता|।|[.!?]).){0,150}? (?:नहीं|नही|न) (?:माँग|मांग|पूछ|कहत|भेजत)\S*/g,
   /(?:otp|pin|cvv|ओटीपी|पिन|पासवर्ड|लिंक|ऐप|link|app)(?:(?!भेज|।|[.!?]).){0,80}? (?:(?:साझा|शेयर|क्लिक|इंस्टॉल|डाउनलोड) (?:न|ना|मत|नहीं) कर|(?:न|ना|मत) (?:बता|दें|दे|खोल))\S*/g,
-  /\b(?:otp|pin|cvv|password|link|app)\b(?:(?!bhej|[.!?]).){0,60}? (?:na|mat|nahi|nahin) (?:bata|share|click|de|den|dein|khol|install|download|kar)\w*/g,
+  /\b(?:otp|pin|cvv|password|link|app)\b(?:(?!bhej|[.!?]).){0,60}? (?:na|mat|nahi|nahin) (?!khol[ai]\b)(?:bata|share|click|de|den|dein|khol|install|download|kar)\w*/g,
   /\bkabhi(?: bhi)?(?:(?!bhej|bata|[.!?]).){0,100}? (?:nahi|nahin|na) (?:mang|maang|puch)\S*/g,
+  new RegExp(`${NOT_IF}${NEVER}(?:update|complete|verify|finish|submit|do)\\b[^.!?,]{0,40}\\b(?:over|by|through|via|on|using|from) (?:the |a |an |any |such )?links?\\b(?! (?:below|here))`, "g"),
+  /\bno (?:kyc|updates?|updation|request|process|work)\b[^.!?]{0,30}\b(?:over|by|through|via|on|using) (?:an? |any )?(?:links?|apps?|otp)\b(?! (?:below|here))/g,
+  /\bif you (?:have not|haven['’]t|did not|didn['’]t)\b[^.!?,]*?\b(?:any|a|an unknown) (?:\w+ )?links?\b/g,
   ...NOT_USED,
 ];
 
@@ -97,7 +104,28 @@ export function withoutSafetyAdvice(message: string): string {
   return text;
 }
 
-function hasRiskyLink(text: string, sentences: string[]): boolean {
+/** "Check the link sent to you", "our link must be opened", "you haven't opened the link yet". */
+function pushesLink(text: string): boolean {
+  const link = "(?<!\\b(?:any|a|an|no|such|every|each|unknown|suspicious|fake|strange) )\\b(?:links?|url)\\b";
+  const near = "(?:(?!\\b(?:not|never|any|if)\\b|n['’]t)[^.!?])";
+  const open = "(?:open|click|use|tap|visit|check|follow|press|see|view|complete|finish)";
+  return has(
+    [
+      `\\b(?:check|see|view|complete|finish|refer to|go to)\\s+(?:(?:it|the|this|that|our|your|kyc|sms|from|with|in|at)\\s+){0,4}${link}`,
+      `(?<!\\b(?:not|never|to)\\s|n['’]t\\s)\\b(?:verify|update|complete|finish|submit|fill|do)\\b${near}{0,40}\\b(?:from|through|on|via|at|with|using|by)\\s+(?:the|our|your|this|that)\\s+(?:\\w+\\s+)?links?\\b`,
+      `${link}${near}{0,40}\\b(?:must|should|has to|have to|needs? to)\\s+(?:be\\s+)?${open}`,
+      `${link}\\s+(?:(?:that|which|we|i|was|is|has|have|been|just)\\s+){0,3}(?:sent|shared|given|provided|texted|mailed)\\b${near}{0,60}\\b${open}`,
+      // Hinglish and Hindi
+      `\\blinks?\\b[^.!?]{0,30}(?:\\b(?:check|open|click)\\b[^.!?]{0,30}\\bk(?:ar|ijiye|aro)|\\bdekh(?:o|iye|ein|en|kar|ke|na| kar| ke| l\\w+)\\b|\\bkhol)|\\blinks?\\b[^!]{0,60}\\b(?:kholiye|kholo|khol (?:do|dijiye|lijiye))\\b`,
+      `लिंक[^।.!?]{0,30}(?:देख|चेक|खोल[ािोे])(?![^।.!?]{0,12}(?:नहीं|मत))`,
+    ].join("|"),
+  ).test(text);
+}
+
+function hasRiskyLink(text: string, sentences: string[], everything: string): boolean {
+  // Removing the bank's "don't click the link" also removes "you did not click the link", so look for that in the whole message.
+  const complaint = "(?<!\\b(?:if|unless|in case) )\\byou(?:['’]ve| have| did| had| still have| still)?\\s?(?:not|n['’]t)\\s+(?:yet\\s+)?(?:open|click|use|tap|visit|check|follow|press)\\w*\\s+(?:on\\s+)?(?:the|our|this|that|your)\\s+(?:\\w+\\s+)?links?\\b";
+  if (pushesLink(text) || has(complaint).test(everything)) return true;
   // Being pointed to a link, not just told that one exists.
   const pointer = "\\b(?:click|tap|press|open|follow|use|using|visit|below|given|this|these|here|through|via|by|khol\\w*|niche|neeche|diye|is|isi|ye|yeh)\\b|खोल|दबा|नीचे|दिए|इस|यह";
   if (has(`(?:${pointer})[^.!?]{0,25}(?:\\blinks?\\b|लिंक)|(?:\\blinks?\\b|लिंक)[^.!?]{0,15}(?:${pointer}|\\b(?:par|pe|se|ko)\\b|पर|से)`).test(text)) return true;
@@ -119,15 +147,19 @@ function hasRiskyLink(text: string, sentences: string[]): boolean {
 
 /** Spoken Hinglish: "jo code aaya hai woh bol do", "OTP aaya kya? Jaldi bolo", "password kya hai aapka?" */
 function asksInHinglish(text: string): boolean {
-  const code = "(?:\\botp\\b|\\bpin\\b(?! ?code)|\\bpassword\\b|\\bcvv\\b|(?<!pin |ifsc |branch |postal )\\bcode\\b|\\b(?:message|msg|sms|phone|mobile)\\b[^.!?]{0,25}\\bnumber\\b|\\bnumber\\b[^.!?]{0,15}\\b(?:aa?y[aei]\\w*|mil[aei])\\b|\\bcard number\\b|\\b(?:teen|char|chaar|chhe|che|\\d) (?:ank|digit|number)\\b)";
+  // A form that asks for your own phone or account number isn't asking for a code.
+  const code = "(?:\\botp\\b|\\bpin\\b(?! ?code)|\\bpassword\\b|\\bcvv\\b|(?<!pin |ifsc |branch |postal )\\bcode\\b|\\b(?:message|msg|sms|phone|mobile)\\b(?! (?:number|no)\\b)[^.!?]{0,25}(?<!\\b(?:account|customer|phone|mobile|reference|khata|pan|aadhaar) )\\bnumber\\b|\\bnumber\\b[^.!?]{0,15}\\b(?:aa?y[aei]\\w*|mil[aei])\\b|\\bcard number\\b|\\b(?:teen|char|chaar|chhe|che|\\d) (?:ank|digit|number)\\b)";
   const say = "\\b(?:bol(?:o|na|iye|iyega|en|ein|do)?|bata(?:o|na|iye|iyega|yen|yein|do|den|dein)?|suna(?:o|na|iye|do)?|padh(?:o|na|iye|do)?|likh(?:o|na|iye|do)?|bhej(?:o|na|iye|do)?|de ?do|de ?dijiye|dijiye|dedo|(?:share|forward|type) (?:kar|karo|kijiye|karna))\\b";
   const plain = "(?:(?!\\b(?:na|mat|nahi|nahin|nhi|kabhi|koi|kisi|agar|form|patra)\\b).)";
   return has(`${code}${plain}{0,60}?${say}(?! (?:mat|nahi)\\b)|${say}${plain}{0,25}?${code}|(?:\\botp|\\bpin|\\bpassword|\\bcvv|\\bcode)\\b (?:kya|kitna) (?:hai|tha|aaya|aya)\\b`).test(text);
 }
 
-function asksForSecret(sentences: string[], message: string): boolean {
+function asksForSecret(text: string, sentences: string[], message: string): boolean {
   // "Never share your OTP with anyone except our officer" is a request dressed up as advice.
   const everything = normalise(message);
+  // "The OTP will come again, tell me as soon as it does." The request may be a sentence away from the code.
+  const arrival = "(?:\\b(?:aate|milte|aane|milne)\\b[^.!?]{0,12}\\b(?:bata|bol|suna|padh|bhej|likh)|(?:आते|मिलते) ही[^।.!?]{0,20}(?:बता|बोल|सुना|पढ|भेज|लिख)|\\b(?:tell|give|read|send|text|forward)\\b(?: it| that)?(?: to)? (?:me|us)\\b[^.!?]{0,20}\\b(?:as soon as|when|once|the moment|right after)\\b)";
+  if (has(`(?:${SECRET}|(?<!pin |ifsc |branch |postal )\\bcode\\b).{0,80}?${arrival}`).test(text)) return true;
   if (has(`(?:${SECRET})[^.!?]{0,60}\\b(?:except|other than|apart from|only (?:to|with))\\b|(?:${SECRET})[^।.!?]{0,60}(?:के अलावा|को छोड़कर|\\bke alawa\\b)`).test(everything)) return true;
   // Logging in to net banking or using a card at an ATM is a real way to update KYC, so those don't count.
   const ownUse = "\\b(?:using|log ?in|sign ?in|insert|swipe|press \\d)\\b|\\bwith your (?:user|customer|debit|atm|registered|card)";
@@ -136,7 +168,7 @@ function asksForSecret(sentences: string[], message: string): boolean {
     `\\b(?:${give}|(?:reply|respond)(?: with)?|enter|type|text|need|require|fill|put|write|mention|key in|speak(?: out)?|say|read(?: me| us| out)?)(?:s|ing)?\\b(?:(?!${ownUse}).){0,90}?(?:${SECRET})`,
   );
   const handedOver = has(
-    `(?:${SECRET})[^.!?]{0,45}?(?:\\b${give} (?:it|them|us|me|him|her|to)\\b|\\bready\\b|\\b(?:bhej|bata)|\\b(?:dena|dijiye|de do|chahiye|share k)|(?<!\\bnot )\\b(?:required|needed)\\b|\\bmust be (?:shared|sent|provided)|भेज|बता|बोलिए|बोलो|दें|दीजिए|देना|चाहिए|साझा|शेयर|डालें|दर्ज कर)`,
+    `(?:${SECRET})[^.!?]{0,45}?(?:\\b${give} (?:it|them|us|me|him|her|to)\\b|\\bready\\b|\\b(?:bhej|bata)|\\b(?:dena|dijiye|de do|chahiye|share k)|(?<!\\bnot )\\b(?:required|needed)\\b|\\bmust be (?:shared|sent|provided)|भेज|बता|बोलिए|बोलो|सुना|पढ\u093c?(?:कर|\\s?के)|दें|दीजिए|देना|चाहिए|साझा|शेयर|डालें|दर्ज कर)`,
   );
   const giveIt = has(
     `(?:${SECRET})[^.!?।]*[.!?।]\\s(?:[^.!?।]*[^.!?।\\w])?(?<!(?:not|never|n['’]t|to) )(?:(?:${give}|type|enter) (?:it|that|this|them)\\b|(?:woh|wo|use)\\b[^.!?]{0,20}\\b(?:bhej|bata|de)|(?:वह|उसे|वो)[^।.!?]{0,20}(?:भेज|बता|दें))`,
@@ -188,8 +220,8 @@ export function findScamFlags(original: string): string[] {
   const sentenceHas = (...patterns: string[]) => sentences.some((s) => patterns.every((p) => has(p).test(s)));
   const flags: string[] = [];
 
-  if (hasRiskyLink(text, sentences)) flags.push("It asks you to use a link. Banks don't ask you to update KYC through a link in a message.");
-  if (asksForSecret(sentences, message) || asksInHinglish(text)) flags.push("It asks for an OTP, PIN, password or card details. A real bank never does.");
+  if (hasRiskyLink(text, sentences, normalise(message))) flags.push("It asks you to use a link. Banks don't ask you to update KYC through a link in a message.");
+  if (asksForSecret(text, sentences, message) || asksInHinglish(text)) flags.push("It asks for an OTP, PIN, password or card details. A real bank never does.");
   if (
     /\bapk\b|_apk\b|any ?desk|team ?viewer|quick ?support|screen[- ]?shar|\bshar(?:e|ing) (?:your |the )?(?:mobile |phone )?screen\b|\b(?:send|sending|sent) (?:you )?(?:a|an|our|the|one) (?:small |new |support |kyc )?app\b|\b(?:allow|give|grant|accept) (?:all |the |app )?permissions?\b|\b(?:screen|remote) (?:access|control)|\bcontrol (?:of )?(?:your |the )?(?:screen|phone|mobile|device)\b|\baccess (?:to|of) (?:your |the )?(?:screen|phone|mobile|device)|\b(?:file|application|app) (?:sent|shared|given|received) (?:to you )?(?:on|by|over|in|via) (?:whatsapp|sms|telegram)/.test(text) ||
     sentenceHas("\\b(?:install|download)|\\bdal(?:e|en|ein|o|iye)\\b|डाउनलोड|इंस्टॉल|डालें", "(?:इंस्टॉल|install)[^.!?]*|\\bapps?\\b|(?<!from the |form )\\bapplication\\b(?! (?:form|section|number|status|page))|\\bsoftware\\b|\\bplay ?store\\b|ऐप|एप")
