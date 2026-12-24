@@ -64,6 +64,8 @@ const TEXT = {
 export function NextSteps({ facts, names, onStartAgain }: { facts: Facts; names: string[]; onStartAgain: () => void }) {
   const [language, setLanguage] = useState<Language>("en");
   const [screen, setScreen] = useState<"explain" | "case" | "plan" | "draft" | "practice">("explain");
+  // The practice opens from the plan or from the letter, and Back returns there.
+  const [practiceFrom, setPracticeFrom] = useState<"plan" | "draft">("plan");
   const [planCase, setPlanCase] = useState<PlanCase | null>(null);
   // Only in memory: it goes when the page closes or another letter is started.
   const [details, setDetails] = useState<DraftDetails>({ name: names[0] ?? "", last4: "", address: "", change: "", id: null, pan: null });
@@ -75,6 +77,11 @@ export function NextSteps({ facts, names, onStartAgain }: { facts: Facts; names:
     heading.current?.focus();
     window.scrollTo(0, 0);
   }, [screen]);
+
+  function practise(from: "plan" | "draft") {
+    setPracticeFrom(from);
+    setScreen("practice");
+  }
 
   const explanation = explain(facts, language).text;
 
@@ -128,7 +135,7 @@ export function NextSteps({ facts, names, onStartAgain }: { facts: Facts; names:
     body = (
       <>
         {kind && <Practice key={language} kind={kind} language={language} title={title} />}
-        <button type="button" className={secondary} onClick={() => setScreen("plan")}>
+        <button type="button" className={secondary} onClick={() => setScreen(practiceFrom)}>
           {t.back}
         </button>
       </>
@@ -137,7 +144,7 @@ export function NextSteps({ facts, names, onStartAgain }: { facts: Facts; names:
     body = (
       <>
         <DraftLetter facts={facts} planCase={asksCase ? planCase : null} details={details} onDetails={setDetails} language={language} title={title} />
-        <button type="button" className={secondary} onClick={() => setScreen("practice")}>
+        <button type="button" className={secondary} onClick={() => practise("draft")}>
           {t.toPractice}
         </button>
         <button type="button" className={secondary} onClick={() => setScreen("plan")}>
@@ -181,7 +188,7 @@ export function NextSteps({ facts, names, onStartAgain }: { facts: Facts; names:
         <button type="button" className={primary} onClick={() => setScreen("draft")}>
           {t.toDraft}
         </button>
-        <button type="button" className={secondary} onClick={() => setScreen("practice")}>
+        <button type="button" className={secondary} onClick={() => practise("plan")}>
           {t.toPractice}
         </button>
         <button type="button" className={secondary} onClick={() => setScreen(asksCase ? "case" : "explain")}>
