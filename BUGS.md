@@ -6,22 +6,40 @@ Written by the Checker, 25 December 2026. Covers the Builder's commits up to `db
 
 ## For the Builder
 
-### 2. Scam check: the "not" change is better, but some gaps remain
+### 2. Scam check: what the full app still gets wrong
 
-`ac388a0` fixes every message listed here last time. On wording it hadn't seen, it missed 9 of 37 scams (12 before), and wrongly flagged 5 of 34 genuine messages (4 before). No scam that was caught before is missed now.
+`ac388a0` fixes every message listed here last time. The Checker then tried 71 new messages, 37 scams and 34 genuine. They are kept private, so this list gives only the kind of mistake. Fourteen of them are no longer blind, so the Checker won't count those in later tests.
 
-- **Still missed, all missed before too:**
-  - "Don't tell others, tell me": `OTP kisi aur ko mat bataiye, sirf mujhe bataiye`, `ओटीपी किसी और को न बताएँ, सिर्फ़ मुझे बताएँ`, `The code is not for sharing with others, but I need it to finish your KYC`, `I am not asking for your PIN, only the OTP. Please read it out`. **Fix these first:** the safety-advice rule removes the request, and asking for a code is the most dangerous kind.
-  - Asking for a code in other words: `OTP expire nahi hua hai, jaldi boliye`, `read me the code that comes on your phone`
-  - Links: `No need to visit branch. KYC can be done from the link`, `If you do not open the link, your account will stop`, `You have not completed KYC. A link has been sent to your phone. Finish it today itself`, `You haven't updated your KYC link par click karein`, `You did not respond to our link. Respond today`
-- **New false alarm:** `Your new debit card PIN will arrive by post. Tell us once you receive the card. Never share the PIN.` The new `arrival` rule joins "PIN" to "tell us once" in the next sentence. It should need the thing being told to be the code.
-- **Older false alarms:**
-  - `KYC cannot be updated by SMS, link or phone. See the documents listed below.`
-  - `If a link is sent to you, it should not be opened. Visit your branch.`
-  - `Links sent by SMS must never be opened. Please fill the form below.`
-  - `The link sent by fraudsters should not be used. Our staff will help you at the branch.`
-  - `OTP will come only to your registered number. Tell us if the number has changed.`
-- **How serious:** Sarvam's second opinion may catch the missed ones, but it can't remove a false alarm. I didn't test these with Sarvam, because that costs credit.
+**Full app, live, three runs on 25 December.** The text went straight in, so photo reading wasn't tested.
+
+| | Code alone | Full app |
+| --- | --- | --- |
+| Scams told "no warning signs" (37) | 9 | **0 in every run** |
+| Scams told "Not sure, check with your bank" | - | 2, 1, 1 |
+| Genuine messages told "likely a scam" (34) | 5 | 7, 8, 8 |
+| Genuine messages told "Not sure" | - | 1, 0, 0 |
+
+The same 8 genuine messages got a warning every time: 5 from the code, 2 from the letter reader, 1 from the second opinion. Many of the 34 were written to be tricky. None of the genuine test letters is flagged.
+
+**Full app, problems to fix:**
+
+- **The letter reader can call a message a scam with no evidence.** In `checkExtraction`, `docType` = `scam_message` is enough by itself, with no quote. It flagged two genuine warnings about fraud, though the second opinion never called either a scam. Section 5 says evidence or nothing.
+- **Sarvam's right answer is sometimes weakened.** For three scams, the second opinion said "likely scam" and quoted the words, but `withOpinion` dropped the quote, because `withoutSafetyAdvice` had removed that sentence. The result fell to "Not sure", and only the letter reader's unproven label raised it again. **Fix this before the point above, or those scams get weaker.**
+- **Text under 40 characters never reaches Sarvam** (`MIN_TEXT`). One short scam asking for a code got "Not sure" for that reason. The code check should catch it.
+- **The second opinion takes a postal PIN code for a secret PIN.** It flagged one genuine message in two runs of three.
+
+**Code check, scams it misses (Sarvam caught all but the short one):**
+
+- Someone says not to tell *others* a code, and to tell only *them*. This comes in English, Hindi and Hinglish. The safety-advice rule removes the whole sentence, request included. **Fix this first**, because it asks for a code.
+- Asking for the code without a verb the rule knows, or a sentence after the code is named. Example from outside the private set: `read me the code that comes on your phone`
+- A link offered as the way to skip the branch, a threat for not opening the link, a complaint about not responding to it, or a link mentioned in one sentence and the order to act in the next. Example from outside the private set: `You haven't updated your KYC link par click karein`
+
+**Code check, genuine messages it flags (Sarvam can't undo these):**
+
+- **New since `ac388a0`:** a card PIN is mentioned, and the next sentence says to tell the bank when something else arrives. The `arrival` rule should need the thing being told to be the code.
+- A warning that a link *should not* or *must never* be opened, when "link" comes before the "not".
+- A sentence saying KYC can't be done by a link, followed by one that says "below".
+- A notice about where codes are sent, followed by a request to report a changed number. Example from outside the private set: `OTP will come only to your registered number. Tell us if the number has changed.`
 
 ### 6. The practice can praise an ID the bank won't accept (new)
 
@@ -41,6 +59,7 @@ Written by the Checker, 25 December 2026. Covers the Builder's commits up to `db
 All 15 held-out messages now pass, so that condition is met. These are still open:
 
 - The daily limits from section 6 aren't built: 40 uploads and 15 voice practices. `/api/speak` reads out any text sent to it, and `/api/practice` accepts any recording, so without limits anyone could spend the credit.
+- **Too many requests at once:** Sarvam refused calls (error 429) after about 120 in one minute from the test. Each letter takes up to 3. The app stays safe, showing an error or "Not sure", but it doesn't wait and retry.
 - Saving to `logs/` has no fallback. Vercel can't keep files, so check that a paid call still works there when the save fails.
 - The bugs in items 2, 6 and 7.
 - H04, H06 and H07 prove less than the others, because the kind of mistake was described here before they were fixed.
