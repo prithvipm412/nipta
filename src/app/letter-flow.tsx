@@ -114,7 +114,7 @@ export function LetterFlow() {
           <PhotoButtons onChoose={choose} />
           {sampleButton}
           <p className="text-sm text-muted">
-            Your photo is sent to Sarvam&apos;s document reader, which may keep it for up to 8 days. Nipta&apos;s website doesn&apos;t keep a copy.
+            Your photo is sent to Sarvam&apos;s document reader, which may keep it for up to 45 days. Nipta&apos;s website doesn&apos;t keep a copy.
           </p>
         </div>
       );

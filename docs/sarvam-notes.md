@@ -26,6 +26,8 @@ Parse is Sarvam's OCR product (runs on Sarvam Vision under the hood).
 
 **Limits:** PDF/JPEG/PNG/TIFF/.docx/ZIP, 20 pages/request, 10 files/request, 100 MiB/file. Status/result/download calls capped at 6,000/min org-wide; job rate 200–400/min depending on plan. Over limit → `429` with `Retry-After`.
 
+**Retention:** documents and results are kept for **45 days** by default (https://docs.sarvam.ai/doc-ai/resources/data-retention.md, checked 25 December 2026). The Parse response page says 8 days, and `GET /doc-ai/v1/capabilities` returns 8 days (`retention_seconds: 691200`), but only for `split` and `classify`. The app tells users 45.
+
 **Price:** ~₹0.50/page (₹0.375/page on the Business plan), excluding GST.
 
 This is async (job → poll → results), not a single request — the server route needs to poll with a timeout and a plain-language "still reading, try again" message if it's slow.
