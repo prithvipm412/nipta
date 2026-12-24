@@ -28,7 +28,8 @@ docType.value is one of:
 - not_kyc_other: any other letter not about bank KYC
 docType.evidence: the subject line or words that show this.
 
-sender.value: the bank or organisation, then its branch and city if shown, separated by commas. sender.evidence: the lines it came from.
+sender.evidence: only the name of the bank or organisation and its branch line, usually the first one or two lines of the letter. Stop before any website, date, reference number or customer address.
+sender.value: the same name and branch, separated by commas, using only words from sender.evidence. Include the city when it is on the branch line, such as "Example Bank, Main Road Branch, Nagpur". Leave out logo initials.
 
 noticeDate.evidence: only the date the letter was written.
 

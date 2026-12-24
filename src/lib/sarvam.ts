@@ -5,6 +5,7 @@ import { z } from "zod";
 import sample01 from "../data/samples/01.json";
 import { ReadProblem } from "./errors";
 import { EXTRACTION_PROMPT, extractionSchema, type Extraction } from "./extraction";
+import { plainText } from "./plain-text";
 
 const BASE = "https://api.sarvam.ai";
 const CHAT_MODEL = "sarvam-105b";
@@ -85,17 +86,6 @@ const resultsSchema = z.object({
   ),
 });
 
-function plainText(html: string): string {
-  return html
-    .replace(/<\/t[dh]>/gi, " ")
-    .replace(/<br\s*\/?>|<\/(tr|p|li|h\d)>/gi, "\n")
-    .replace(/<\/?[a-z][^>]*>/gi, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&");
-}
-
 /** The letter's text, from Document AI. */
 export async function readText(image: Uint8Array, mimeType: string): Promise<string> {
   const hash = sha256(image);
@@ -105,7 +95,7 @@ export async function readText(image: Uint8Array, mimeType: string): Promise<str
     return saved.ocrText;
   }
 
-  return cached(`parse-${hash}`, async () => {
+  const raw = await cached(`parse-${hash}`, async () => {
     reserve(PARSE_PRICE);
     const form = new FormData();
     form.append("file", new Blob([new Uint8Array(image)], { type: mimeType }), mimeType === "image/png" ? "letter.png" : "letter.jpg");
@@ -127,10 +117,11 @@ export async function readText(image: Uint8Array, mimeType: string): Promise<str
     return results.documents
       .flatMap((d) => d.pages)
       .flatMap((p) => [...p.blocks].sort((a, b) => (a.reading_order ?? 0) - (b.reading_order ?? 0)))
-      .map((b) => plainText(b.text ?? "").trim())
+      .map((b) => (b.text ?? "").trim())
       .filter(Boolean)
       .join("\n");
   });
+  return plainText(raw);
 }
 
 const chatSchema = z.object({
@@ -150,7 +141,8 @@ export async function extractFields(ocrText: string): Promise<Extraction> {
     model: CHAT_MODEL,
     temperature: 0,
     max_tokens: MAX_OUTPUT_TOKENS,
-    reasoning_effort: "low",
+    // Measured on the test letters: with reasoning on, the model often returns an empty answer.
+    reasoning_effort: "none",
     messages: [
       { role: "system", content: EXTRACTION_PROMPT },
       { role: "user", content: ocrText },

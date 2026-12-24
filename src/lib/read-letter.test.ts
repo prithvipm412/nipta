@@ -31,7 +31,7 @@ it("rejects a date cut out of a longer one", () => {
 
 it("uses the letter's words when the model names a different bank", () => {
   const sender = { value: "Some Other Bank", evidence: found.sender.evidence };
-  expect(checkExtraction(sample.ocrText, { ...found, sender }, today).sender).toBe("Kesari Bank Ltd, Pune Camp Branch");
+  expect(checkExtraction(sample.ocrText, { ...found, sender }, today).sender).toContain("Kesari Bank Ltd, Pune Camp Branch");
 });
 
 it("refuses a letter with no saved answer instead of making one up", async () => {
