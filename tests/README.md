@@ -47,11 +47,12 @@ If a new recording fails here, Sarvam read the letter wrongly. Don't edit the re
 
 ## Held-out messages
 
-The eval also runs 10 text messages through the app's own scam check, as if the model had noticed nothing. They show whether the check works on wording it wasn't built around.
+The eval also runs 15 text messages through the app's own scam check, as if the model had noticed nothing. They show whether the check works on wording it wasn't built around.
 
 - They live outside the repo, in `nipta-heldout/messages.json` in the owner's home folder. Without that file they count as NOT TESTED, and the gate doesn't pass.
 - **The Builder must not open that file, or print or log the messages.** Once their wording is known, they stop being a test.
 - The eval prints only the number and PASS or FAIL. To improve a result, make the check better in general, starting from the rules in CLAUDE.md and the examples in BUGS.md.
+- **How blind they are:** the kind of mistake in H04, H06 and H07 is described in BUGS.md, so passing them later proves less. H11 to H15 were added on 25 December and nothing about them has been shared.
 - They run only with the full eval, not with `npm run eval -- 01`.
 
 ## How answers are graded (`tests/eval/grade.ts`)
