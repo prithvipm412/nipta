@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { checkAnswer } from "@/lib/check-answer";
 import { ReadProblem } from "@/lib/errors";
 import { QUESTIONS, type QuestionId } from "@/lib/practice";
 import { isLive, judgeAnswer, listen } from "@/lib/sarvam";
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
     }
     if (!heard) return refuse("unheard", 422);
     const { ask, good } = QUESTIONS[question];
-    return Response.json({ heard, covered: await judgeAnswer(ask[language], good.en, heard) });
+    return Response.json({ heard, ...checkAnswer(question, await judgeAnswer(ask[language], good.en, heard), heard) });
   } catch (error) {
     // Log the kind of problem only, never what was said.
     console.error("practice failed:", error instanceof ReadProblem ? error.message : "unknown");

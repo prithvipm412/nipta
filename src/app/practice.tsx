@@ -133,9 +133,9 @@ export function Practice({ kind, language, title }: { kind: DraftKind; language:
     sayQuestion(nextQuestion(kind, [])!);
   }
 
-  function finishTurn(covered: boolean, words: string | null) {
+  function finishTurn(covered: boolean, words: string | null, named?: number) {
     if (!question) return;
-    const all = [...turns, { id: question.id, covered }];
+    const all = [...turns, { id: question.id, covered, named }];
     const next = nextQuestion(kind, all);
     // Only needed for "Try again".
     lastAnswer.current = null;
@@ -159,13 +159,13 @@ export function Practice({ kind, language, title }: { kind: DraftKind; language:
     else body.append("text", answer.text);
     try {
       const response = await fetch("/api/practice", { method: "POST", body });
-      const result = (await response.json()) as { heard?: string; covered?: boolean; problem?: string };
+      const result = (await response.json()) as { heard?: string; covered?: boolean; named?: number; problem?: string };
       if (!alive.current) return;
       if (result.problem === "unheard") {
         setNote(t.unheard);
         setStage("answer");
       } else if (result.heard === undefined || result.covered === undefined) setStage("failed");
-      else finishTurn(result.covered, result.heard);
+      else finishTurn(result.covered, result.heard, result.named);
     } catch {
       if (alive.current) setStage("failed");
     }

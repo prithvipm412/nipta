@@ -257,8 +257,8 @@ export async function listen(audio: Uint8Array, mimeType: string, language: "en"
   });
 }
 
-/** Whether a spoken answer covered the point. The words it relies on must really be in the answer. Nothing is saved. */
-export async function judgeAnswer(question: string, good: string, answer: string): Promise<boolean> {
+/** The words that covered the point, or null if nothing did. They must really be in the answer. Nothing is saved. */
+export async function judgeAnswer(question: string, good: string, answer: string): Promise<string | null> {
   if (!isLive()) throw new ReadProblem("no-saved-answer");
   const messages: Message[] = [
     { role: "system", content: ANSWER_PROMPT },
@@ -266,7 +266,7 @@ export async function judgeAnswer(question: string, good: string, answer: string
   ];
   const { verdict, quote } = await chat("practice", messages, answerSchema, 200);
   const plain = (text: string) => normalise(text).replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
-  return verdict === "does_it" && !!quote && plain(quote) !== "" && plain(answer).includes(plain(quote));
+  return verdict === "does_it" && quote && plain(quote) !== "" && plain(answer).includes(plain(quote)) ? quote : null;
 }
 
 /** Splits between sentences so each part fits the limit. */

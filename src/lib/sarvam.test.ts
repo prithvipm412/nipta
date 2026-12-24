@@ -102,10 +102,10 @@ it("counts an answer only when the words it relies on were really said", async (
     );
     return sarvam.judgeAnswer("Which ID?", "Name the ID.", heard);
   };
-  expect(await judge("does_it", "my passport", "I have My Passport, here.")).toBe(true);
-  expect(await judge("does_it", "my voter ID", "I have something here.")).toBe(false);
-  expect(await judge("does_it", null, "Passport.")).toBe(false);
-  expect(await judge("opposite", "forgot it", "I forgot it.")).toBe(false);
+  expect(await judge("does_it", "my passport", "I have My Passport, here.")).toBe("my passport");
+  expect(await judge("does_it", "my voter ID", "I have something here.")).toBeNull();
+  expect(await judge("does_it", null, "Passport.")).toBeNull();
+  expect(await judge("opposite", "forgot it", "I forgot it.")).toBeNull();
 });
 
 it("can't listen, or spend, on the public site or in replay mode", async () => {
