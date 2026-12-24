@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import sample01 from "../data/samples/01.json";
@@ -13,7 +13,6 @@ const GST = 1.18;
 const PARSE_PRICE = 0.5 * GST;
 const INPUT_PRICE = (10 / 1_000_000) * GST;
 const OUTPUT_PRICE = (25 / 1_000_000) * GST;
-const MAX_OUTPUT_TOKENS = 4000;
 
 const root = /*turbopackIgnore: true*/ process.cwd();
 const SPEND_FILE = path.join(root, "logs/spend.csv");
@@ -50,6 +49,20 @@ function logSpend(job: string, cost: number) {
   appendFileSync(SPEND_FILE, `${new Date().toISOString()},${job},${cost.toFixed(4)}\n`);
 }
 
+/** Logs the most a call could cost before sending it, so an unanswered call still counts, then corrects it. */
+async function paid<T>(job: string, estimate: number, run: () => Promise<{ value: T; cost: number }>): Promise<T> {
+  reserve(estimate);
+  logSpend(job, estimate);
+  try {
+    const { value, cost } = await run();
+    if (cost !== estimate) logSpend(`${job} correction`, cost - estimate);
+    return value;
+  } catch (error) {
+    if (error instanceof ReadProblem && error.refused) logSpend(`${job} refused`, -estimate);
+    throw error;
+  }
+}
+
 async function cached<T>(key: string, run: () => Promise<T>): Promise<T> {
   const file = path.join(CACHE_DIR, `${key}.json`);
   if (existsSync(file)) return JSON.parse(readFileSync(file, "utf8")) as T;
@@ -73,7 +86,7 @@ async function call(pathname: string, init: RequestInit = {}): Promise<unknown> 
     const slow = error instanceof Error && error.name === "TimeoutError";
     throw new ReadProblem(slow ? "slow" : "sarvam", "no reply");
   }
-  if (!response.ok) throw new ReadProblem("sarvam", `status ${response.status}`);
+  if (!response.ok) throw new ReadProblem("sarvam", `status ${response.status}`, response.status < 500);
   return response.json();
 }
 
@@ -97,24 +110,31 @@ export async function readText(image: Uint8Array, mimeType: string): Promise<str
   }
 
   const raw = await cached(`parse-${hash}`, async () => {
-    reserve(PARSE_PRICE);
-    const form = new FormData();
-    form.append("file", new Blob([new Uint8Array(image)], { type: mimeType }), mimeType === "image/png" ? "letter.png" : "letter.jpg");
-    form.append("output_format", "md");
-    form.append("auto_orient", "true");
-    const { job_id } = jobSchema.parse(await call("/doc-ai/v1/job/parse", { method: "POST", body: form }));
-    logSpend("parse", PARSE_PRICE);
+    // Remembering the job means "Try again" picks up the same paid job instead of starting another.
+    const jobId = await cached(`job-${hash}`, () =>
+      paid("parse", PARSE_PRICE, async () => {
+        const form = new FormData();
+        form.append("file", new Blob([new Uint8Array(image)], { type: mimeType }), mimeType === "image/png" ? "letter.png" : "letter.jpg");
+        form.append("output_format", "md");
+        form.append("auto_orient", "true");
+        const { job_id } = jobSchema.parse(await call("/doc-ai/v1/job/parse", { method: "POST", body: form }));
+        return { value: job_id, cost: PARSE_PRICE };
+      }),
+    );
 
     const giveUpAt = Date.now() + 60_000;
     for (;;) {
       await new Promise((resolve) => setTimeout(resolve, 1500));
-      const { status } = statusSchema.parse(await call(`/doc-ai/v1/job/${job_id}/status`));
+      const { status } = statusSchema.parse(await call(`/doc-ai/v1/job/${jobId}/status`));
       if (status === "completed" || status === "partially_completed") break;
-      if (status === "failed" || status === "rejected") throw new ReadProblem("unreadable", status);
+      if (status === "failed" || status === "rejected") {
+        rmSync(path.join(CACHE_DIR, `job-${hash}.json`), { force: true });
+        throw new ReadProblem("unreadable", status);
+      }
       if (Date.now() > giveUpAt) throw new ReadProblem("slow", "parse");
     }
 
-    const results = resultsSchema.parse(await call(`/doc-ai/v1/job/${job_id}/results`));
+    const results = resultsSchema.parse(await call(`/doc-ai/v1/job/${jobId}/results`));
     return results.documents
       .flatMap((d) => d.pages)
       .flatMap((p) => [...p.blocks].sort((a, b) => (a.reading_order ?? 0) - (b.reading_order ?? 0)))
@@ -130,6 +150,36 @@ const chatSchema = z.object({
   usage: z.object({ prompt_tokens: z.number(), completion_tokens: z.number() }),
 });
 
+type Message = { role: "system" | "user"; content: string };
+
+/** One chat call that must answer in the given shape. */
+async function chat<T>(job: string, messages: Message[], schema: z.ZodType<T>, maxTokens: number): Promise<T> {
+  const body = JSON.stringify({
+    model: CHAT_MODEL,
+    temperature: 0,
+    max_tokens: maxTokens,
+    // Measured on the test letters: with reasoning on, the model often returns an empty answer.
+    reasoning_effort: "none",
+    messages,
+    response_format: { type: "json_schema", json_schema: { name: job, strict: true, schema: z.toJSONSchema(schema) } },
+  });
+
+  return cached(`${job}-${sha256(body)}`, async () => {
+    const content = await paid(job, body.length * INPUT_PRICE + maxTokens * OUTPUT_PRICE, async () => {
+      const reply = chatSchema.parse(
+        await call("/v2/chat/completions", { method: "POST", headers: { "Content-Type": "application/json" }, body }),
+      );
+      const cost = reply.usage.prompt_tokens * INPUT_PRICE + reply.usage.completion_tokens * OUTPUT_PRICE;
+      return { value: reply.choices[0].message.content ?? "", cost };
+    });
+    try {
+      return schema.parse(JSON.parse(content));
+    } catch {
+      throw new ReadProblem("sarvam", "answer in the wrong shape");
+    }
+  });
+}
+
 /** The fields and the exact words they came from, from the chat model. Not yet checked. */
 export async function extractFields(ocrText: string): Promise<Extraction> {
   if (!isLive()) {
@@ -137,33 +187,9 @@ export async function extractFields(ocrText: string): Promise<Extraction> {
     if (!saved) throw new ReadProblem("no-saved-answer");
     return extractionSchema.parse(saved.extraction);
   }
-
-  const body = JSON.stringify({
-    model: CHAT_MODEL,
-    temperature: 0,
-    max_tokens: MAX_OUTPUT_TOKENS,
-    // Measured on the test letters: with reasoning on, the model often returns an empty answer.
-    reasoning_effort: "none",
-    messages: [
-      { role: "system", content: EXTRACTION_PROMPT },
-      { role: "user", content: ocrText },
-    ],
-    response_format: {
-      type: "json_schema",
-      json_schema: { name: "letter", strict: true, schema: z.toJSONSchema(extractionSchema) },
-    },
-  });
-
-  return cached(`extract-${sha256(body)}`, async () => {
-    reserve(body.length * INPUT_PRICE + MAX_OUTPUT_TOKENS * OUTPUT_PRICE);
-    const reply = chatSchema.parse(
-      await call("/v2/chat/completions", { method: "POST", headers: { "Content-Type": "application/json" }, body }),
-    );
-    logSpend("extract", reply.usage.prompt_tokens * INPUT_PRICE + reply.usage.completion_tokens * OUTPUT_PRICE);
-    try {
-      return extractionSchema.parse(JSON.parse(reply.choices[0].message.content ?? ""));
-    } catch {
-      throw new ReadProblem("sarvam", "answer in the wrong shape");
-    }
-  });
+  const messages: Message[] = [
+    { role: "system", content: EXTRACTION_PROMPT },
+    { role: "user", content: ocrText },
+  ];
+  return chat("extract", messages, extractionSchema, 2000);
 }
