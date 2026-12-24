@@ -76,7 +76,9 @@ export function checkExtraction(letter: string, found: Extraction, today: string
   const docType = isInLetter(letter, found.docType.evidence) ? found.docType.value : null;
   const noticeDate = isInLetter(letter, found.noticeDate.evidence) ? parseDate(found.noticeDate.evidence) : null;
   const deadlineWords = isInLetter(letter, found.deadline.evidence) ? found.deadline.evidence : null;
-  const deadline = deadlineWords ? parseDeadline(deadlineWords, noticeDate) : null;
+  let deadline = deadlineWords ? parseDeadline(deadlineWords, noticeDate) : null;
+  // Reminders mention the old due date too. Without the letter's own date we can't tell them apart.
+  if (deadline && !noticeDate && deadline < today) deadline = null;
   const sender = checkedSender(letter, found.sender);
 
   return {

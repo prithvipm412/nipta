@@ -57,6 +57,10 @@ describe("when the model gets it wrong", () => {
     const invented = { ...found, deadline: { evidence: "within 30 days of the date of this letter" } };
     expect(checkExtraction(savedText("25"), invented, today)).toMatchObject({ deadline: null, needsBetterPhoto: true });
   });
+  it("doesn't show an old due date when the letter's own date is unknown", () => {
+    const answer = { ...found, noticeDate: { evidence: null }, deadline: { evidence: "15 September 2026" } };
+    expect(checkExtraction(savedText("09"), answer, today)).toMatchObject({ deadline: null, needsBetterPhoto: true });
+  });
   it("ignores a fraud sign quoted from the bank's own safety advice", () => {
     const answer = { ...found, scamFlags: ["asks for your OTP, PIN, password or card details"] };
     expect(checkExtraction(sample.ocrText, answer, today).isScam).toBe(false);
