@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hindiConsequence } from "./consequences";
 import { formatDate, normalise } from "./dates";
 import { KYC_TYPES, type KycType } from "./doc-types";
 import { fill } from "./safe-text";
@@ -65,11 +66,12 @@ export function safeConsequence({ consequence, deadline }: Pick<Facts, "conseque
 /** Sentences that always come from code, never from the AI. */
 export function closingSentences(facts: Facts, language: Language): string {
   const consequence = safeConsequence(facts);
+  const hindi = consequence && hindiConsequence(consequence);
   const lines =
     language === "hi"
       ? [
           !facts.deadline && "हमें इस पत्र में पक्की आख़िरी तारीख नहीं मिली। अपनी शाखा से पूछ लें।",
-          consequence && `पत्र में लिखा है: “${consequence}”`,
+          consequence && (hindi ? `पत्र के अनुसार, ${hindi}` : `पत्र में लिखा है: “${consequence}”`),
           facts.isJoint && "यह संयुक्त खाता है, इसलिए हर खाताधारक को यह काम करना होगा।",
         ]
       : [
