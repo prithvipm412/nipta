@@ -1,17 +1,17 @@
 {
   "letter": "02-rekyc-advance-en.png",
   "imageSha256": "78f868c264bef29893453c33dffcf1c0efc7d4775165943d1841026935b8cb65",
-  "source": "hand-written",
-  "recordedAt": null,
-  "ocrText": "Ambar Bank\nT. Nagar Branch, Chennai · www.ambarbank.example\nRef: AMB/TN/PU/26-27/0457 Date: 18-12-2026\nTo,\nMrs. Lakshmi Iyer\nNo. 8, Bazullah Road, T. Nagar, Chennai 600017\nReminder before due date: update your KYC (intimation 2 of 3)\nDear Customer, KYC updation for your account ending 7720 falls due on 28-02-2027.\nYou can complete it without visiting the branch. Options available to you:\n1. No change in your KYC details: give a self-declaration through your registered mobile\nnumber, registered email, ATM, internet or mobile banking, or a signed letter at any branch.\n2. Only your address has changed: self-declare the new address through the same channels.\nThe Bank will confirm it within two months.\n3. Other details have changed: visit any branch with an Officially Valid Document (OVD)\nsuch as Aadhaar, passport, driving licence or voter ID, and your PAN or Form 60.\nYou may also complete updation through a video call with a Bank official (Video KYC) from\nthe Ambar Bank mobile app.\nNot updating KYC in time may lead to limits on transactions in the account. Queries: 044-\n0000-7720.\nThe Bank never asks for your OTP, PIN, password or card details by call, SMS, email or link.\nYours faithfully,\nBranch Manager\nAmbar Bank\nTest sample for Nipta · fictional bank and person · not a real notice Customer care 044-0000-7720",
+  "source": "sarvam",
+  "recordedAt": "2026-12-24T19:00:40.644Z",
+  "ocrText": "AB\nAmbar Bank\nT. Nagar Branch, Chennai · www.ambarbank.example\nDate: 18-12-2026\nRef: AMB/TN/PU/26-27/0457\nTo,\nMrs. Lakshmi Iyer\nNo. 8, Bazullah Road, T. Nagar, Chennai 600017\nReminder before due date: update your KYC (intimation 2 of 3).\nDear Customer, KYC updation for your account ending 7720 falls due on 28-02-2027.\nYou can complete it without visiting the branch. Options available to you:\n1. No change in your KYC details: give a self-declaration through your registered mobile number, registered email, ATM, internet or mobile banking, or a signed letter at any branch.\n\n2. Only your address has changed: self-declare the new address through the same channels. The Bank will confirm it within two months.\n\n3. Other details have changed: visit any branch with an Officially Valid Document (OVD) such as Aadhaar, passport, driving licence or voter ID, and your PAN or Form 60.\nYou may also complete updation through a video call with a Bank official (Video KYC) from\nthe Ambar Bank mobile app.\nNot updating KYC in time may lead to limits on transactions in the account. Queries: 044-\n0000-7720.\nThe Bank never asks for your OTP, PIN, password or card details by call, SMS, email or link.\nYours faithfully,\nBranch Manager\nAmbar Bank\nTest sample for Nipta · fictional bank and person · not a real notice Customer care 044-0000-7720",
   "extraction": {
     "docType": {
       "value": "rekyc_advance_notice",
-      "evidence": "Reminder before due date: update your KYC (intimation 2 of 3)"
+      "evidence": "Reminder before due date: update your KYC (intimation 2 of 3)."
     },
     "sender": {
       "value": "Ambar Bank, T. Nagar Branch, Chennai",
-      "evidence": "Ambar Bank\nT. Nagar Branch, Chennai"
+      "evidence": "Ambar Bank\nT. Nagar Branch, Chennai · www.ambarbank.example"
     },
     "noticeDate": {
       "evidence": "18-12-2026"

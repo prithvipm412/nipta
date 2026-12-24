@@ -1,9 +1,9 @@
 {
   "letter": "12-address-proof-followup-en.png",
   "imageSha256": "fc8a9f7f7d5daaffdd843fe1ab21d57d1e7932408fc5cf4c913a6cb076c21fa2",
-  "source": "hand-written",
-  "recordedAt": null,
-  "ocrText": "Ambar Bank\nAnna Nagar Branch, Chennai · www.ambarbank.example\nRef: AMB/AN/ADR/3307 Date: 11.12.2026\nTo,\nMs. Fatima Begum\nAF-61, 4th Avenue, Anna Nagar, Chennai 600040\nSubmission of address proof (OVD) with your current address\nOn 20 October 2026 you submitted an electricity bill as proof of your current address for\naccount ending 3307. We accepted it for now.\nAs per KYC rules, you now need to submit an Officially Valid Document (OVD) that shows\nyour current address, such as Aadhaar, passport, driving licence or voter ID.\nPlease submit it at any branch on or before 20 January 2027.\nQueries: Anna Nagar Branch, 044-0000-3307.\nThe Bank never asks for your OTP, PIN, password or card details by call, SMS, email or link.\nYours faithfully,\nBranch Manager\nAmbar Bank\nTest sample for Nipta · fictional bank and person · not a real notice Customer care 044-0000-7720",
+  "source": "sarvam",
+  "recordedAt": "2026-12-24T19:01:56.899Z",
+  "ocrText": "AB\nAmbar Bank\nAnna Nagar Branch, Chennai · www.ambarbank.example\nDate: 11.12.2026\nRef: AMB/AN/ADR/3307\nTo,\nMs. Fatima Begum\nAF-61, 4th Avenue, Anna Nagar, Chennai 600040\nSubmission of address proof (OVD) with your current address\nOn 20 October 2026 you submitted an electricity bill as proof of your current address for account ending 3307. We accepted it for now.\nAs per KYC rules, you now need to submit an Officially Valid Document (OVD) that shows\nyour current address, such as Aadhaar, passport, driving licence or voter ID.\nPlease submit it at any branch on or before 20 January 2027.\nQueries: Anna Nagar Branch, 044-0000-3307.\nThe Bank never asks for your OTP, PIN, password or card details by call, SMS, email or link.\nYours faithfully,\nBranch Manager\nAmbar Bank\nTest sample for Nipta · fictional bank and person · not a real notice Customer care 044-0000-7720",
   "extraction": {
     "docType": {
       "value": "deemed_ovd_followup",
@@ -11,10 +11,10 @@
     },
     "sender": {
       "value": "Ambar Bank, Anna Nagar Branch, Chennai",
-      "evidence": "Ambar Bank\nAnna Nagar Branch, Chennai"
+      "evidence": "Ambar Bank\nAnna Nagar Branch, Chennai · www.ambarbank.example"
     },
     "noticeDate": {
-      "evidence": "11.12.2026"
+      "evidence": "Date: 11.12.2026"
     },
     "deadline": {
       "evidence": "on or before 20 January 2027"

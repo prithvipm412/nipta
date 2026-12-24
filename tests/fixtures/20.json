@@ -1,23 +1,23 @@
 {
   "letter": "20-not-kyc-school-fees-en.png",
   "imageSha256": "e22688e1f5d55538751f56f45a69b8a1068ff76f8e7d403bd84685b7ffecc750",
-  "source": "hand-written",
-  "recordedAt": null,
-  "ocrText": "Green Field Public School (fictional)\nCircular · 15 December 2026\nDear Parent of Aarav Kulkarni, Class 6-B,\nThis is a reminder that the Rs. 14,500 (Term 3 fees) are due. Please pay on or before 10\nJanuary 2027 through the school fee portal or at the accounts office.\nStudents with pending fees will not receive their Term 3 report card.\nRegards,\nAccounts Office\nTest sample for Nipta · fictional school and person · not a real notice",
+  "source": "sarvam",
+  "recordedAt": "2026-12-24T19:02:56.949Z",
+  "ocrText": "Green Field Public School (fictional)\nCircular · 15 December 2026\nDear Parent of Aarav Kulkarni, Class 6-B,\nThis is a reminder that the Rs. 14,500 (Term 3 fees) are due. Please pay on or before 10\n\nJanuary 2027 through the school fee portal or at the accounts office.\nStudents with pending fees will not receive their Term 3 report card.\nRegards,\nAccounts Office\nTest sample for Nipta · fictional school and person · not a real notice",
   "extraction": {
     "docType": {
       "value": "not_kyc_other",
-      "evidence": "Term 3 fees"
+      "evidence": "This is a reminder that the Rs. 14,500 (Term 3 fees) are due."
     },
     "sender": {
-      "value": "Green Field Public School",
-      "evidence": "Green Field Public School"
+      "value": "Green Field Public School, Accounts Office",
+      "evidence": "Green Field Public School (fictional)\nCircular · 15 December 2026\nDear Parent of Aarav Kulkarni, Class 6-B,"
     },
     "noticeDate": {
       "evidence": "15 December 2026"
     },
     "deadline": {
-      "evidence": "on or before 10\nJanuary 2027"
+      "evidence": "on or before 10 January 2027"
     },
     "scamFlags": []
   }

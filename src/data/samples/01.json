@@ -2,7 +2,7 @@
   "letter": "01-rekyc-advance-en.png",
   "imageSha256": "e2d5c287092571f2a135375b38ef48b5994afd286038abda82287b0b9a2ec667",
   "source": "sarvam",
-  "recordedAt": "2026-12-24T18:52:56.488Z",
+  "recordedAt": "2026-12-24T19:00:33.049Z",
   "ocrText": "KB Kesari Bank Ltd\nPune Camp Branch · www.kesaribank.example\nDate: 10 December 2026\nRef: KB/PC/KYC/2026/1182\nTo,\nMr. Ramesh Kulkarni\nFlat 12, Shanti Kunj, Kondhwa, Pune 411048\nPeriodic updation of KYC for your savings account (first intimation)\nOur records show that the KYC details for your savings account XXXX XXXX 4417 are due\nfor periodic updation on or before 31 January 2027.\nPlease choose the option that applies to you:\n1. No change in your KYC details: give a self-declaration through your registered mobile number, registered email, ATM, internet or mobile banking, or a signed letter at any branch.\n\n2. Only your address has changed: self-declare the new address through the same channels. The Bank will confirm it within two months.\n\n3. Other details have changed: visit any branch with an Officially Valid Document (OVD) such as Aadhaar, passport, driving licence or voter ID, and your PAN or Form 60.\nIf KYC is not updated by the due date, some transactions in your account may be restricted.\nFor help, contact the Branch Manager, Pune Camp Branch, on 020-0000-4417, or write to\ncare@kesaribank.example.\nThe Bank never asks for your OTP, PIN, password or card details by call, SMS, email or link.\nYours faithfully,\nBranch Manager\nKesari Bank Ltd\nTest sample for Nipta · fictional bank and person · not a real notice Customer care 020-0000-4417",
   "extraction": {
     "docType": {
@@ -10,7 +10,7 @@
       "evidence": "Periodic updation of KYC for your savings account (first intimation)"
     },
     "sender": {
-      "value": "Kesari Bank Ltd, Pune Camp Branch",
+      "value": "KB Kesari Bank Ltd, Pune Camp Branch",
       "evidence": "KB Kesari Bank Ltd\nPune Camp Branch · www.kesaribank.example"
     },
     "noticeDate": {

@@ -1,9 +1,9 @@
 {
   "letter": "09-rekyc-reminder-en.png",
   "imageSha256": "2fd2859075df36888c741b28d0769d46e1256a7428e3c3d3c73c6d590232781a",
-  "source": "hand-written",
-  "recordedAt": null,
-  "ocrText": "Ambar Bank\nBanjara Hills Branch, Hyderabad · www.ambarbank.example\nRef: AMB/BH/REM3/1175 Date: 17 December 2026\nTo,\nMr. Arjun Reddy\nPlot 9, Road No. 3, Banjara Hills, Hyderabad 500034\nThird reminder: complete KYC updation\nWe have written to you earlier about KYC updation for account ending 1175, which was due on\n15 September 2026.\nPlease complete it by 31 December 2026. After this date, debit transactions in the account may\nbe stopped until KYC is updated. Credits will continue.\nWays to update:\n1. No change in your KYC details: give a self-declaration through your registered mobile\nnumber, registered email, ATM, internet or mobile banking, or a signed letter at any branch.\n2. Only your address has changed: self-declare the new address through the same channels.\nThe Bank will confirm it within two months.\n3. Other details have changed: visit any branch with an Officially Valid Document (OVD)\nsuch as Aadhaar, passport, driving licence or voter ID, and your PAN or Form 60.\nBranch: Banjara Hills, 040-0000-1175. Escalation: Nodal Officer, nodal@ambarbank.example.\nThe Bank never asks for your OTP, PIN, password or card details by call, SMS, email or link.\nYours faithfully,\nBranch Manager\nAmbar Bank\nTest sample for Nipta · fictional bank and person · not a real notice Customer care 044-0000-7720",
+  "source": "sarvam",
+  "recordedAt": "2026-12-24T19:01:34.823Z",
+  "ocrText": "AB Ambar Bank\nBanjara Hills Branch, Hyderabad · www.ambarbank.example\nDate: 17 December 2026\nRef: AMB/BH/REM3/1175\nTo,\nMr. Arjun Reddy\nPlot 9, Road No. 3, Banjara Hills, Hyderabad 500034\nThird reminder: complete KYC updation\nWe have written to you earlier about KYC updation for account ending 1175, which was due on\n15 September 2026.\nPlease complete it by 31 December 2026. After this date, debit transactions in the account may\nbe stopped until KYC is updated. Credits will continue.\nWays to update:\n1. No change in your KYC details: give a self-declaration through your registered mobile number, registered email, ATM, internet or mobile banking, or a signed letter at any branch.\n\n2. Only your address has changed: self-declare the new address through the same channels. The Bank will confirm it within two months.\n\n3. Other details have changed: visit any branch with an Officially Valid Document (OVD) such as Aadhaar, passport, driving licence or voter ID, and your PAN or Form 60.\nBranch: Banjara Hills, 040-0000-1175. Escalation: Nodal Officer, nodal@ambarbank.example.\nThe Bank never asks for your OTP, PIN, password or card details by call, SMS, email or link.\nYours faithfully,\nBranch Manager\nAmbar Bank\nTest sample for Nipta · fictional bank and person · not a real notice Customer care 044-0000-7720",
   "extraction": {
     "docType": {
       "value": "rekyc_reminder",
@@ -11,13 +11,13 @@
     },
     "sender": {
       "value": "Ambar Bank, Banjara Hills Branch, Hyderabad",
-      "evidence": "Ambar Bank\nBanjara Hills Branch, Hyderabad"
+      "evidence": "AB Ambar Bank\nBanjara Hills Branch, Hyderabad"
     },
     "noticeDate": {
       "evidence": "17 December 2026"
     },
     "deadline": {
-      "evidence": "complete it by 31 December 2026"
+      "evidence": "by 31 December 2026"
     },
     "scamFlags": []
   }

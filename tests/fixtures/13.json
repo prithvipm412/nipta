@@ -1,17 +1,17 @@
 {
   "letter": "13-address-proof-followup-en.png",
   "imageSha256": "2f4b350877cc6ba104fdf4561d4f37b481160ebcbc1fb1ce18107e68099279e4",
-  "source": "hand-written",
-  "recordedAt": null,
-  "ocrText": "Kesari Bank Ltd\nBaner Branch, Pune · www.kesaribank.example\nRef: KB/BN/ADR/2286 Date: 1 December 2026\nTo,\nMr. Rohit Verma\nFlat 7B, Lake View Towers, Baner, Pune 411045\nPending: OVD with updated address\nOn 1 November 2026 you updated your address using a rent agreement (leave and licence\nagreement) given by your employer.\nPlease submit an OVD showing this new address within three months of 1 November 2026.\nAccepted OVDs: Aadhaar, passport, driving licence, voter ID, NREGA job card, or NPR letter.\nHelp: 020-0000-2286.\nThe Bank never asks for your OTP, PIN, password or card details by call, SMS, email or link.\nYours faithfully,\nBranch Manager\nKesari Bank Ltd\nTest sample for Nipta · fictional bank and person · not a real notice Customer care 020-0000-4417",
+  "source": "sarvam",
+  "recordedAt": "2026-12-24T19:02:04.175Z",
+  "ocrText": "KB Kesari Bank Ltd\nBaner Branch, Pune · www.kesaribank.example\nRef: KB/BN/ADR/2286\nDate: 1 December 2026\nTo,\nMr. Rohit Verma\nFlat 7B, Lake View Towers, Baner, Pune 411045\nPending: OVD with updated address\nOn 1 November 2026 you updated your address using a rent agreement (leave and licence\nagreement) given by your employer.\nPlease submit an OVD showing this new address within three months of 1 November 2026.\nAccepted OVDs: Aadhaar, passport, driving licence, voter ID, NREGA job card, or NPR letter.\n\nHelp: 020-0000-2286.\nThe Bank never asks for your OTP, PIN, password or card details by call, SMS, email or link.\nYours faithfully,\nBranch Manager\nKesari Bank Ltd\nTest sample for Nipta · fictional bank and person · not a real notice Customer care 020-0000-4417",
   "extraction": {
     "docType": {
       "value": "deemed_ovd_followup",
       "evidence": "Pending: OVD with updated address"
     },
     "sender": {
-      "value": "Kesari Bank Ltd, Baner Branch, Pune",
-      "evidence": "Kesari Bank Ltd\nBaner Branch, Pune"
+      "value": "KB Kesari Bank Ltd, Baner Branch, Pune",
+      "evidence": "KB Kesari Bank Ltd\nBaner Branch, Pune · www.kesaribank.example"
     },
     "noticeDate": {
       "evidence": "1 December 2026"
