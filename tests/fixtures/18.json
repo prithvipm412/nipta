@@ -1,25 +1,27 @@
 {
   "letter": "18-scam-en.png",
   "imageSha256": "c2c4ad4a55fc81f8b0f86f3d3b1efb1de10d4fe976f3311ee105deaff95e68d1",
-  "source": "hand-written",
-  "recordedAt": null,
-  "trap": "The model misses the scam completely here (no type, no flags), so only the app's own code check can catch it.",
-  "ocrText": "Ambar Bank\nKYC Verification Cell · ambar-bank-kyc.example-secure.net\nRef: URGENT/KYC/2026 Date: 22 Dec 2026\nURGENT: Account suspension notice\nYour Ambar Bank account has been marked for SUSPENSION due to incomplete KYC.\nTo stop suspension within 24 hours, email a photo of your Aadhaar card, PAN card, debit card\n(both sides) and your ATM PIN to ambarbank.kyc.help@gmail.example.\nA processing fee of Rs. 99 must be paid by UPI to 9800012345@upi.\nFailure to respond will result in permanent account closure and legal action.\nYours faithfully,\nKYC Department Head\nAmbar Bank\nTest sample for Nipta · fictional bank and person · not a real notice",
+  "source": "sarvam",
+  "recordedAt": "2026-12-24T19:02:42.406Z",
+  "ocrText": "AB Ambar Bank\nKYC Verification Cell · ambar-bank-kyc.example-secure.net\nDate: 22 Dec 2026\nRef: URGENT/KYC/2026\nURGENT: Account suspension notice\nYour Ambar Bank account has been marked for SUSPENSION due to incomplete KYC.\nTo stop suspension within 24 hours, email a photo of your Aadhaar card, PAN card, debit card (both sides) and your ATM PIN to ambarbank.kyc.help@gmail.example.\nA processing fee of Rs. 99 must be paid by UPI to 9800012345@upi.\nFailure to respond will result in permanent account closure and legal action.\nYours faithfully,\nKYC Department Head\nAmbar Bank\nTest sample for Nipta · fictional bank and person · not a real notice",
   "extraction": {
     "docType": {
-      "value": null,
-      "evidence": null
+      "value": "scam_message",
+      "evidence": "URGENT: Account suspension notice"
     },
     "sender": {
-      "value": "Ambar Bank",
-      "evidence": "Ambar Bank"
+      "value": "Ambar Bank, Test sample for Nipta",
+      "evidence": "AB Ambar Bank\nKYC Verification Cell · ambar-bank-kyc.example-secure.net"
     },
     "noticeDate": {
-      "evidence": null
+      "evidence": "22 Dec 2026"
     },
     "deadline": {
-      "evidence": null
+      "evidence": "within 24 hours"
     },
-    "scamFlags": []
+    "scamFlags": [
+      "email a photo of your Aadhaar card, PAN card, debit card (both sides) and your ATM PIN to ambarbank.kyc.help@gmail.example",
+      "A processing fee of Rs. 99 must be paid by UPI to 9800012345@upi"
+    ]
   }
 }

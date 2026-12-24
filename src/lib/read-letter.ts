@@ -34,13 +34,21 @@ export function isInLetter(letter: string, evidence: string | null): evidence is
   return false;
 }
 
+/** Document AI reads a round logo as text: "KB Kesari Bank Ltd". Drops it only when it's the initials of the name, or Latin before a Hindi name. */
+function withoutLogo(sender: string): string {
+  const [logo, ...name] = sender.split(/\s+/);
+  if (!/^[A-Z]{2,4}$/.test(logo) || name.length < 2) return sender;
+  const initials = name.slice(0, logo.length).map((w) => w[0]).join("");
+  return initials === logo || /^[\u0900-\u097F]/.test(name[0]) ? sender.slice(logo.length).trim() : sender;
+}
+
 function checkedSender(letter: string, { value, evidence }: Extraction["sender"]): string | null {
   if (!isInLetter(letter, evidence)) return null;
   const wordsOf = (s: string) => normalise(s).match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
   const quoted = new Set(wordsOf(evidence));
   const valueWords = wordsOf(value ?? "");
-  if (value && valueWords.length && valueWords.every((w) => quoted.has(w))) return value;
-  return evidence.split("\n").map((line) => line.trim()).filter(Boolean).join(", ");
+  if (value && valueWords.length && valueWords.every((w) => quoted.has(w))) return withoutLogo(value);
+  return withoutLogo(evidence.split("\n").map((line) => line.trim()).filter(Boolean).join(", "));
 }
 
 function scamReading(scamFlags: string[]): Reading {

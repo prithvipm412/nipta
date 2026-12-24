@@ -1,0 +1,24 @@
+{
+  "letter": "23-dark-copy-of-07.jpg",
+  "imageSha256": "fbd6cb7884d94f0775fa4c5da41aa6115b5fc131876d4ce1de166e80189ca874",
+  "source": "sarvam",
+  "recordedAt": "2026-12-24T19:03:20.611Z",
+  "ocrText": "KB Kesari Bank Ltd\nCamp Branch, Pune · www.kesaribank.example\nRef: KB/PC/REM1/9014\nDate: 12/12/2026\nTo,\nMr. Imran Shaikh\nB-3, Rose Garden Society, Wanowrie, Pune 411040\nReminder 1: KYC updation overdue\nKYC for your account XXXX XXXX 9014 was due for updation on 30 November 2026 and has not yet been completed.\nPlease complete the updation by 10 January 2027 to avoid restrictions on debit transactions in your account.\nWays to update:\n1. No change in your KYC details: give a self-declaration through your registered mobile number, registered email, ATM, internet or mobile banking, or a signed letter at any branch.\n\n2. Only your address has changed: self-declare the new address through the same channels. The Bank will confirm it within two months.\n\n3. Other details have changed: visit any branch with an Officially Valid Document (OVD) such as Aadhaar, passport, driving licence or voter ID, and your PAN or Form 60.\nIf you have already updated your KYC, please ignore this letter.\nHelp: 020-0000-4417 or any Kesari Bank branch.\nThe Bank never asks for your OTP, PIN, password or card details by call, SMS, email or link.\nYours faithfully,\nBranch Manager\nKesari Bank Ltd\nTest sample for Nipta · fictional bank and person · not a real notice Customer care 020-0000-4417",
+  "extraction": {
+    "docType": {
+      "value": "rekyc_reminder",
+      "evidence": "Reminder 1: KYC updation overdue"
+    },
+    "sender": {
+      "value": "KB Kesari Bank Ltd, Camp Branch, Pune",
+      "evidence": "KB Kesari Bank Ltd\nCamp Branch, Pune · www.kesaribank.example"
+    },
+    "noticeDate": {
+      "evidence": "12/12/2026"
+    },
+    "deadline": {
+      "evidence": "by 10 January 2027"
+    },
+    "scamFlags": []
+  }
+}
