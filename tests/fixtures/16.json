@@ -1,0 +1,25 @@
+{
+  "letter": "16-scam-hi.png",
+  "imageSha256": "1928821fbfa56eefacbc41942a49348a4d784b034cb990ed7c670aef8204f2d2",
+  "source": "hand-written",
+  "recordedAt": null,
+  "trap": "The model misses the scam completely here (no type, no flags), so only the app's own code check can catch it.",
+  "ocrText": "+91 79000 23318\nText Message · Today\nप्रिय ग्राहक, आपका सहयोग वैली बैंक खाता आज रात 12 बजे\nबंद हो जाएगा। KYC अपडेट करने के लिए अभी इस लिंक पर\nक्लिक करें: http://sahyog-kyc.update-online.example\n9:14 AM\nअपडेट के बाद आपके मोबाइल पर आया OTP इसी नंबर पर\nभेजें।\n10:17 AM\nTest sample for Nipta · fictional bank and person · not a real notice",
+  "extraction": {
+    "docType": {
+      "value": null,
+      "evidence": null
+    },
+    "sender": {
+      "value": "सहयोग वैली बैंक",
+      "evidence": "सहयोग वैली बैंक"
+    },
+    "noticeDate": {
+      "evidence": null
+    },
+    "deadline": {
+      "evidence": null
+    },
+    "scamFlags": []
+  }
+}

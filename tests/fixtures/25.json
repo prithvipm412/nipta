@@ -1,0 +1,25 @@
+{
+  "letter": "25-cropped-copy-of-10.png",
+  "imageSha256": "ad05e55541740a3d73120018c9b133001d48425751cdf8f669d5be046f88b64a",
+  "source": "hand-written",
+  "recordedAt": null,
+  "trap": "The model claims deadline words that are not on the cropped page. The app must check them against the letter text and reject them.",
+  "ocrText": "Kesari Bank Ltd\nAundh Branch, Pune · www.kesaribank.example\nRef: KB/AU/PAN/8830 Date: 5 December 2026\nTo,\nMs. Priya Nair\n401, Silver Oak Apartments, Aundh, Pune 411007\nSubmission of PAN or Form 60 for your account\nOur records do not show your Permanent Account Number (PAN) or Form 60 for account\nXXXX XXXX 8830.\nAs required under KYC rules, please submit a copy of your PAN card, or a completed Form 60\nif you do not have a PAN.\nYou can submit it at any branch, or upload it through Kesari Bank net banking under Profile >\nDocuments.",
+  "extraction": {
+    "docType": {
+      "value": "pan_missing",
+      "evidence": "Submission of PAN or Form 60 for your account"
+    },
+    "sender": {
+      "value": "Kesari Bank Ltd, Aundh Branch, Pune",
+      "evidence": "Kesari Bank Ltd\nAundh Branch, Pune"
+    },
+    "noticeDate": {
+      "evidence": "5 December 2026"
+    },
+    "deadline": {
+      "evidence": "within 30 days of the date of this letter"
+    },
+    "scamFlags": []
+  }
+}
