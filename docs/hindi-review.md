@@ -2,6 +2,16 @@
 
 For a fluent Hindi reader. Please check that each line means the same as the English, sounds natural and polite, and has no spelling mistakes. Write any correction in the last column.
 
+**Part 1 is switched off. Parts 2 to 7 are in the app now.** If time is short, start with Part 5, the letter to the bank, then Part 4, the plan.
+
+KYC, PAN, ID, RBI and SMS stay in English letters on purpose.
+
+Questions we already have:
+
+- **F8, F9, F14 and F15:** more than one document is enclosed. Should these end in "संलग्न हैं" instead of "संलग्न है"?
+- **"भवदीय" at the end of the letter:** is this fine for a woman, or should the letter offer "भवदीया"?
+- **"मेरी घोषणा है कि":** does this sound natural in a letter to a bank?
+
 ## Part 1: what may happen if nothing is done
 
 **These are switched off.** The app shows the letter's own English sentence until each one is approved. When switched on, the app puts "पत्र के अनुसार," ("According to the letter,") in front.
@@ -56,3 +66,330 @@ The clerk speaks as a woman ("सकती हूँ"), to match the voice.
 | No. | English | Hindi | Audio | OK or correction |
 | --- | --- | --- | --- | --- |
 | C1 | Thank you. That is all from me. | धन्यवाद। मेरी तरफ़ से बस इतना ही। | [Listen](../public/audio/clerk/closing-hi.mp3) |  |
+
+## Part 3: what the letter means
+
+**In use**, on the first screen after the letter is confirmed, and read aloud if the user asks. The bank's name and the date change with each letter. Here they are "Kesari Bank Ltd" and 31 January 2027.
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| D1 | This letter is from Kesari Bank Ltd. | यह पत्र Kesari Bank Ltd की ओर से आया है। |  |
+| D2 | The bank would like you to update your KYC details. | बैंक चाहता है कि आप अपनी KYC जानकारी अपडेट करें। |  |
+| D3 | Please finish this by 31 January 2027. | कृपया यह काम 31 जनवरी 2027 तक पूरा कर लें। |  |
+| D4 | This letter is from Kesari Bank Ltd. (backup wording) | यह पत्र Kesari Bank Ltd से आया है। |  |
+| D5 | The last date for this is 31 January 2027. (backup wording) | इसकी आख़िरी तारीख 31 जनवरी 2027 है। |  |
+| D6 | The letter says: “transactions may be restricted” (the letter's own English sentence goes here until Part 1 is approved) | पत्र में लिखा है: “transactions may be restricted” |  |
+| D7 | This is a joint account, so every holder must do this. | यह संयुक्त खाता है, इसलिए हर खाताधारक को यह काम करना होगा। |  |
+| D8 | We couldn't find a definite last date in this letter. | हमें इस पत्र में पक्की आख़िरी तारीख नहीं मिली। |  |
+| D9 | Ask your branch. | अपनी शाखा से पूछ लें। |  |
+| D10 | The bank would like you to give your PAN or Form 60. | बैंक चाहता है कि आप अपना PAN या फ़ॉर्म 60 दें। |  |
+| D11 | The bank would like you to give an ID document that shows your current address. | बैंक चाहता है कि आप ऐसा पहचान पत्र दें जिसमें आपका मौजूदा पता हो। |  |
+| D12 | The bank would like you to update the account, because its holder has turned 18. | बैंक चाहता है कि आप खाता अपडेट करें, क्योंकि खाताधारक अब 18 साल के हो गए हैं। |  |
+
+The month names come from the phone: जनवरी, फ़रवरी, मार्च, अप्रैल, मई, जून, जुलाई, अगस्त, सितंबर, अक्टूबर, नवंबर, दिसंबर.
+
+How it reads as a whole, for a reminder on a joint account:
+
+> यह पत्र Kesari Bank Ltd की ओर से आया है। बैंक चाहता है कि आप अपनी KYC जानकारी अपडेट करें। कृपया यह काम 31 जनवरी 2027 तक पूरा कर लें। यह संयुक्त खाता है, इसलिए हर खाताधारक को यह काम करना होगा।
+
+## Part 4: the plan
+
+**In use**, on the "What to do" screen. The steps follow `docs/kyc-rules.md`, so a correction must not add or remove a step, document or condition.
+
+### The question before the plan
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| E1 | Has anything changed since you last gave your KYC details? | पिछली बार KYC जानकारी देने के बाद क्या कुछ बदला है? |  |
+| E2 | Nothing has changed | कुछ नहीं बदला |  |
+| E3 | Only my address has changed | सिर्फ़ मेरा पता बदला है |  |
+| E4 | Something else has changed, like my name | कुछ और बदला है, जैसे मेरा नाम |  |
+
+### Steps
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| E5 | Choose how to tell the bank: your registered mobile number or email, an ATM, internet or mobile banking, or a signed letter at a branch. Check your letter to see which of these your bank accepts. | तय करें कि बैंक को कैसे बताना है: रजिस्टर्ड मोबाइल नंबर या ईमेल, ATM, इंटरनेट या मोबाइल बैंकिंग, या शाखा में हस्ताक्षर किया हुआ पत्र। आपका बैंक इनमें से क्या मानता है, यह पत्र में देखें। |  |
+| E6 | Give a self-declaration that your KYC details have not changed. That is enough. You don't need new documents. | स्व-घोषणा दें कि आपकी KYC जानकारी नहीं बदली है। इतना काफ़ी है। नए दस्तावेज़ों की ज़रूरत नहीं है। |  |
+| E7 | Give a self-declaration with your new address. | अपने नए पते के साथ स्व-घोषणा दें। |  |
+| E8 | The bank will then confirm the new address. It may send a letter there, so watch for it. | इसके बाद बैंक नए पते की पुष्टि करेगा। बैंक वहाँ पत्र भेज सकता है, इसलिए ध्यान रखें। |  |
+| E9 | Collect the documents below. | नीचे दिए गए दस्तावेज़ इकट्ठा करें। |  |
+| E10 | Take them to your branch and say what has changed. The bank may ask for something more. | इन्हें अपनी शाखा में ले जाएँ और बताएँ कि क्या बदला है। बैंक कुछ और भी माँग सकता है। |  |
+| E11 | Give the bank your PAN, at your branch or in another way your letter allows. If you don't have a PAN, fill in and give Form 60 instead. | बैंक को अपना PAN दें, अपनी शाखा में या पत्र में बताए किसी और तरीके से। अगर PAN नहीं है, तो उसकी जगह फ़ॉर्म 60 भरकर दें। |  |
+| E12 | Find one ID from the list below that shows your current address. | नीचे दी गई सूची में से ऐसा एक पहचान पत्र ढूँढें जिसमें आपका मौजूदा पता हो। |  |
+| E13 | Give it to your branch. | उसे अपनी शाखा में दें। |  |
+| E14 | Collect the items below for the account holder who has turned 18. | जो खाताधारक 18 साल के हो गए हैं, उनके लिए नीचे दी गई चीज़ें इकट्ठा करें। |  |
+| E15 | The account holder should take them to the branch. | खाताधारक इन्हें लेकर शाखा जाएँ। |  |
+
+### Documents
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| E16 | One ID from the list below | नीचे दी गई सूची में से कोई एक पहचान पत्र |  |
+| E17 | PAN card, or Form 60 if you don't have a PAN | PAN कार्ड, या PAN न हो तो फ़ॉर्म 60 |  |
+| E18 | One ID with your current address, from the list below | मौजूदा पते वाला एक पहचान पत्र, नीचे दी गई सूची में से |  |
+| E19 | A new photograph | नई फ़ोटो |  |
+| E20 | The account holder's signature, given at the branch | खाताधारक के हस्ताक्षर, जो शाखा में देने होंगे |  |
+| E21 | Passport | पासपोर्ट |  |
+| E22 | Driving licence | ड्राइविंग लाइसेंस |  |
+| E23 | Aadhaar (proof that you have it) | आधार (आपके पास आधार होने का प्रमाण) |  |
+| E24 | Voter ID | वोटर ID |  |
+| E25 | NREGA job card signed by a State Government officer | राज्य सरकार के अधिकारी के हस्ताक्षर वाला नरेगा जॉब कार्ड |  |
+| E26 | National Population Register letter with your name and address | राष्ट्रीय जनसंख्या रजिस्टर का पत्र, जिसमें आपका नाम और पता हो |  |
+
+### Notes
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| E27 | This is a joint account. Every account holder must do all of this. | यह संयुक्त खाता है। हर खाताधारक को यह सब करना होगा। |  |
+| E28 | The bank must give you a notice and a fair chance to explain before it temporarily stops your account. Don't wait for that. If something is stopping you, tell your branch now. | खाता कुछ समय के लिए रोकने से पहले बैंक को आपको सूचना और अपनी बात रखने का उचित मौका देना होगा। उसका इंतज़ार न करें। कोई दिक्कत हो, तो शाखा को अभी बताएँ। |  |
+| E29 | A utility bill or rent agreement is only a temporary address proof, so it isn't enough this time. | बिजली-पानी का बिल या किरायानामा पते का सिर्फ़ अस्थायी प्रमाण है, इसलिए इस बार वह काफ़ी नहीं है। |  |
+| E30 | You may also need the originals and one copy that you have signed. Check with your branch. | मूल दस्तावेज़ और आपके हस्ताक्षर वाली एक कॉपी भी लग सकती है। अपनी शाखा से पूछ लें। |  |
+| E31 | These steps follow RBI's KYC rules. Your bank's letter and branch have the final word. | ये कदम RBI के KYC नियमों पर आधारित हैं। आख़िरी फ़ैसला आपके बैंक के पत्र और शाखा का है। |  |
+
+### Headings and dates
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| E32 | What to do | क्या करना है |  |
+| E33 | Do this by | आख़िरी तारीख |  |
+| E34 | We don't know the last date. Ask your branch. | हमें आख़िरी तारीख नहीं पता। अपनी शाखा से पूछें। |  |
+| E35 | The last date has passed. Contact your branch now. | आख़िरी तारीख निकल चुकी है। अपनी शाखा से अभी संपर्क करें। |  |
+| E36 | Today is the last day. | आज आख़िरी दिन है। |  |
+| E37 | 3 days left | 3 दिन बाकी |  |
+| E38 | What you need | आपको क्या चाहिए |  |
+| E39 | Any one of these IDs | इनमें से कोई एक पहचान पत्र |  |
+| E40 | Good to know | ध्यान रखें |  |
+
+## Part 5: the letter to the bank
+
+**In use.** The user copies, prints or shares this letter, so mistakes here reach the bank. The user's own words (name, address, what has changed) stay as they typed them.
+
+The wording avoids words that show whether the writer is a man or a woman, such as करता/करती. Please keep it that way.
+
+### Each sentence
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| F1 | This letter is in reply to your letter. | यह पत्र आपके पत्र के जवाब में है। |  |
+| F2 | I declare that there is no change in my KYC details. | मेरी घोषणा है कि मेरी KYC जानकारी में कोई बदलाव नहीं हुआ है। |  |
+| F3 | Please update your records. | कृपया अपने रिकॉर्ड अपडेट करें। |  |
+| F4 | Please acknowledge this letter. | कृपया इस पत्र की पावती दें। |  |
+| F5 | Thank you. | धन्यवाद। |  |
+| F6 | I declare that my address has changed and my new address is: 12 MG Road, Pune. | मेरी घोषणा है कि मेरा पता बदल गया है और मेरा नया पता यह है: 12 MG Road, Pune। |  |
+| F7 | I declare that my KYC details have changed as follows: My surname is now Rao. | मेरी घोषणा है कि मेरी KYC जानकारी में यह बदलाव हुआ है: My surname is now Rao। |  |
+| F8 | A copy of my ID (Aadhaar) and a copy of my PAN card are enclosed with this letter. | इस पत्र के साथ मेरे पहचान पत्र (आधार) की कॉपी और मेरे PAN कार्ड की कॉपी संलग्न है। |  |
+| F9 | A copy of my ID (Aadhaar) and Form 60 (I do not have a PAN) are enclosed with this letter. | इस पत्र के साथ मेरे पहचान पत्र (आधार) की कॉपी और फ़ॉर्म 60 (मेरे पास PAN नहीं है) संलग्न है। |  |
+| F10 | A copy of my PAN card is enclosed with this letter. | इस पत्र के साथ मेरे PAN कार्ड की कॉपी संलग्न है। |  |
+| F11 | Form 60 (I do not have a PAN) is enclosed with this letter. | इस पत्र के साथ फ़ॉर्म 60 (मेरे पास PAN नहीं है) संलग्न है। |  |
+| F12 | A copy of my ID (Aadhaar) with my current address is enclosed with this letter. | इस पत्र के साथ मौजूदा पते वाले मेरे पहचान पत्र (आधार) की कॉपी संलग्न है। |  |
+| F13 | I declare that I have now turned 18. | मेरी घोषणा है कि मेरी उम्र अब 18 साल हो गई है। |  |
+| F14 | My new photograph, a copy of my ID (Aadhaar) and a copy of my PAN card are enclosed with this letter. | इस पत्र के साथ मेरी नई फ़ोटो, मेरे पहचान पत्र (आधार) की कॉपी और मेरे PAN कार्ड की कॉपी संलग्न है। |  |
+| F15 | My new photograph, a copy of my ID (Aadhaar) and Form 60 (I do not have a PAN) are enclosed with this letter. | इस पत्र के साथ मेरी नई फ़ोटो, मेरे पहचान पत्र (आधार) की कॉपी और फ़ॉर्म 60 (मेरे पास PAN नहीं है) संलग्न है। |  |
+| F16 | A copy of my PAN card or Form 60 (a blank to fill in) is enclosed with this letter. | इस पत्र के साथ मेरे PAN कार्ड की कॉपी या फ़ॉर्म 60 (____________________) संलग्न है। |  |
+
+### Subject lines
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| F17 | KYC self-declaration: no change in my details | KYC स्व-घोषणा: मेरी जानकारी में कोई बदलाव नहीं |  |
+| F18 | KYC self-declaration: change of address | KYC स्व-घोषणा: पते में बदलाव |  |
+| F19 | KYC update: change in my details | KYC अपडेट: मेरी जानकारी में बदलाव |  |
+| F20 | Submission of PAN or Form 60 | PAN या फ़ॉर्म 60 जमा करना |  |
+| F21 | Submission of ID with my current address | मौजूदा पते वाला पहचान पत्र जमा करना |  |
+| F22 | KYC update: account holder has turned 18 | KYC अपडेट: खाताधारक 18 साल के हो गए हैं |  |
+
+### Opening and closing
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| F23 | To, | सेवा में, |  |
+| F24 | The Branch Manager | शाखा प्रबंधक |  |
+| F25 | Date: 25 December 2026 | तारीख: 25 दिसंबर 2026 |  |
+| F26 | Subject: | विषय: |  |
+| F27 | Account: XXXX 4417 | खाता: XXXX 4417 |  |
+| F28 | Sir/Madam, | महोदय/महोदया, |  |
+| F29 | Yours faithfully, | भवदीय, |  |
+| F30 | Signature: | हस्ताक्षर: |  |
+| F31 | Name: | नाम: |  |
+
+### Names of the IDs inside a sentence
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| F32 | passport | पासपोर्ट |  |
+| F33 | driving licence | ड्राइविंग लाइसेंस |  |
+| F34 | Aadhaar | आधार |  |
+| F35 | voter ID | वोटर ID |  |
+| F36 | NREGA job card | नरेगा जॉब कार्ड |  |
+| F37 | National Population Register letter | राष्ट्रीय जनसंख्या रजिस्टर का पत्र |  |
+
+### One whole letter, to check how it reads
+
+> सेवा में,  
+> शाखा प्रबंधक  
+> Kesari Bank Ltd  
+>
+> तारीख: 25 दिसंबर 2026  
+>
+> विषय: KYC अपडेट: मेरी जानकारी में बदलाव  
+> खाता: XXXX 4417  
+>
+> महोदय/महोदया,  
+>
+> यह पत्र आपके पत्र के जवाब में है। मेरी घोषणा है कि मेरी KYC जानकारी में यह बदलाव हुआ है: My surname is now Rao। इस पत्र के साथ मेरे पहचान पत्र (आधार) की कॉपी और मेरे PAN कार्ड की कॉपी संलग्न है। कृपया इस पत्र की पावती दें। धन्यवाद।  
+>
+> भवदीय,  
+>
+> हस्ताक्षर: ____________________  
+> नाम: Asha Rao  
+
+### The main text of the other five letters
+
+- **KYC self-declaration: no change in my details:** यह पत्र आपके पत्र के जवाब में है। मेरी घोषणा है कि मेरी KYC जानकारी में कोई बदलाव नहीं हुआ है। कृपया अपने रिकॉर्ड अपडेट करें। कृपया इस पत्र की पावती दें। धन्यवाद।
+- **KYC self-declaration: change of address:** यह पत्र आपके पत्र के जवाब में है। मेरी घोषणा है कि मेरा पता बदल गया है और मेरा नया पता यह है: 12 MG Road, Pune। कृपया अपने रिकॉर्ड अपडेट करें। कृपया इस पत्र की पावती दें। धन्यवाद।
+- **Submission of PAN or Form 60:** यह पत्र आपके पत्र के जवाब में है। कृपया अपने रिकॉर्ड अपडेट करें। इस पत्र के साथ मेरे PAN कार्ड की कॉपी संलग्न है। कृपया इस पत्र की पावती दें। धन्यवाद।
+- **Submission of ID with my current address:** यह पत्र आपके पत्र के जवाब में है। कृपया अपने रिकॉर्ड अपडेट करें। इस पत्र के साथ मौजूदा पते वाले मेरे पहचान पत्र (आधार) की कॉपी संलग्न है। कृपया इस पत्र की पावती दें। धन्यवाद।
+- **KYC update: account holder has turned 18:** यह पत्र आपके पत्र के जवाब में है। मेरी घोषणा है कि मेरी उम्र अब 18 साल हो गई है। इस पत्र के साथ मेरी नई फ़ोटो, मेरे पहचान पत्र (आधार) की कॉपी और मेरे PAN कार्ड की कॉपी संलग्न है। कृपया इस पत्र की पावती दें। धन्यवाद।
+
+## Part 6: feedback after the voice practice
+
+**In use.** The first line joins the points the user got right. The second gives one thing to improve.
+
+### How the two lines begin and end
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| G1 | You were clear about: … | आपने यह साफ़ बताया: … |  |
+| G2 | Next time: … | अगली बार: … |  |
+| G3 | You didn't miss anything. | कुछ नहीं छूटा। |  |
+| G4 | You went through the whole practice. That is a good start. | आपने पूरा अभ्यास किया। यह अच्छी शुरुआत है। |  |
+
+### After "You were clear about:"
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| G5 | why you came | आने की वजह |  |
+| G6 | that nothing has changed | कि कुछ नहीं बदला |  |
+| G7 | that only your address has changed | कि सिर्फ़ पता बदला है |  |
+| G8 | what has changed | कि क्या बदला है |  |
+| G9 | that you have a signed self-declaration letter | कि हस्ताक्षर की हुई स्व-घोषणा का पत्र साथ है |  |
+| G10 | which ID you have | कौन-सा पहचान पत्र है |  |
+| G11 | that your ID shows your current address | कि पहचान पत्र में मौजूदा पता है |  |
+| G12 | about PAN or Form 60 | PAN या फ़ॉर्म 60 के बारे में |  |
+| G13 | that you have a new photograph | कि नई फ़ोटो साथ है |  |
+| G14 | how you will know the work is done | काम पूरा होने का पता कैसे चलेगा |  |
+| G15 | that you have your Aadhaar | कि आधार साथ है |  |
+
+### After "Next time:", and as "a good answer"
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| G16 | Say that the bank sent you a KYC letter and you have come about it. | बताएँ कि बैंक से KYC का पत्र आया है और आप उसी के लिए आए हैं। |  |
+| G17 | Say that nothing has changed. | बताएँ कि कुछ नहीं बदला है। |  |
+| G18 | Say that only your address has changed. | बताएँ कि सिर्फ़ आपका पता बदला है। |  |
+| G19 | Say exactly what has changed. | साफ़ बताएँ कि क्या बदला है। |  |
+| G20 | Say that you have brought a signed self-declaration letter. | बताएँ कि आप हस्ताक्षर की हुई स्व-घोषणा का पत्र लाए हैं। |  |
+| G21 | Name the ID you will bring: passport, driving licence, Aadhaar, voter ID, NREGA job card or National Population Register letter. | पहचान पत्र का नाम बताएँ: पासपोर्ट, ड्राइविंग लाइसेंस, आधार, वोटर ID, नरेगा जॉब कार्ड या राष्ट्रीय जनसंख्या रजिस्टर का पत्र। |  |
+| G22 | Say that your ID shows your current address. | बताएँ कि आपके पहचान पत्र में मौजूदा पता है। |  |
+| G23 | Say whether you are giving your PAN or Form 60. | बताएँ कि आप PAN दे रहे हैं या फ़ॉर्म 60। |  |
+| G24 | Say that you have brought a new photograph. | बताएँ कि आप नई फ़ोटो लाए हैं। |  |
+| G25 | Ask how you will know that the work is done. | पूछें कि काम पूरा होने का पता आपको कैसे चलेगा। |  |
+
+Two whole examples:
+
+> आपने यह साफ़ बताया: आने की वजह, कि आधार साथ है, कि पहचान पत्र में मौजूदा पता है, काम पूरा होने का पता कैसे चलेगा। कुछ नहीं छूटा।
+
+> आपने यह साफ़ बताया: आने की वजह, कि कुछ नहीं बदला। अगली बार: बताएँ कि आप हस्ताक्षर की हुई स्व-घोषणा का पत्र लाए हैं।
+
+## Part 7: buttons, headings and notes on these screens
+
+**In use.**
+
+### Explanation and plan
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| H1 | Language | भाषा |  |
+| H2 | Hindi | हिंदी |  |
+| H3 | What this letter means | इस पत्र का मतलब |  |
+| H4 | Read it aloud | पढ़कर सुनाएँ |  |
+| H5 | Getting the voice ready… | आवाज़ तैयार हो रही है… |  |
+| H6 | Stop | रोकें |  |
+| H7 | We can't read this aloud on your phone right now. | अभी आपके फ़ोन पर इसे पढ़कर नहीं सुना सकते। |  |
+| H8 | What do I need to do? | मुझे क्या करना है? |  |
+| H9 | Write the letter to my bank | बैंक के लिए पत्र लिखें |  |
+| H10 | Practise the bank visit | बैंक जाने का अभ्यास करें |  |
+| H11 | Back | वापस |  |
+| H12 | Check another letter | दूसरा पत्र जाँचें |  |
+
+### The letter
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| H13 | Your letter to the bank | बैंक के लिए आपका पत्र |  |
+| H14 | What you type here stays on this phone. Don't type your full account, Aadhaar or PAN number. | यहाँ लिखी जानकारी इसी फ़ोन पर रहती है। पूरा खाता, आधार या PAN नंबर न लिखें। |  |
+| H15 | Your name | आपका नाम |  |
+| H16 | Last 4 digits of your account | खाते के आख़िरी 4 अंक |  |
+| H17 | Your new address | आपका नया पता |  |
+| H18 | What has changed | क्या बदला है |  |
+| H19 | Which ID will you give? | कौन-सा पहचान पत्र देंगे? |  |
+| H20 | PAN or Form 60 | PAN या फ़ॉर्म 60 |  |
+| H21 | Choose one | एक चुनें |  |
+| H22 | I have a PAN | मेरे पास PAN है |  |
+| H23 | I don't have a PAN (Form 60) | मेरे पास PAN नहीं है (फ़ॉर्म 60) |  |
+| H24 | Read it once before you use it. Empty lines are for you to fill in by hand, and it needs your signature. | इस्तेमाल से पहले एक बार पढ़ लें। खाली जगह हाथ से भरें, और हस्ताक्षर ज़रूर करें। |  |
+| H25 | Every account holder needs their own letter. Change the name and make one for each. | हर खाताधारक का अलग पत्र चाहिए। नाम बदलकर सबके लिए एक-एक बनाएँ। |  |
+| H26 | Copy | कॉपी करें |  |
+| H27 | Copied | कॉपी हो गया |  |
+| H28 | Share | शेयर करें |  |
+| H29 | Print | प्रिंट करें |  |
+| H30 | That didn't work on this phone. Press and hold the letter to copy it. | इस फ़ोन पर यह नहीं हो पाया। पत्र को दबाकर रखें और कॉपी करें। |  |
+| H31 | Send it only to your bank, through a way your letter lists or at your branch. | इसे सिर्फ़ अपने बैंक को दें, पत्र में बताए तरीके से या अपनी शाखा में। |  |
+
+### Voice practice
+
+The privacy note was rewritten on 25 December. It must keep its exact meaning: Sarvam may keep what is said, and Nipta doesn't save it.
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| H32 | Practise your bank visit | बैंक जाने का अभ्यास करें |  |
+| H33 | A pretend bank clerk will ask you a few questions, six at most. Answer aloud, as you would at the branch. | बैंक क्लर्क की भूमिका में एक आवाज़ आपसे कुछ सवाल पूछेगी, ज़्यादा से ज़्यादा छह। बोलकर जवाब दें, जैसे शाखा में देंगे। |  |
+| H34 | This is only practice. The clerk is a computer voice, and nothing goes to your bank. | यह सिर्फ़ अभ्यास है। क्लर्क कंप्यूटर की आवाज़ है, और बैंक को कुछ नहीं भेजा जाता। |  |
+| H35 | What you say or type is sent to Sarvam, which turns speech into text and checks your answer. Sarvam may keep it. Nipta doesn't save your voice or your words. Don't give real account, Aadhaar, PAN or OTP numbers. | आप जो बोलते या लिखते हैं, वह Sarvam को भेजा जाता है। Sarvam आवाज़ को शब्दों में बदलता है और आपका जवाब जाँचता है। Sarvam इसे रख सकता है। Nipta आपकी आवाज़ या आपके शब्द सेव नहीं करता। असली खाता, आधार, PAN या OTP नंबर न दें। |  |
+| H36 | The app can't listen just now, so you'll check your own answers. Your voice isn't recorded. | ऐप अभी सुन नहीं सकता, इसलिए अपने जवाब आप खुद जाँचेंगे। आपकी आवाज़ रिकॉर्ड नहीं होती। |  |
+| H37 | Start | शुरू करें |  |
+| H38 | Getting ready… | तैयार हो रहा है… |  |
+| H39 | Bank clerk | बैंक क्लर्क |  |
+| H40 | Turn 2 of at most 6 | बारी 2, ज़्यादा से ज़्यादा 6 |  |
+| H41 | Hear it again | फिर से सुनें |  |
+| H42 | Speak your answer | बोलकर जवाब दें |  |
+| H43 | I've finished speaking | मैंने बोल लिया |  |
+| H44 | Listening… speak now | सुन रहे हैं… अब बोलें |  |
+| H45 | Type instead | लिखकर जवाब दें |  |
+| H46 | Your answer | आपका जवाब |  |
+| H47 | Send | भेजें |  |
+| H48 | Checking your answer… | आपका जवाब जाँच रहे हैं… |  |
+| H49 | You said | आपने कहा |  |
+| H50 | We couldn't hear that. Please try again, close to the phone. | हम सुन नहीं पाए। फ़ोन के पास आकर फिर से बोलें। |  |
+| H51 | The phone didn't allow the microphone. You can type your answer. | फ़ोन ने माइक की अनुमति नहीं दी। आप लिखकर जवाब दे सकते हैं। |  |
+| H52 | We couldn't check that answer. Your practice is still here. | हम यह जवाब जाँच नहीं पाए। आपका अभ्यास यहीं है। |  |
+| H53 | Try again | फिर कोशिश करें |  |
+| H54 | Check it myself | मैं खुद जाँचूँ |  |
+| H55 | Say your answer aloud. Then tap below. | अपना जवाब बोलें। फिर नीचे दबाएँ। |  |
+| H56 | I've said it | मैंने कह दिया |  |
+| H57 | A good answer: | अच्छा जवाब: |  |
+| H58 | I said that | मैंने यह कहा |  |
+| H59 | I missed that | यह छूट गया |  |
+| H60 | How it went | अभ्यास कैसा रहा |  |
+| H61 | Practise again | फिर से अभ्यास करें |  |
+
+### Result of the scam check
+
+None of these may say or suggest that a message is safe.
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| H62 | Likely a scam. Contact your bank only through its official number or branch, never through this message. | यह शायद धोखाधड़ी है। बैंक से सिर्फ़ उसके आधिकारिक नंबर या शाखा से संपर्क करें, इस संदेश के ज़रिए कभी नहीं। |  |
+| H63 | Not sure. Check with your bank's official number before doing anything. | पक्का नहीं कह सकते। कुछ भी करने से पहले बैंक के आधिकारिक नंबर पर पूछ लें। |  |
+| H64 | No warning signs found. Still, only contact your bank through its official number or branch. | धोखाधड़ी का कोई संकेत नहीं मिला। फिर भी, बैंक से सिर्फ़ उसके आधिकारिक नंबर या शाखा से ही संपर्क करें। |  |
