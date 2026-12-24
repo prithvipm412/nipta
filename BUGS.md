@@ -1,95 +1,94 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Reviewed up to `09f45a9` (steps 3 and 4). The later scam-check commit, `ff54a4e`, has been run through the full check but not reviewed line by line. Most important first.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `99fe96b` (scam check, explanation fixes, and step 5, the letter to the bank). Most important first.
 
-`npm run check` on the latest code (`80e9eea`): type check, lint and 851 unit tests pass, and **25 of 25 letters pass**. It still ends in red, only because 3 of the 15 held-out messages fail (item 4). By the owner's rule that doesn't block pushes yet.
-
-**What users see today is correct.** The public site only reads the sample letter, with a saved explanation. Items 1 to 3 must be fixed before it explains real letters.
+**`npm run check` passes for the first time:** 25 of 25 letters, 15 of 15 held-out messages, and every unit test.
 
 ## For the Builder
 
-### 1. The explanation check lets through documents, amounts, dates and results the letter doesn't mention
+### 1. An address line can turn one account holder into two
 
-- **Where:** `findUnsupported` in `src/lib/explain.ts`. It looks for a short list of forbidden words, so anything not on the list passes. Section 5, rule 5 says only dates and amounts the code holds may appear.
-- **Seen in real use?** No. I searched the 125 saved development answers for extra documents, fees and dates, and found none. But this check is the safety net for the day the model gets it wrong.
-- **Reproduce:** add each sentence to the `good` text in `src/lib/explain.test.ts`. All of these are accepted:
+- **Where:** `accountHolders` in `src/lib/read-letter.ts`. A line under the name counts as another person if it starts with the letters of a title. No space or full stop is needed, so "Kumar", "Srinagar" and "Dronagiri" match "Kum", "Sri" and "Dr".
+- **Reproduce:** each of these returns two holders:
 
-| Kind | Sentence that gets through |
+| Name | Address line taken for a second holder |
 | --- | --- |
-| Document | `Take your birth certificate and ration card.` |
-| Document | `Bring an electricity bill.` / `Bring two photos.` / `Take your identity card.` |
-| Document | `अपना राशन कार्ड और बिजली का बिल साथ लाएँ।` |
-| Amount | `There is a fee of five hundred rupees.` / `You will have to pay a penalty.` |
-| Amount | `इसके लिए पाँच सौ रुपये लगेंगे।` / `आपको जुर्माना देना होगा।` |
-| Date | `Please go before Monday.` / `Please go tomorrow.` / `Do it in a fortnight.` |
-| Date | `The bank first wrote in December about this.` / `सोमवार से पहले शाखा जाएँ।` |
+| `Mr. Ramesh Kulkarni` | `Dr. Ambedkar Road, Pune 411001` |
+| `Mr. Ramesh Kulkarni` | `Shri Ram Nagar, Pune` |
+| `Mrs. Asha Rao` | `Srinagar Colony, Hyderabad` |
+| `Mr. Anil Shah` | `Kumar Residency, Baner, Pune` |
+| `श्री अनिल यादव` | `श्रीनगर कॉलोनी, लखनऊ` |
 
-- **Worse results also pass.** The letter says some transactions may be restricted. `Otherwise your account may be closed and you may lose your money.` is accepted, because the check only looks for a word like "may".
-- **The date's meaning isn't checked.** `Kesari Bank Ltd wrote this letter on 31 January 2027.` is accepted as if it gave the last date.
-- **Fix:** a longer word list will always miss something. Safer: let code write the sentences with the bank, request, last date and result, using the fixed wording that already exists in `plainExplanation`. If the model still writes any part, show the letter's own sentence for the result, and add the sentences above as tests.
+- **What the user sees:** "Account holders (joint account)" on the confirm screen. If they tap "Correct", the app says every holder must act and asks for a letter from each.
+- **Fix:** need a space or full stop after the title, and take a second holder only when "and", "&" or "joint" joins the names. When unsure, ask the user, as the app already does when the letter mentions joint accounts.
 
-### 2. A date the user has corrected can come back on the next screen
+### 2. The new "links aren't used" rule hides some real link requests
 
-- **Where:** `ConfirmFields` in `src/app/letter-flow.tsx:259` passes on the sentence about what happens if nothing is done, even after the user changes the deadline.
-- **Reproduce:** take letter 07 and pretend the photo was misread as 19 January. The user corrects it to 10 January. The fixed wording then says: `The last date is 10 January 2027. The letter says: "Please complete the updation by 19 January 2027 ..."`.
-- **Same cause:** that sentence and the joint-account answer are never shown on the "Is this right?" screen, though rule 6 says the user confirms the fields first.
-- **Also:** code only checks that the sentence is in the letter, not that it is about a result. If the model picks the contact line of letter 24, the app shows `040-0001-1175`, a phone number that was misread from the photo.
-- **Fix:** drop the sentence if it holds a phone number, an email address, or a date other than the confirmed one. Show it, and the joint-account answer, on the confirm screen.
+- **Where:** `NOT_USED` in `src/lib/scam-check.ts`, new in `d7ecc98`. After "not", it skips up to six words to reach "link".
+- **Got worse:** `Your KYC is not done yet please check link below: kb-help.example` was caught before `d7ecc98` and isn't now.
+- **Also missed, before and after:**
+  - `KYC not completed. Kindly check the link sent to you and finish it`
+  - `Aapne link abhi tak nahi khola, turant kholiye`
+  - `This is not spam. The link sent to you must be opened today`
+  - `OTP nahi aaya? Dobara bhejta hoon, aate hi bataiye`
+  - `आपके फ़ोन पर छह अंकों का नंबर आया होगा, वह मुझे सुनाइए`
+- **New false alarm:** `Apna form bhar kar branch mein dijiye. Phone number likhna na bhoolein.` is flagged as asking for an OTP.
+- **How serious:** Sarvam's second opinion may still catch the missed ones, but section 5 says code comes first. I didn't test these with Sarvam, because that costs credit.
+- **Fix:** stop the skip at words that start a request, such as "please", "kindly" and "check".
 
-### 3. The app can call an ordinary account a joint account
+### 3. Pressing Back wipes what the user typed in the letter
 
-- **Where:** `isJoint` in `src/lib/read-letter.ts`. Any use of the word "joint" counts.
-- **Reproduce:** add `For joint accounts, each holder must update KYC separately.` to letter 01. The app then says "This is a joint account, so every holder must do this."
-- **Fix:** R11 says to look for two named holders. Ask the user on the confirm screen when the letter mentions joint accounts.
+- **Where:** `src/app/draft-letter.tsx` keeps the details itself, so they go when the screen closes.
+- **Reproduce:** type an account ending and a new address, press Back, then "Write the letter to my bank". Both are gone. Section 9 says the user's progress is never lost.
+- **Fix:** keep the details in `next-steps.tsx`, still only in memory.
 
-### 4. Three held-out messages fail
+### 4. Printing adds an empty second page
 
-12 of 15 pass. H04, H06 and H07 fail, before and after `ff54a4e`. The owner agreed to describe the kind of mistake:
+- **Where:** the print rules in `src/app/globals.css`. The rest of the screen is invisible but still takes up space.
+- **Reproduce:** print the "Something else has changed" letter on A4. Page 1 is right, page 2 is blank.
+- **Fix:** use `display: none` for everything except the letter.
 
-- **H04:** a genuine message is called a scam. A statement that links are *not* used for something is taken as an instruction to use one.
-- **H06:** a genuine message is called a scam. Same cause: a reassurance that there are *no* links is taken as a sign of one.
-- **H07:** a scam is missed. A request for a secret code, made in everyday spoken Hinglish, isn't recognised as a request.
+### 5. The letter may lead someone to hand over an original ID
 
-Fix the kind of mistake, not one sentence: try many ways of saying each in `scam-check.examples.json`. The wording is still kept from the Builder, so please don't open the file. H11 to H15 are new, and all five pass.
+- "I am enclosing my ID (passport)" sounds like the passport itself. Letter 10 asks for "a copy of your PAN card".
+- **Fix:** write "a copy of my ID" and "a copy of my PAN card". Keep "Check with your branch" about originals on the plan screen.
 
-### 5. Phone numbers read from a photo can be wrong
+### 6. Before the site accepts real photos
 
-- **Seen in the real recording of letter 24:** 040-0000-1175 was read as `040-0001-1175`, and 044-0000-7720 as `644-2009-7726`.
-- Rule 5 won't catch it, because the wrong number really is in the text we hold. Don't show a phone number from a photo unless the user has checked it against the letter. Item 2 is one way it could appear.
+All 15 held-out messages now pass, so that condition is met. These are still open:
 
-### 6. Before live calls are switched on for the public site
+- The daily limits from section 6 aren't built. `/api/speak` reads out any text sent to it, so without limits anyone could spend the credit.
+- The bugs in items 1 and 2.
+- H04, H06 and H07 prove less than the others, because the kind of mistake was described here before they were fixed.
 
-- `/api/speak` reads out any text sent to it, and `/api/explain` accepts any details. That's safe now, because the public site can't make paid calls. Without the daily limits from section 6, anyone could spend the credit.
+### 7. Phone numbers read from a photo can be wrong
 
-### 7. Small things
+In letter 24, 040-0000-1175 was read as `040-0001-1175`. The app no longer repeats a sentence with a phone number in it. Keep it that way in steps 6 and 7.
 
-- **Steps in the letter that the plan leaves out:** letter 10 lets the customer upload the PAN through net banking, but the plan only mentions the branch. R9 says to use the steps from the letter.
-- **"Originals and one copy":** `docs/kyc-rules.md` gives this tip only for "other change" (R5). The plan also shows it for PAN, address-proof and turning-18 letters. It does say "Check with your branch".
-- **"Your letter says which of these your bank accepts"** is fixed text, shown even if the letter doesn't say. "Check your letter to see which..." is always true.
+### 8. Small things
+
+- The "What has changed" and address boxes accept a full Aadhaar or PAN number and put it in the letter. The screen asks people not to, and nothing leaves the phone. A warning when 12 digits or a PAN are typed would be safer.
 - **Turning 18:** the list is fixed. It matches letter 14, but R7 says to list what the letter itself asks for.
-- **Hindi screens:** the "not legal or financial advice" line at the bottom stays in English.
+- **Hindi screens:** the "not legal or financial advice" line stays in English, and the confirm screen has no Hindi version.
 
 ## Fixed since the last review
 
-I repeated each test from the last list.
-
-- The app now says Sarvam may keep photos for 45 days, with the source in the notes.
-- All 12 missed scams are caught, and all 6 genuine sentences are clear.
-- An old due date is no longer shown when the letter's own date is unknown.
-- Links in angle brackets reach the scam check.
-- A failed status check no longer pays for the same photo twice, and unanswered calls are logged.
-- HDFC, SBI and UCO keep their names on Hindi letters.
-- "Within thirty days" and "forty-five days" are worked out correctly. The commit explains where Tailwind came from.
+- **Invented facts:** the AI may now use only approved sentences, with gaps that code fills in. See the test below.
+- **Corrected dates:** letter 07, misread as 19 January and corrected to 10 January, no longer shows the old date.
+- **Joint accounts:** the word "joint" alone no longer decides. The user confirms the names. Item 1 is a new problem in the same place.
+- **H04, H06 and H07** pass.
+- The "originals and one copy" tip appears only for "other change", the PAN plan allows other ways of sending, and "Check your letter to see which..." replaces the old claim.
 
 ## Checked and fine
 
-- **Plan screen:** all steps and documents, in both languages, are fixed text. I compared them with `docs/kyc-rules.md`, and with letters 01 to 14. No invented document, date or amount. The date shown is the one the user confirmed.
-- **Explanation screen, sample letter:** the English and Hindi text match the letter, and the saved audio belongs to that exact text.
-- **Fixed wording:** correct for all 19 KYC letters, good and bad photos. Letter 25 says no definite last date was found.
-- If the model's answer is rejected twice, the fixed wording is shown.
-- If Sarvam's latest TTS model takes longer than 4 seconds, Bulbul v4 Flash is used and no error is shown. Tested with fake replies.
-- The app builds, and I clicked through steps 1 to 4 in a phone-sized window in public-site mode.
-- No keys, `.env` files or private notes in any commit. The private docs link isn't in the history.
+- **Bad answers, both screens:** I put 44 invented documents, fees, dates, consequences and tricks into the explanation and all 12 versions of the bank letter, before, after, inside and in place of good sentences. That made 3,080 tries. **None got through.** 30 of them are now a lasting test, `tests/eval/bad-answers.test.ts`, which fails when the check is switched off.
+- **The letter to the bank:** all 12 versions, English and Hindi, contain only fixed wording, the confirmed bank, today's date and what the user typed or chose. Empty fields become blank lines.
+- Nothing is sent or stored while the user writes the letter.
+- **Second opinion:** it can only make the warning stronger. All 4 scams are "likely", and every genuine letter is "no signs". The app never says "safe".
+- All 25 saved opinions match Sarvam's raw replies. Nothing else in the recordings changed.
+- The saved audio belongs to the exact text shown for the sample letter.
+- The app builds, and steps 1 to 5 work in a phone-sized window in public-site mode.
+- No keys or private links in any commit, and no held-out wording in the new code.
 - The Builder didn't change the Checker's tests, the eval, the answer key or the rules.
 
-Not checked: the live Vercel link, a real phone, how the audio sounds, and Sarvam's latest TTS model itself, which isn't set up in `.env.local` yet.
+Not checked: the live Vercel link, a real phone, the Share button, how the audio sounds, and Sarvam's latest TTS model, which still isn't set up in `.env.local`.
