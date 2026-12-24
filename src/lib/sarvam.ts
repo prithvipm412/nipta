@@ -15,6 +15,11 @@ const PARSE_PRICE = 0.5 * GST;
 const INPUT_PRICE = (10 / 1_000_000) * GST;
 const OUTPUT_PRICE = (25 / 1_000_000) * GST;
 
+const SPEECH_PRICE = (2 / 1000) * GST;
+// The latest model's price isn't public, so count it as twice the public one until the dashboard shows the real cost.
+const LATEST_SPEECH_PRICE = 2 * SPEECH_PRICE;
+const LATEST_SPEECH_LIMIT = 500;
+
 const root = /*turbopackIgnore: true*/ process.cwd();
 const SPEND_FILE = path.join(root, "logs/spend.csv");
 const CACHE_DIR = path.join(root, "logs/cache");
@@ -73,15 +78,15 @@ async function cached<T>(key: string, run: () => Promise<T>): Promise<T> {
   return result;
 }
 
-async function call(pathname: string, init: RequestInit = {}): Promise<unknown> {
+async function call(pathname: string, init: RequestInit = {}, { base = BASE, timeout = 40_000 } = {}): Promise<unknown> {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new ReadProblem("no-key");
   let response: Response;
   try {
-    response = await fetch(BASE + pathname, {
+    response = await fetch(base + pathname, {
       ...init,
       headers: { ...init.headers, "api-subscription-key": key },
-      signal: AbortSignal.timeout(40_000),
+      signal: AbortSignal.timeout(timeout),
     });
   } catch (error) {
     const slow = error instanceof Error && error.name === "TimeoutError";
@@ -204,4 +209,48 @@ export async function extractFields(ocrText: string): Promise<Extraction> {
   const fields = await chat("extract", messages, fieldsSchema, 2000);
   if (!isKycType(fields.docType.value)) return fields;
   return { ...fields, consequence: await extractConsequence(ocrText) };
+}
+
+/** Splits between sentences so each part fits the limit. */
+export function splitText(text: string, limit: number): string[] {
+  const parts: string[] = [];
+  for (const sentence of text.match(/[^.!?।]+[.!?।]*\s*|[.!?।]+\s*/g) ?? []) {
+    if (parts.length && (parts[parts.length - 1] + sentence).trimEnd().length <= limit) parts[parts.length - 1] += sentence;
+    else for (let i = 0; i < sentence.length; i += limit) parts.push(sentence.slice(i, i + limit));
+  }
+  return parts.map((p) => p.trim()).filter(Boolean);
+}
+
+const speechSchema = z.object({ audios: z.array(z.string().min(1)).min(1) });
+const VOICES = { en: "simran_en_customer", hi: "simran_hi_assistant" };
+
+async function speakWith(job: string, model: string, price: number, text: string, language: "en" | "hi", options?: { base?: string; timeout: number }) {
+  const body = JSON.stringify({ model, text, language_code: `${language}-IN`, speaker: VOICES[language], output_audio_codec: "mp3" });
+  return paid(job, text.length * price, async () => {
+    const { audios } = speechSchema.parse(
+      await call("/text-to-speech", { method: "POST", headers: { "Content-Type": "application/json" }, body }, options),
+    );
+    return { value: Buffer.concat(audios.map((a) => Buffer.from(a, "base64"))), cost: text.length * price };
+  });
+}
+
+/** An MP3 of the text as base64. Uses Sarvam's latest TTS model when it's set up and quick enough, otherwise Bulbul v4 Flash. */
+export async function speak(text: string, language: "en" | "hi", { latestTimeout = 4000 } = {}): Promise<string> {
+  if (!isLive()) throw new ReadProblem("no-saved-answer");
+  const latest = process.env.SARVAM_TTS_BETA_MODEL;
+  const key = sha256(`${language}|${text}`);
+  if (latest) {
+    try {
+      return await cached(`speech-latest-${key}`, async () => {
+        const options = { base: process.env.SARVAM_TTS_BETA_URL || undefined, timeout: latestTimeout };
+        const parts = await Promise.all(
+          splitText(text, LATEST_SPEECH_LIMIT).map((part) => speakWith("speech-latest", latest, LATEST_SPEECH_PRICE, part, language, options)),
+        );
+        return Buffer.concat(parts).toString("base64");
+      });
+    } catch (error) {
+      console.error("latest voice failed, using the other one:", error instanceof ReadProblem ? error.code : "unknown");
+    }
+  }
+  return cached(`speech-${key}`, async () => (await speakWith("speech", "bulbul:v4-flash", SPEECH_PRICE, text, language)).toString("base64"));
 }

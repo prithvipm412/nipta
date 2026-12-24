@@ -5,9 +5,10 @@ import { daysBetween, formatDate, todayInIndia } from "@/lib/dates";
 import { isKycType, KYC_TYPES, type KycType } from "@/lib/doc-types";
 import type { PhotoProblem } from "@/lib/photo-check";
 import type { Reading } from "@/lib/read-letter";
+import type { Facts } from "@/lib/facts";
+import { NextSteps } from "./next-steps";
 import { preparePhoto } from "./prepare-photo";
-
-type Confirmed = { sender: string; deadline: string | null; docType: KycType };
+import { card, primary, secondary } from "./styles";
 
 type Step =
   | { name: "start" }
@@ -17,7 +18,7 @@ type Step =
   | { name: "scam"; flags: string[] }
   | { name: "not-kyc" }
   | { name: "confirm"; reading: Reading }
-  | { name: "confirmed"; facts: Confirmed };
+  | { name: "next"; facts: Facts };
 
 const PHOTO_PROBLEMS: Record<PhotoProblem, string> = {
   small: "This picture is too small to read safely.",
@@ -25,9 +26,6 @@ const PHOTO_PROBLEMS: Record<PhotoProblem, string> = {
   blurry: "This photo looks blurry, so we might misread a date.",
 };
 
-const primary = "block w-full rounded-xl bg-brand px-5 py-4 text-center text-lg font-semibold text-white cursor-pointer";
-const secondary = "block w-full rounded-xl border border-brand px-5 py-4 text-center text-lg font-semibold text-brand cursor-pointer";
-const card = "rounded-xl border border-line bg-white p-4";
 const input = "mt-1 w-full rounded-lg border border-line bg-white px-3 py-3 text-base";
 
 function daysLeftText(deadline: string): string {
@@ -193,29 +191,12 @@ export function LetterFlow() {
         <div className="space-y-4">
           {title("Is this right?")}
           {photo && <LetterPhoto url={photo.url} />}
-          <ConfirmFields reading={step.reading} onConfirm={(facts) => setStep({ name: "confirmed", facts })} onRetake={startAgain} />
+          <ConfirmFields reading={step.reading} onConfirm={(facts) => setStep({ name: "next", facts })} onRetake={startAgain} />
         </div>
       );
 
-    case "confirmed":
-      return (
-        <div className="space-y-4">
-          {title("Thanks for checking")}
-          <div className={`${card} space-y-2 text-lg`}>
-            <p className="font-semibold">{KYC_TYPES[step.facts.docType]}</p>
-            <p>{step.facts.sender}</p>
-            <p>
-              {step.facts.deadline
-                ? `By ${formatDate(step.facts.deadline)} (${daysLeftText(step.facts.deadline)})`
-                : "Deadline not known. Ask your bank branch."}
-            </p>
-          </div>
-          <p className="text-muted">The next step, explaining the letter in simple words, is being built.</p>
-          <button type="button" className={secondary} onClick={startAgain}>
-            Check another letter
-          </button>
-        </div>
-      );
+    case "next":
+      return <NextSteps facts={step.facts} onStartAgain={startAgain} />;
   }
 }
 
@@ -261,7 +242,7 @@ function ConfirmFields({
   onRetake,
 }: {
   reading: Reading;
-  onConfirm: (facts: Confirmed) => void;
+  onConfirm: (facts: Facts) => void;
   onRetake: () => void;
 }) {
   const [sender, setSender] = useState(reading.sender ?? "");
@@ -275,7 +256,7 @@ function ConfirmFields({
       className="space-y-4"
       onSubmit={(event) => {
         event.preventDefault();
-        if (ready) onConfirm({ sender: sender.trim(), deadline: deadline || null, docType });
+        if (ready) onConfirm({ sender: sender.trim(), deadline: deadline || null, docType, consequence: reading.consequence, isJoint: reading.isJoint });
       }}
     >
       {reading.needsBetterPhoto && (
@@ -291,7 +272,7 @@ function ConfirmFields({
         <div className={`${card} space-y-4`}>
           <label className="block text-sm font-semibold text-muted">
             From
-            <input className={`${input} text-ink`} value={sender} onChange={(e) => setSender(e.target.value)} placeholder="Bank and branch" />
+            <input className={`${input} text-ink`} value={sender} onChange={(e) => setSender(e.target.value)} placeholder="Bank and branch" maxLength={200} />
           </label>
           <label className="block text-sm font-semibold text-muted">
             Deadline (leave empty if you can&apos;t see one)

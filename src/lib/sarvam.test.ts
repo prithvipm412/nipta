@@ -63,3 +63,24 @@ it("stops before the budget is passed", async () => {
   await expect(sarvam.readText(image, "image/png")).rejects.toThrow("budget");
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it("uses the other voice when the latest one fails, without an error", async () => {
+  vi.stubEnv("SARVAM_TTS_BETA_MODEL", "latest-model");
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const models: string[] = [];
+  vi.stubGlobal("fetch", async (_: string, init: RequestInit) => {
+    const { model } = JSON.parse(init.body as string);
+    models.push(model);
+    return model === "latest-model" ? reply({}, 503) : reply({ audios: [Buffer.from("sound").toString("base64")] });
+  });
+  expect(Buffer.from(await sarvam.speak("Hello.", "en"), "base64").toString()).toBe("sound");
+  expect(models).toEqual(["latest-model", "bulbul:v4-flash"]);
+  await sarvam.speak("Hello.", "en").catch(() => {});
+  expect(models.filter((m) => m === "bulbul:v4-flash")).toHaveLength(1);
+});
+
+it("splits long text between sentences", () => {
+  const parts = sarvam.splitText("One two. Three four. यह पाँच है। Six.", 20);
+  expect(parts).toEqual(["One two. Three four.", "यह पाँच है। Six."]);
+  expect(sarvam.splitText("a".repeat(45), 20).map((p) => p.length)).toEqual([20, 20, 5]);
+});

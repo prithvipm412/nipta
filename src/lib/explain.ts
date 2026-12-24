@@ -1,42 +1,9 @@
 import { z } from "zod";
 import savedExplanations from "../data/saved-explanations.json";
 import { formatDate, normalise } from "./dates";
-import { KYC_TYPES, KYC_TYPES_HI, type KycType } from "./doc-types";
+import { KYC_TYPES, KYC_TYPES_HI } from "./doc-types";
+import { plainExplanation, type Facts, type Language } from "./facts";
 import { chat, isLive, type Message } from "./sarvam";
-
-export type Language = "en" | "hi";
-
-const kycTypes = Object.keys(KYC_TYPES) as [KycType, ...KycType[]];
-
-/** Facts the code has checked and the user has confirmed. The model sees nothing else. */
-export const factsSchema = z.object({
-  docType: z.enum(kycTypes),
-  sender: z.string().trim().min(1).max(200),
-  deadline: z.iso.date().nullable(),
-  consequence: z.string().max(500).nullable(),
-  isJoint: z.boolean(),
-});
-export type Facts = z.infer<typeof factsSchema>;
-
-export function plainExplanation(facts: Facts, language: Language): string {
-  const { docType, sender, deadline, consequence, isJoint } = facts;
-  if (language === "hi") {
-    return [
-      `यह पत्र ${sender} से आया है।`,
-      `बैंक आपसे यह चाहता है: ${KYC_TYPES_HI[docType]}।`,
-      deadline ? `इसकी आख़िरी तारीख ${formatDate(deadline, "hi")} है।` : "हमें इस पत्र में पक्की आख़िरी तारीख नहीं मिली। अपनी शाखा से पूछ लें।",
-      consequence && `पत्र में लिखा है: “${consequence}”`,
-      isJoint && "यह संयुक्त खाता है, इसलिए हर खाताधारक को यह काम करना होगा।",
-    ].filter(Boolean).join(" ");
-  }
-  return [
-    `This letter is from ${sender}.`,
-    `The bank asks you to do this: ${KYC_TYPES[docType]}.`,
-    deadline ? `The last date is ${formatDate(deadline)}.` : "We couldn't find a definite last date in this letter. Please ask your branch.",
-    consequence && `The letter says: “${consequence}”`,
-    isJoint && "This is a joint account, so every holder must do this.",
-  ].filter(Boolean).join(" ");
-}
 
 const MONTHS = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)(?:uary|ruary|ch|il|e|y|ust|tember|ober|ember)?\b(?= ?\d|[,.])|जनवरी|फरवरी|मार्च|अप्रैल|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर/;
 const PERIOD = /\b(?:day|week|month|year|hour)s?\b|(?:दिन(?!ांक)|हफ्त|सप्ताह|महीन|साल|वर्ष|घंट)/;

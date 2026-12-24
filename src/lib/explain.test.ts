@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { KYC_TYPES, type KycType } from "./doc-types";
-import { explain, findUnsupported, plainExplanation, type Facts } from "./explain";
+import { explain, findUnsupported } from "./explain";
+import { plainExplanation, type Facts } from "./facts";
 
 const facts: Facts = {
   docType: "rekyc_advance_notice",
