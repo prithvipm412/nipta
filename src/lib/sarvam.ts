@@ -4,8 +4,9 @@ import path from "node:path";
 import { z } from "zod";
 import sample01 from "../data/samples/01.json";
 import { ReadProblem } from "./errors";
+import { normalise } from "./dates";
 import { isKycType } from "./doc-types";
-import { CONSEQUENCE_PROMPT, consequenceSchema, EXTRACTION_PROMPT, extractionSchema, fieldsSchema, OPINION_PROMPT, opinionSchema, type Extraction, type Opinion } from "./extraction";
+import { ANSWER_PROMPT, answerSchema, CONSEQUENCE_PROMPT, consequenceSchema, EXTRACTION_PROMPT, extractionSchema, fieldsSchema, OPINION_PROMPT, opinionSchema, type Extraction, type Opinion } from "./extraction";
 import { plainText } from "./plain-text";
 
 const BASE = "https://api.sarvam.ai";
@@ -227,6 +228,38 @@ export async function extractFields(ocrText: string): Promise<Extraction> {
   return { ...fields, consequence: await extractConsequence(ocrText) };
 }
 
+// Speech to text is billed by the second. We can't measure a clip here, so we log the longest one it accepts.
+const LISTEN_PRICE = (0.49 / 2) * GST;
+const transcriptSchema = z.object({ transcript: z.string().nullable() });
+
+/** What the user said, as text. Clips must be 30 seconds or shorter. */
+export async function listen(audio: Uint8Array, mimeType: string, language: "en" | "hi"): Promise<string> {
+  if (!isLive()) throw new ReadProblem("no-saved-answer");
+  return cached(`listen-${sha256(audio)}-${language}`, () =>
+    paid("listen", LISTEN_PRICE, async () => {
+      const form = new FormData();
+      form.append("file", new Blob([new Uint8Array(audio)], { type: mimeType }), `answer.${mimeType.split("/")[1]}`);
+      form.append("model", "saaras:v4");
+      form.append("mode", "transcribe");
+      form.append("language_code", `${language}-IN`);
+      const { transcript } = transcriptSchema.parse(await call("/speech-to-text", { method: "POST", body: form }, { timeout: 20_000 }));
+      return { value: (transcript ?? "").trim(), cost: LISTEN_PRICE };
+    }),
+  );
+}
+
+/** Whether a spoken answer covered the point. The words it relies on must really be in the answer. */
+export async function judgeAnswer(question: string, good: string, answer: string): Promise<boolean> {
+  if (!isLive()) throw new ReadProblem("no-saved-answer");
+  const messages: Message[] = [
+    { role: "system", content: ANSWER_PROMPT },
+    { role: "user", content: JSON.stringify({ clerkQuestion: question, goodAnswer: good, spokenAnswer: answer }) },
+  ];
+  const { verdict, quote } = await chat("practice", messages, answerSchema, 200);
+  const plain = (text: string) => normalise(text).replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+  return verdict === "does_it" && !!quote && plain(quote) !== "" && plain(answer).includes(plain(quote));
+}
+
 /** Splits between sentences so each part fits the limit. */
 export function splitText(text: string, limit: number): string[] {
   const parts: string[] = [];
@@ -238,10 +271,14 @@ export function splitText(text: string, limit: number): string[] {
 }
 
 const speechSchema = z.object({ audios: z.array(z.string().min(1)).min(1) });
-const VOICES = { en: "simran_en_customer", hi: "simran_hi_assistant" };
+const VOICES = {
+  reader: { en: "simran_en_customer", hi: "simran_hi_assistant" },
+  clerk: { en: "simran_en_customer", hi: "ishita_hi_banking" },
+};
+type Voice = keyof typeof VOICES;
 
-async function speakWith(job: string, model: string, price: number, text: string, language: "en" | "hi", options?: { base?: string; timeout: number }) {
-  const body = JSON.stringify({ model, text, language_code: `${language}-IN`, speaker: VOICES[language], output_audio_codec: "mp3" });
+async function speakWith(job: string, model: string, price: number, text: string, language: "en" | "hi", voice: Voice, options?: { base?: string; timeout: number }) {
+  const body = JSON.stringify({ model, text, language_code: `${language}-IN`, speaker: VOICES[voice][language], output_audio_codec: "mp3" });
   return paid(job, text.length * price, async () => {
     const { audios } = speechSchema.parse(
       await call("/text-to-speech", { method: "POST", headers: { "Content-Type": "application/json" }, body }, options),
@@ -251,16 +288,16 @@ async function speakWith(job: string, model: string, price: number, text: string
 }
 
 /** An MP3 of the text as base64. Uses Sarvam's latest TTS model when it's set up and quick enough, otherwise Bulbul v4 Flash. */
-export async function speak(text: string, language: "en" | "hi", { latestTimeout = 4000 } = {}): Promise<string> {
+export async function speak(text: string, language: "en" | "hi", { latestTimeout = 4000, voice = "reader" as Voice } = {}): Promise<string> {
   if (!isLive()) throw new ReadProblem("no-saved-answer");
   const latest = process.env.SARVAM_TTS_BETA_MODEL;
-  const key = sha256(`${language}|${text}`);
+  const key = sha256(`${voice === "reader" ? "" : `${voice}|`}${language}|${text}`);
   if (latest) {
     try {
       return await cached(`speech-latest-${key}`, async () => {
         const options = { base: process.env.SARVAM_TTS_BETA_URL || undefined, timeout: latestTimeout };
         const parts = await Promise.all(
-          splitText(text, LATEST_SPEECH_LIMIT).map((part) => speakWith("speech-latest", latest, LATEST_SPEECH_PRICE, part, language, options)),
+          splitText(text, LATEST_SPEECH_LIMIT).map((part) => speakWith("speech-latest", latest, LATEST_SPEECH_PRICE, part, language, voice, options)),
         );
         return Buffer.concat(parts).toString("base64");
       });
@@ -268,5 +305,5 @@ export async function speak(text: string, language: "en" | "hi", { latestTimeout
       console.error("latest voice failed, using the other one:", error instanceof ReadProblem ? error.code : "unknown");
     }
   }
-  return cached(`speech-${key}`, async () => (await speakWith("speech", "bulbul:v4-flash", SPEECH_PRICE, text, language)).toString("base64"));
+  return cached(`speech-${key}`, async () => (await speakWith("speech", "bulbul:v4-flash", SPEECH_PRICE, text, language, voice)).toString("base64"));
 }

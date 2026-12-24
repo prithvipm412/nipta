@@ -56,6 +56,8 @@ This is async (job → poll → results), not a single request — the server ro
 - **Fields:** `file` (required), `mode` (`transcribe` default, `translate`, `verbatim`, `translit`, `codemix`), `language_code` (`unknown` auto-detect, or `hi-IN`, `en-IN`, etc.), `timestamp_granularity` (`word`/`segment`, saaras:v4 only), `keyterms` (JSON array, ≤50 terms, ≤64 chars each, saaras:v4 only).
 - **Hindi/English/Hinglish:** `hi-IN` and `en-IN` are real language codes; there's no separate "Hinglish" code. For code-mixed speech use `mode=codemix` (Latin script for English words, native script for Indic words).
 - **Response:** `{ request_id, transcript, language_code, language_probability, words, segments }`.
+- **What we use (tested 25 December 2026):** `mode=transcribe` with `hi-IN` or `en-IN`, following the language the user picked. WebM recorded in Chrome and MP3 both work. MP4 from an iPhone is on the supported list but not tested yet.
+- **Retention:** the speech-to-text page doesn't say. Sarvam's privacy policy (https://www.sarvam.ai/privacy-policy) says inputs are kept for 30 days after last access by default. The app says Sarvam "may keep it".
 
 ---
 

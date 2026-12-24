@@ -84,3 +84,27 @@ it("splits long text between sentences", () => {
   expect(parts).toEqual(["One two. Three four.", "यह पाँच है। Six."]);
   expect(sarvam.splitText("a".repeat(45), 20).map((p) => p.length)).toEqual([20, 20, 5]);
 });
+
+it("counts an answer only when the words it relies on were really said", async () => {
+  const judge = (verdict: string, quote: string | null, heard: string) => {
+    vi.stubGlobal("fetch", async () =>
+      reply({ choices: [{ message: { content: JSON.stringify({ verdict, quote }) } }], usage: { prompt_tokens: 10, completion_tokens: 10 } }),
+    );
+    return sarvam.judgeAnswer("Which ID?", "Name the ID.", heard);
+  };
+  expect(await judge("does_it", "my passport", "I have My Passport, here.")).toBe(true);
+  expect(await judge("does_it", "my voter ID", "I have something here.")).toBe(false);
+  expect(await judge("does_it", null, "Passport.")).toBe(false);
+  expect(await judge("opposite", "forgot it", "I forgot it.")).toBe(false);
+});
+
+it("can't listen, or spend, on the public site or in replay mode", async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  vi.stubEnv("VERCEL", "1");
+  await expect(sarvam.listen(image, "audio/webm", "en")).rejects.toThrow("no-saved-answer");
+  vi.stubEnv("VERCEL", "");
+  vi.stubEnv("SARVAM_MODE", "replay");
+  await expect(sarvam.judgeAnswer("a", "b", "c")).rejects.toThrow("no-saved-answer");
+  expect(fetch).not.toHaveBeenCalled();
+});
