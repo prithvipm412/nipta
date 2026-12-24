@@ -18,7 +18,9 @@ Parse is Sarvam's OCR product (runs on Sarvam Vision under the hood).
   - `content_type` (optional): `printed` (default), `handwritten`, `mixed`
   - Response: `{ "job_id": "...", "status": "pending" }`
 - **Poll:** `GET /doc-ai/v1/job/<job_id>/status` until status is `completed`, `partially_completed`, `failed`, or `rejected`
-- **Download:** `GET /doc-ai/v1/job/<job_id>/download-url` → `{ "method": "GET", "url": "https://..." }` (result is a ZIP)
+- **Get the text (what Nipta uses):** `GET /doc-ai/v1/job/<job_id>/results` → JSON: `documents[].pages[].blocks[]`, each block with `text`, `layout_tag`, `reading_order`. No ZIP to unpack. Tables arrive as HTML inside `text`. Returns `409` before the job finishes. A `failed` job still returns `200`, with the error in `documents[].error`.
+- **ZIP download (not needed):** `GET /doc-ai/v1/job/<job_id>/download-url`
+- **Other options:** `auto_orient` (boolean, turns pages upright), `Idempotency-Key` header (safe retry without a second job). Leave `model` out: the default is `sarvam-vision-v1`.
 
 **Auth error code is `401`** here (every other Sarvam API uses `403`).
 
@@ -26,7 +28,7 @@ Parse is Sarvam's OCR product (runs on Sarvam Vision under the hood).
 
 **Price:** ~₹0.50/page (₹0.375/page on the Business plan), excluding GST.
 
-This is async (job → poll → download), not a single request — the server route needs to poll with a timeout and a plain-language "still reading, try again" message if it's slow.
+This is async (job → poll → results), not a single request — the server route needs to poll with a timeout and a plain-language "still reading, try again" message if it's slow.
 
 ---
 
@@ -35,8 +37,9 @@ This is async (job → poll → download), not a single request — the server r
 - **Endpoint:** `POST /v2/chat/completions` (`application/json`), OpenAI-style shape
 - **Model:** `sarvam-105b` for the main model. (`sarvam-105b-conversations` exists for lower-latency real-time dialogue, 32K context, if role-play needs it — try `sarvam-105b` first.)
 - **Do not use** `sarvam-m` or `sarvam-30b` — Sarvam's docs mark them deprecated.
-- **Request:** `messages` (role `system`/`developer`/`user`/`assistant`/`tool`; content is a string or `text`/`image_url` parts — images must be base64 **data URLs**, not remote HTTP links), `model`, `temperature` (0–2, default 1), `max_tokens` (default 2048, includes reasoning tokens), `reasoning_effort` (`none|low|medium|high|max`, `medium` applies to sarvam-105b), `response_format` for structured output.
+- **Request:** `messages` (role `system`/`developer`/`user`/`assistant`/`tool`; text only: `sarvam-105b` does **not** accept images), `model`, `temperature` (0–2), `max_tokens` (includes reasoning tokens; too low can return empty content), `reasoning_effort` (`none|low|medium|high`, default `low`; `none` turns reasoning off), `response_format` for structured output.
 - **Structured JSON output** (for field extraction): `response_format: { "type": "json_schema", "json_schema": { "name": "...", "schema": {...}, "strict": true } }`. Plain JSON mode without schema enforcement: `{ "type": "json_object" }`.
+- **Context:** 128,000 tokens (`sarvam-105b-conversations`: 32,000).
 - **Request size cap:** 10 MB serialized (includes inline image data) → `413` if exceeded.
 - **Errors:** `400` bad request/context overflow, `402` no credits, `403` bad key, `404` unknown model, `413` too large, `429` rate limit, `502`/`503` backend issue (retry with backoff).
 
@@ -80,8 +83,17 @@ This is async (job → poll → download), not a single request — the server r
 
 `400` bad request · `402` no credits · `403` bad key (Document AI uses `401` instead) · `404` unknown model/resource · `413` request too large (chat) · `422` validation error (TTS/translate) · `429` rate limited (check `Retry-After`) · `500`/`502`/`503` server-side, retry with backoff.
 
+## Prices (pay as you go, excluding GST, checked 25 December 2026)
+
+| Service | Price |
+| --- | --- |
+| Document AI Parse | ₹0.50 a page |
+| `sarvam-105b` | ₹10 per 1M input tokens, ₹25 per 1M output tokens (reasoning counts as output; introductory price to the end of 2026) |
+| Speech to text | ₹0.49 a minute, billed per second |
+| Bulbul v4 Flash | ₹2.00 per 1,000 characters |
+| Translate | ₹2.00 per 1,000 characters |
+
 ## Not yet confirmed (check before relying on these)
 
-- Exact per-model pricing and rate limits for chat, STT, TTS and translate (only Document AI's pricing page was read in full).
-- Whether `mode=codemix` on STT needs a specific `language_code` or works with `unknown`.
-- The streaming TTS endpoints (HTTP stream and WebSocket) — not needed yet for steps 1–2.
+- Whether `mode=codemix` on speech to text needs a specific `language_code` or works with `unknown`.
+- How long a Parse job takes for one photo. Measure on the first live call.
