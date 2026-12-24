@@ -355,7 +355,7 @@ function ConfirmFields({
 
       {reading.mentionsJoint && names.length < 2 && (
         <p className="text-muted">
-          The letter mentions joint accounts. If yours has another holder, {editing ? "add their name above" : "tap “Fix something” and add their name"}.
+          This could be a joint account. If yours has another holder, {editing ? "add their name above" : "tap “Fix something” and add their name"}.
         </p>
       )}
 

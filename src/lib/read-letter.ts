@@ -23,7 +23,7 @@ export type Reading = {
   consequence: string | null;
   /** Names after a title such as Mr or श्री, for the user to confirm. They never leave the phone after this. */
   holders: string[];
-  /** The letter talks about joint accounts, so the app asks about a second holder. */
+  /** The letter talks about joint accounts, or may have a second name, so the app asks about a second holder. */
   mentionsJoint: boolean;
 };
 
@@ -57,26 +57,41 @@ function withoutLogo(sender: string): string {
   return isLogo ? sender.slice(logo.length).trim() : sender;
 }
 
-const TITLE = "(?:Mr|Mrs|Ms|Miss|Dr|Smt|Shri|Sri|Kum|M/s|श्रीमती|श्रीमान|श्री|सुश्री|कुमारी|डॉ)\\.?";
+const TITLE = "(?:Mr|Mrs|Ms|Miss|Dr|Smt|Shri|Sri|Kum|M/s|श्रीमती|श्रीमान|श्री|सुश्री|कुमारी|डॉ)(?:\\.\\s*|\\s+)";
+const AND = "(?:and|&|व|और|एवं)";
+// Roads and colonies are named after people too: "Dr. Ambedkar Road", "Shri Ram Nagar". Nobody puts Mr or Mrs in an address.
+const PLACE_TITLE = /^(?:Dr|Smt|Shri|Sri|Kum|श्रीमती|श्री|डॉ)[\s.]/i;
+const PLACE =
+  /(?:^|[\s.])(?:road|rd|nagar|marg|colony|street|lane|residency|residence|apartments?|society|chowk|sector|block|flat|house|plot|building|bhavan|bhawan|complex|towers?|enclave|vihar|path|circle|cross|layout|village|gali|mohalla|puram|park|gardens?|market|hospital|school|college|station|branch|bank|रोड|मार्ग|नगर|कॉलोनी|गली|चौक|मोहल्ला|भवन|विहार|सोसाइटी|सोसायटी|अपार्टमेंट|सेक्टर|पथ|बाजार|बाज़ार|अस्पताल|स्कूल|शाखा|बैंक)(?=$|[\s.\d-])/iu;
+const isPlace = (line: string) => PLACE_TITLE.test(line) && (PLACE.test(line.split(",")[0]) || /\d{3}/.test(line));
 
 /** The people the letter is addressed to. A guardian or "son of" isn't an account holder. */
-export function accountHolders(letter: string): string[] {
+export function accountHolders(letter: string): { names: string[]; maybeMore: boolean } {
   const lines = letter.split("\n").map((line) => line.trim().replace(/^(?:to|सेवा में)[\s,:-]+/i, ""));
-  const first = lines.findIndex((line) => new RegExp(`^${TITLE}\\s*\\p{L}`, "iu").test(line));
-  if (first === -1) return [];
-  const address: string[] = [];
-  for (const line of lines.slice(first)) {
-    if (!new RegExp(`^(?:(?:and|&|व|और|एवं)\\s+)?${TITLE}\\s*\\p{L}`, "iu").test(line)) break;
+  const startsWithName = (line: string) => new RegExp(`^(?:${AND}\\s+)?${TITLE}\\p{L}`, "iu").test(line) && !isPlace(line);
+  const first = lines.findIndex(startsWithName);
+  if (first === -1) return { names: [], maybeMore: false };
+  const address = [lines[first]];
+  let maybeMore = false;
+  for (const line of lines.slice(first + 1)) {
+    if (!startsWithName(line)) break;
+    // A second name counts only when the letter joins the two. Otherwise the user is asked.
+    const joined = new RegExp(`^${AND}\\s`, "iu").test(line) || new RegExp(`(?:[\\s,]${AND}|&)$`, "iu").test(address.at(-1)!) || /\bjoint\b|संयुक्त/i.test(`${address.join(" ")} ${line}`);
+    if (!joined) {
+      maybeMore = true;
+      break;
+    }
     address.push(line);
   }
-  return address
+  const names = address
     .join(" & ")
     .replace(/\(.*?\)/g, " ")
     .split(/(?:^|\s)(?:[scwd]\/o|son of|wife of|daughter of|care of|through|guardian|अभिभावक|पुत्र|पुत्री|पत्नी|द्वारा)(?![\p{L}\p{M}])/iu)[0]
-    .split(new RegExp(`\\s*(?:&|,|\\s(?:and|व|और|एवं)\\s)\\s*(?=(?:(?:and|व|और|एवं)\\s+)?${TITLE})`, "iu"))
-    .map((name) => name.replace(/^(?:and|&|व|और|एवं)\s+/i, "").replace(/[\s,&]+$/, "").replace(/\s+/g, " ").trim())
-    .filter(Boolean)
+    .split(new RegExp(`\\s*(?:&|,|\\s(?:and|व|और|एवं)\\s)\\s*(?=(?:${AND}\\s+)?${TITLE})`, "iu"))
+    .map((name) => name.replace(new RegExp(`^${AND}\\s+`, "iu"), "").replace(new RegExp(`(?:[\\s,]+${AND}|[\\s,&])+$`, "iu"), "").replace(/\s+/g, " ").trim())
+    .filter((name) => name && !isPlace(name))
     .slice(0, 4);
+  return { names, maybeMore };
 }
 
 function checkedSender(letter: string, { value, evidence }: Extraction["sender"]): string | null {
@@ -135,6 +150,7 @@ export function checkExtraction(letter: string, found: Extraction, today: string
   if (deadline && !noticeDate && deadline < today) deadline = null;
   const sender = checkedSender(letter, found.sender);
   const consequence = found.consequence?.evidence ?? null;
+  const { names: holders, maybeMore } = accountHolders(letter);
 
   return {
     scamResult: "no-signs",
@@ -147,8 +163,8 @@ export function checkExtraction(letter: string, found: Extraction, today: string
     needsBetterPhoto: !docType || !sender || (isKycType(docType) && !deadline),
     deadlineWords: deadline ? deadlineWords : null,
     consequence: consequence && isInLetter(letter, consequence) ? consequence.replace(/\s+/g, " ").trim() : null,
-    holders: accountHolders(letter),
-    mentionsJoint: /\bjoint\b|संयुक्त/i.test(letter),
+    holders,
+    mentionsJoint: maybeMore || /\bjoint\b|संयुक्त/i.test(letter),
   };
 }
 
@@ -169,7 +185,7 @@ export async function readLetter(input: { image: Uint8Array; mimeType: string; t
       deadlineWords: null,
       consequence: null,
       holders: [],
-    mentionsJoint: false,
+      mentionsJoint: false,
     };
   }
   const [found, opinion] = await Promise.all([extractFields(letter), secondOpinion(letter)]);

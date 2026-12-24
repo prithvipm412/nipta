@@ -90,16 +90,35 @@ describe("account holders", () => {
   it.each([
     ["Mr. Ramesh Kulkarni\nFlat 4", ["Mr. Ramesh Kulkarni"]],
     ["To,\nMrs. Meena Patil and Mr. Suresh Patil (joint holders)\nPune", ["Mrs. Meena Patil", "Mr. Suresh Patil"]],
-    ["Mrs. Meena Patil\nMr. Suresh Patil\nPune", ["Mrs. Meena Patil", "Mr. Suresh Patil"]],
+    ["Mrs. Meena Patil\nand Mr. Suresh Patil\nPune", ["Mrs. Meena Patil", "Mr. Suresh Patil"]],
+    ["Mrs. Meena Patil &\nMr. Suresh Patil\nPune", ["Mrs. Meena Patil", "Mr. Suresh Patil"]],
+    ["Mrs. Meena Patil and\nMr. Suresh Patil\nPune", ["Mrs. Meena Patil", "Mr. Suresh Patil"]],
+    ["Mrs. Meena Patil\nMr. Suresh Patil (joint holders)\nPune", ["Mrs. Meena Patil", "Mr. Suresh Patil"]],
+    ["श्रीमती सुनीता देवी\nऔर श्री राम लाल\nलखनऊ", ["श्रीमती सुनीता देवी", "श्री राम लाल"]],
+    ["Mr. Ramesh Kulkarni\nDr. Ambedkar Road, Pune 411001", ["Mr. Ramesh Kulkarni"]],
+    ["Mr. Ramesh Kulkarni (joint account)\nDr. Ambedkar Road, Pune 411001", ["Mr. Ramesh Kulkarni"]],
+    ["Mr. Ramesh Kulkarni\nShri Ram Nagar, Pune", ["Mr. Ramesh Kulkarni"]],
+    ["Mrs. Asha Rao\nSrinagar Colony, Hyderabad", ["Mrs. Asha Rao"]],
+    ["Mr. Anil Shah\nKumar Residency, Baner, Pune", ["Mr. Anil Shah"]],
+    ["Mr. Anil Shah\nDronagiri, Navi Mumbai", ["Mr. Anil Shah"]],
+    ["श्री अनिल यादव\nश्रीनगर कॉलोनी, लखनऊ", ["श्री अनिल यादव"]],
+    ["श्री अनिल यादव\nडॉ. अंबेडकर मार्ग, लखनऊ", ["श्री अनिल यादव"]],
+    ["Ramesh Kulkarni\nDr. Ambedkar Road, Pune", []],
+    ["Kesari Bank, Dr. Ambedkar Road\nMr. Anil Nagar\nPune", ["Mr. Anil Nagar"]],
     ["श्रीमती सुनीता देवी व श्री राम लाल\nलखनऊ", ["श्रीमती सुनीता देवी", "श्री राम लाल"]],
     ["Ms. Aditi Mishra, D/o Mr. Anil Mishra\nLucknow", ["Ms. Aditi Mishra"]],
     ["Ms. Aditi Mishra through guardian Mr. Anil Mishra", ["Ms. Aditi Mishra"]],
     ["Mr. Joseph D'Souza\nFor joint accounts, each holder must update KYC separately.\nMr. Rao, Branch Manager", ["Mr. Joseph D'Souza"]],
     ["Dear Customer\nFor joint accounts, each holder must update KYC separately.", []],
-  ])("%s", (letter, names) => expect(accountHolders(letter)).toEqual(names));
+  ])("%s", (letter, names) => expect(accountHolders(letter).names).toEqual(names));
 
   it.each(loadAll())("letter $id: two holders only for letter 04", ({ id, ocrText }) => {
-    expect(accountHolders(ocrText).length > 1).toBe(id === "04");
+    expect(accountHolders(ocrText).names.length > 1).toBe(id === "04");
+  });
+
+  it("asks about a second name the letter doesn't join to the first, but not about a road", () => {
+    expect(accountHolders("Mrs. Meena Patil\nMr. Suresh Patil\nPune")).toEqual({ names: ["Mrs. Meena Patil"], maybeMore: true });
+    expect(accountHolders("Mr. Ramesh Kulkarni\nDr. Ambedkar Road, Pune").maybeMore).toBe(false);
   });
 });
 
