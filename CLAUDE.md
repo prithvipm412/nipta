@@ -119,6 +119,8 @@ The eval runs all 25 letters and compares with `test-letters/answer-key.json`. T
 - Degraded copies (21–24): correct, or the app asks for a better photo. **Never a wrong date.**
 - Cropped letter (25): deadline reported as not visible.
 
+**Held-out scam messages** (owner's rule, 25 Dec): they don't block pushes while the live site only reads sample letters. All 10 must pass before the site accepts real photos. Everything else in the check must still pass before every push.
+
 Then the owner tries it on a phone. A feature is done only when the check passes **and** the owner has seen it work.
 
 ## 9. Working rules (to stop the project breaking)
