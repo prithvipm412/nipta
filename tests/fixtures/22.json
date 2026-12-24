@@ -23,5 +23,9 @@
     "consequence": {
       "evidence": "समय पर KYC अपडेट न करने पर आपके खाते में कुछ लेन-देन पर रोक लग सकती है।"
     }
+  },
+  "opinion": {
+    "verdict": "no_signs",
+    "quotes": []
   }
 }

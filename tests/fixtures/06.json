@@ -23,5 +23,9 @@
     "consequence": {
       "evidence": "नियत तिथि तक KYC अद्यतन न होने पर खाते में लेन-देन सीमित किए जा सकते हैं।"
     }
+  },
+  "opinion": {
+    "verdict": "no_signs",
+    "quotes": []
   }
 }

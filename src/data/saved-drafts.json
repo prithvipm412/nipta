@@ -1,0 +1,14 @@
+{
+  "en address_only": "I am writing in reply to your letter. I confirm that {declaration}. Please update your records. Please acknowledge this letter. Thank you.",
+  "en deemed_ovd_followup": "I am writing in reply to your letter. I am enclosing {documents}. Please update your records. Please acknowledge this letter. Thank you.",
+  "en minor_to_major": "I am writing in reply to your letter. I declare that {declaration}. I am enclosing {documents}. Please update your records. Thank you.",
+  "en no_change": "I am writing in reply to your letter. I confirm that {declaration}. Please update your records. Please acknowledge this letter. Thank you.",
+  "en other_change": "I am writing in reply to your letter. I declare that {declaration}. I am enclosing {documents}. Please update your records. Thank you.",
+  "en pan_missing": "I am writing in reply to your letter. I am enclosing {documents}. Please update your records. Please acknowledge this letter. Thank you.",
+  "hi address_only": "यह पत्र आपके पत्र के जवाब में है। मेरी घोषणा है कि {declaration}। कृपया अपने रिकॉर्ड अपडेट करें। कृपया इस पत्र की पावती दें। धन्यवाद।",
+  "hi deemed_ovd_followup": "यह पत्र आपके पत्र के जवाब में है। कृपया अपने रिकॉर्ड अपडेट करें। इस पत्र के साथ {documents} संलग्न है। कृपया इस पत्र की पावती दें। धन्यवाद।",
+  "hi minor_to_major": "यह पत्र आपके पत्र के जवाब में है। मेरी घोषणा है कि {declaration}। इस पत्र के साथ {documents} संलग्न है। कृपया इस पत्र की पावती दें। धन्यवाद।",
+  "hi no_change": "यह पत्र आपके पत्र के जवाब में है। मेरी घोषणा है कि {declaration}। कृपया अपने रिकॉर्ड अपडेट करें। कृपया इस पत्र की पावती दें। धन्यवाद।",
+  "hi other_change": "यह पत्र आपके पत्र के जवाब में है। मेरी घोषणा है कि {declaration}। इस पत्र के साथ {documents} संलग्न है। कृपया इस पत्र की पावती दें। धन्यवाद।",
+  "hi pan_missing": "यह पत्र आपके पत्र के जवाब में है। कृपया अपने रिकॉर्ड अपडेट करें। इस पत्र के साथ {documents} संलग्न है। कृपया इस पत्र की पावती दें। धन्यवाद।"
+}

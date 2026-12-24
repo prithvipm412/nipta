@@ -23,5 +23,9 @@
     "consequence": {
       "evidence": "कृपया 5 जनवरी 2027 तक KYC अद्यतन पूरा करें, अन्यथा खाते से निकासी पर रोक लग सकती है।"
     }
+  },
+  "opinion": {
+    "verdict": "no_signs",
+    "quotes": []
   }
 }

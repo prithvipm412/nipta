@@ -20,5 +20,9 @@
       "evidence": "28-Dec-2026"
     },
     "scamFlags": []
+  },
+  "opinion": {
+    "verdict": "no_signs",
+    "quotes": []
   }
 }

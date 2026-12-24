@@ -23,5 +23,9 @@
     "consequence": {
       "evidence": "If KYC is not updated by the due date, some transactions in your account may be restricted."
     }
+  },
+  "opinion": {
+    "verdict": "no_signs",
+    "quotes": []
   }
 }

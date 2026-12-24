@@ -23,5 +23,9 @@
     "consequence": {
       "evidence": "Not updating KYC in time may lead to limits on transactions in the account."
     }
+  },
+  "opinion": {
+    "verdict": "no_signs",
+    "quotes": []
   }
 }

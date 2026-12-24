@@ -23,7 +23,7 @@ export const PLAN_CASES: { value: PlanCase; en: string; hi: string }[] = [
 /** Only a KYC update depends on what has changed. The other letters each ask for one thing. */
 export const needsCase = (docType: KycType) => docType === "rekyc_advance_notice" || docType === "rekyc_reminder";
 
-const IDS: Line[] = [
+export const IDS: Line[] = [
   { rule: "R6", en: "Passport", hi: "पासपोर्ट" },
   { rule: "R6", en: "Driving licence", hi: "ड्राइविंग लाइसेंस" },
   { rule: "R6", en: "Aadhaar (proof that you have it)", hi: "आधार (आपके पास आधार होने का प्रमाण)" },

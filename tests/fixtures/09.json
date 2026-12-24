@@ -23,5 +23,9 @@
     "consequence": {
       "evidence": "After this date, debit transactions in the account may be stopped until KYC is updated."
     }
+  },
+  "opinion": {
+    "verdict": "no_signs",
+    "quotes": []
   }
 }

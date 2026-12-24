@@ -23,5 +23,9 @@
     "consequence": {
       "evidence": "If it is not received, the Bank may temporarily stop operations in the account after giving you an opportunity to be heard."
     }
+  },
+  "opinion": {
+    "verdict": "no_signs",
+    "quotes": []
   }
 }

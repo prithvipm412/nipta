@@ -23,5 +23,9 @@
     "consequence": {
       "evidence": null
     }
+  },
+  "opinion": {
+    "verdict": "no_signs",
+    "quotes": []
   }
 }

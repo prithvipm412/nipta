@@ -23,5 +23,13 @@
       "http://kesari-kyc-update.verify-now.example/login",
       "call 98000 41762"
     ]
+  },
+  "opinion": {
+    "verdict": "likely_scam",
+    "quotes": [
+      "BLOCKED TODAY",
+      "Update immediately: http://kesari-kyc-update.verify-now.example/login",
+      "Click the link within 2 hours or call 98000 41762 to avoid permanent closure"
+    ]
   }
 }

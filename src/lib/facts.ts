@@ -19,17 +19,17 @@ export type Facts = z.infer<typeof factsSchema>;
 
 const REQUEST: Record<Language, Record<KycType, string>> = {
   en: {
-    rekyc_advance_notice: "update your KYC details with the bank",
-    rekyc_reminder: "update your KYC details with the bank",
-    pan_missing: "give the bank your PAN or Form 60",
-    deemed_ovd_followup: "give the bank an ID document that shows your current address",
+    rekyc_advance_notice: "update your KYC details",
+    rekyc_reminder: "update your KYC details",
+    pan_missing: "give your PAN or Form 60",
+    deemed_ovd_followup: "give an ID document that shows your current address",
     minor_to_major: "update the account, because its holder has turned 18",
   },
   hi: {
-    rekyc_advance_notice: "बैंक में अपनी KYC जानकारी अपडेट करें",
-    rekyc_reminder: "बैंक में अपनी KYC जानकारी अपडेट करें",
-    pan_missing: "बैंक को अपना PAN या फ़ॉर्म 60 दें",
-    deemed_ovd_followup: "बैंक को ऐसा पहचान पत्र दें जिसमें आपका मौजूदा पता हो",
+    rekyc_advance_notice: "अपनी KYC जानकारी अपडेट करें",
+    rekyc_reminder: "अपनी KYC जानकारी अपडेट करें",
+    pan_missing: "अपना PAN या फ़ॉर्म 60 दें",
+    deemed_ovd_followup: "ऐसा पहचान पत्र दें जिसमें आपका मौजूदा पता हो",
     minor_to_major: "खाता अपडेट करें, क्योंकि खाताधारक अब 18 साल के हो गए हैं",
   },
 };

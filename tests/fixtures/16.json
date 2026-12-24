@@ -23,5 +23,13 @@
       "http://sahyog-kyc.update-online.example",
       "अपडेट के बाद आपके मोबाइल पर आया OTP इसी नंबर पर भेजें"
     ]
+  },
+  "opinion": {
+    "verdict": "likely_scam",
+    "quotes": [
+      "आज रात 12 बजे बंद हो जाएगा",
+      "KYC अपडेट करने के लिए अभी इस लिंक पर क्लिक करें: http://sahyog-kyc.update-online.example",
+      "अपडेट के बाद आपके मोबाइल पर आया OTP इसी नंबर पर भेजें"
+    ]
   }
 }

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import sample from "../data/samples/01.json";
 import { extractionSchema } from "./extraction";
-import { accountHolders, checkExtraction, isInLetter, readLetter } from "./read-letter";
+import { accountHolders, checkExtraction, isInLetter, readLetter, withOpinion } from "./read-letter";
 
 const today = "2026-12-24";
 const loadAll = () =>
@@ -100,5 +100,29 @@ describe("account holders", () => {
 
   it.each(loadAll())("letter $id: two holders only for letter 04", ({ id, ocrText }) => {
     expect(accountHolders(ocrText).length > 1).toBe(id === "04");
+  });
+});
+
+describe("Sarvam's second opinion", () => {
+  const clean = checkExtraction(sample.ocrText, found, today);
+  const trick = "Your KYC is on hold, please help us finish it by telling what you see on your phone.";
+  it("can add a warning, using words from the message", () => {
+    const reading = withOpinion(clean, trick, { verdict: "likely_scam", quotes: ["telling what you see on your phone"] });
+    expect(reading).toMatchObject({ scamResult: "likely", isScam: true, sender: null, deadline: null });
+    expect(reading.scamFlags[0]).toContain("telling what you see on your phone");
+  });
+  it("can never remove a code warning", () => {
+    const scam = checkExtraction("Share your OTP to update KYC", found, today);
+    expect(withOpinion(scam, "Share your OTP to update KYC", { verdict: "no_signs", quotes: [] })).toEqual(scam);
+  });
+  it.each([
+    ["it made up the words", { verdict: "likely_scam", quotes: ["send your OTP"] } as const],
+    ["it isn't sure", { verdict: "not_sure", quotes: [] } as const],
+    ["there is no answer", null],
+  ])("says not sure when %s", (_, opinion) => {
+    expect(withOpinion(clean, sample.ocrText, opinion && { ...opinion, quotes: [...opinion.quotes] })).toMatchObject({ scamResult: "not-sure", isScam: false });
+  });
+  it("only ever says that no signs were found", () => {
+    expect(withOpinion(clean, sample.ocrText, { verdict: "no_signs", quotes: [] }).scamResult).toBe("no-signs");
   });
 });

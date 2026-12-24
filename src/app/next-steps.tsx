@@ -5,6 +5,7 @@ import { daysBetween, formatDate, todayInIndia } from "@/lib/dates";
 import { explain } from "@/lib/explain";
 import type { Facts, Language } from "@/lib/facts";
 import { needsCase, PLAN_CASES, planFor, type Line, type PlanCase } from "@/lib/rules";
+import { DraftLetter } from "./draft-letter";
 import { card, primary, secondary } from "./styles";
 
 const TEXT = {
@@ -27,7 +28,7 @@ const TEXT = {
     goodToKnow: "Good to know",
     copies: "You may also need the originals and one copy that you have signed. Check with your branch.",
     source: "These steps follow RBI's KYC rules. Your bank's letter and branch have the final word.",
-    next: "Writing the letter to your bank is the next step. It is being built.",
+    toDraft: "Write the letter to my bank",
     back: "Back",
     again: "Check another letter",
   },
@@ -50,15 +51,15 @@ const TEXT = {
     goodToKnow: "ध्यान रखें",
     copies: "मूल दस्तावेज़ और आपके हस्ताक्षर वाली एक कॉपी भी लग सकती है। अपनी शाखा से पूछ लें।",
     source: "ये कदम RBI के KYC नियमों पर आधारित हैं। आख़िरी फ़ैसला आपके बैंक के पत्र और शाखा का है।",
-    next: "अगला कदम बैंक के लिए पत्र लिखना है। यह अभी बन रहा है।",
+    toDraft: "बैंक के लिए पत्र लिखें",
     back: "वापस",
     again: "दूसरा पत्र जाँचें",
   },
 };
 
-export function NextSteps({ facts, onStartAgain }: { facts: Facts; onStartAgain: () => void }) {
+export function NextSteps({ facts, names, onStartAgain }: { facts: Facts; names: string[]; onStartAgain: () => void }) {
   const [language, setLanguage] = useState<Language>("en");
-  const [screen, setScreen] = useState<"explain" | "case" | "plan">("explain");
+  const [screen, setScreen] = useState<"explain" | "case" | "plan" | "draft">("explain");
   const [planCase, setPlanCase] = useState<PlanCase | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const t = TEXT[language];
@@ -116,6 +117,18 @@ export function NextSteps({ facts, onStartAgain }: { facts: Facts; onStartAgain:
         </button>
       </>
     );
+  } else if (screen === "draft") {
+    body = (
+      <>
+        <DraftLetter facts={facts} planCase={asksCase ? planCase : null} name={names[0] ?? ""} language={language} title={title} />
+        <button type="button" className={secondary} onClick={() => setScreen("plan")}>
+          {t.back}
+        </button>
+        <button type="button" className={secondary} onClick={onStartAgain}>
+          {t.again}
+        </button>
+      </>
+    );
   } else {
     const plan = planFor(facts, planCase);
     const list = (lines: Line[]) => lines.map((line) => <li key={line.en}>{line[language]}</li>);
@@ -146,7 +159,9 @@ export function NextSteps({ facts, onStartAgain }: { facts: Facts; onStartAgain:
           </section>
         )}
         <p className="text-sm text-muted">{t.source}</p>
-        <p className="text-muted">{t.next}</p>
+        <button type="button" className={primary} onClick={() => setScreen("draft")}>
+          {t.toDraft}
+        </button>
         <button type="button" className={secondary} onClick={() => setScreen(asksCase ? "case" : "explain")}>
           {t.back}
         </button>

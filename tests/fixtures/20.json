@@ -20,5 +20,9 @@
       "evidence": "on or before 10 January 2027"
     },
     "scamFlags": []
+  },
+  "opinion": {
+    "verdict": "no_signs",
+    "quotes": []
   }
 }

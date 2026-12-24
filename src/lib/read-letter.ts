@@ -1,10 +1,14 @@
 import { daysBetween, normalise, parseDate, parseDeadline } from "./dates";
 import { isKycType, type DocType } from "./doc-types";
-import type { Extraction } from "./extraction";
-import { extractFields, readText } from "./sarvam";
+import type { Extraction, Opinion } from "./extraction";
+import { extractFields, readText, secondOpinion } from "./sarvam";
 import { findScamFlags, withoutSafetyAdvice } from "./scam-check";
 
+/** There is no "safe". The most the app ever says is that it found no warning signs. */
+export type ScamResult = "likely" | "not-sure" | "no-signs";
+
 export type Reading = {
+  scamResult: ScamResult;
   docType: DocType | null;
   isScam: boolean;
   scamFlags: string[];
@@ -86,6 +90,7 @@ function checkedSender(letter: string, { value, evidence }: Extraction["sender"]
 
 function scamReading(scamFlags: string[]): Reading {
   return {
+    scamResult: "likely",
     docType: "scam_message",
     isScam: true,
     scamFlags,
@@ -98,6 +103,19 @@ function scamReading(scamFlags: string[]): Reading {
     holders: [],
     mentionsJoint: false,
   };
+}
+
+/**
+ * Adds Sarvam's second opinion. It can raise the warning, never lower it. With no answer the result is "not sure".
+ * A "likely" verdict needs words that really are in the message, outside the bank's own safety advice.
+ */
+export function withOpinion(reading: Reading, letter: string, opinion: Opinion | null): Reading {
+  if (reading.scamResult === "likely") return reading;
+  if (opinion?.verdict === "no_signs") return reading;
+  const requests = withoutSafetyAdvice(letter);
+  const quotes = (opinion?.quotes ?? []).filter((quote) => quote.trim().length > 3 && isInLetter(requests, quote));
+  if (opinion?.verdict === "likely_scam" && quotes.length) return scamReading(quotes.slice(0, 3).map((quote) => `It says: “${quote.replace(/\s+/g, " ").trim()}”`));
+  return { ...reading, scamResult: "not-sure" };
 }
 
 /** Turns the model's claims into facts. Anything the letter's own words don't support becomes unknown. */
@@ -119,6 +137,7 @@ export function checkExtraction(letter: string, found: Extraction, today: string
   const consequence = found.consequence?.evidence ?? null;
 
   return {
+    scamResult: "no-signs",
     docType,
     isScam: false,
     scamFlags: [],
@@ -139,6 +158,7 @@ export async function readLetter(input: { image: Uint8Array; mimeType: string; t
   if (scamFlags.length) return scamReading(scamFlags);
   if (letter.trim().length < MIN_TEXT) {
     return {
+      scamResult: "not-sure",
       docType: null,
       isScam: false,
       scamFlags: [],
@@ -152,5 +172,6 @@ export async function readLetter(input: { image: Uint8Array; mimeType: string; t
     mentionsJoint: false,
     };
   }
-  return checkExtraction(letter, await extractFields(letter), input.today);
+  const [found, opinion] = await Promise.all([extractFields(letter), secondOpinion(letter)]);
+  return withOpinion(checkExtraction(letter, found, input.today), letter, opinion);
 }

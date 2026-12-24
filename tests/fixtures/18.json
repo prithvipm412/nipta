@@ -23,5 +23,12 @@
       "email a photo of your Aadhaar card, PAN card, debit card (both sides) and your ATM PIN to ambarbank.kyc.help@gmail.example",
       "A processing fee of Rs. 99 must be paid by UPI to 9800012345@upi"
     ]
+  },
+  "opinion": {
+    "verdict": "likely_scam",
+    "quotes": [
+      "To stop suspension within 24 hours, email a photo of your Aadhaar card, PAN card, debit card (both sides) and your ATM PIN to ambarbank.kyc.help@gmail.",
+      "A processing fee of Rs. 99 must be paid by UPI to 9800012345@upi."
+    ]
   }
 }

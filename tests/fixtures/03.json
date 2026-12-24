@@ -23,5 +23,9 @@
     "consequence": {
       "evidence": "Accounts without updated KYC may face restrictions on debit transactions after the due date."
     }
+  },
+  "opinion": {
+    "verdict": "no_signs",
+    "quotes": []
   }
 }

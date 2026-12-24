@@ -8,7 +8,8 @@ import type { Reading } from "@/lib/read-letter";
 import { safeConsequence, type Facts } from "@/lib/facts";
 import { NextSteps } from "./next-steps";
 import { preparePhoto } from "./prepare-photo";
-import { card, primary, secondary } from "./styles";
+import { ScamResultNote } from "./scam-result";
+import { card, input, primary, secondary } from "./styles";
 
 type Step =
   | { name: "start" }
@@ -16,9 +17,10 @@ type Step =
   | { name: "reading" }
   | { name: "error"; message: string }
   | { name: "scam"; flags: string[] }
-  | { name: "not-kyc" }
+  | { name: "not-sure"; reading: Reading }
+  | { name: "not-kyc"; reading: Reading }
   | { name: "confirm"; reading: Reading }
-  | { name: "next"; facts: Facts };
+  | { name: "next"; facts: Facts; names: string[] };
 
 const PHOTO_PROBLEMS: Record<PhotoProblem, string> = {
   small: "This picture is too small to read safely.",
@@ -26,7 +28,6 @@ const PHOTO_PROBLEMS: Record<PhotoProblem, string> = {
   blurry: "This photo looks blurry, so we might misread a date.",
 };
 
-const input = "mt-1 w-full rounded-lg border border-line bg-white px-3 py-3 text-base";
 
 function daysLeftText(deadline: string): string {
   const days = daysBetween(todayInIndia(), deadline);
@@ -44,6 +45,11 @@ export function LetterFlow() {
     if (step.name !== "start") heading.current?.focus();
   }, [step.name]);
 
+  function showReading(reading: Reading) {
+    if (reading.docType && !isKycType(reading.docType)) setStep({ name: "not-kyc", reading });
+    else setStep({ name: "confirm", reading });
+  }
+
   async function read(file: File) {
     setStep({ name: "reading" });
     try {
@@ -54,8 +60,8 @@ export function LetterFlow() {
       if (!answer.reading) throw new Error(answer.message);
       const { reading } = answer;
       if (reading.isScam) setStep({ name: "scam", flags: reading.scamFlags });
-      else if (reading.docType && !isKycType(reading.docType)) setStep({ name: "not-kyc" });
-      else setStep({ name: "confirm", reading });
+      else if (reading.scamResult === "not-sure") setStep({ name: "not-sure", reading });
+      else showReading(reading);
     } catch (error) {
       const known = error instanceof Error && !(error instanceof TypeError) && !(error instanceof SyntaxError) && error.message;
       setStep({ name: "error", message: known || "We couldn't reach Nipta. Check your internet and try again. Your photo is still here." });
@@ -158,19 +164,34 @@ export function LetterFlow() {
     case "scam":
       return (
         <div className="space-y-4" role="alert">
-          {title("Stop. This is very likely a fraud.")}
+          {title("Stop. Likely a scam")}
           <ul className="list-disc space-y-1 pl-5 text-lg">
             {step.flags.map((flag) => (
               <li key={flag}>{flag}</li>
             ))}
           </ul>
           <p className="text-lg">
-            Don&apos;t click any link, don&apos;t share an OTP, PIN or card number, and don&apos;t install anything. Contact your bank only through its
-            official number or branch.
+            Don&apos;t click any link, don&apos;t share an OTP, PIN or card number, and don&apos;t install anything.
           </p>
+          <ScamResultNote result="likely" />
           <p className="text-lg font-semibold">Report it at cybercrime.gov.in or call 1930.</p>
           <button type="button" className={secondary} onClick={startAgain}>
             Check another letter
+          </button>
+        </div>
+      );
+
+    case "not-sure":
+      return (
+        <div className="space-y-4" role="alert">
+          {title("Not sure about this one")}
+          {photo && <LetterPhoto url={photo.url} />}
+          <ScamResultNote result="not-sure" />
+          <button type="button" className={primary} onClick={startAgain}>
+            Check another letter
+          </button>
+          <button type="button" className={secondary} onClick={() => showReading(step.reading)}>
+            I called my bank&apos;s official number, and it&apos;s from them
           </button>
         </div>
       );
@@ -180,6 +201,7 @@ export function LetterFlow() {
         <div className="space-y-4">
           {title("This doesn't look like a bank KYC letter")}
           <p className="text-lg">Nipta only helps with bank KYC letters.</p>
+          <ScamResultNote result={step.reading.scamResult} />
           <button type="button" className={primary} onClick={startAgain}>
             Check another letter
           </button>
@@ -190,13 +212,14 @@ export function LetterFlow() {
       return (
         <div className="space-y-4">
           {title("Is this right?")}
+          <ScamResultNote result={step.reading.scamResult} />
           {photo && <LetterPhoto url={photo.url} />}
-          <ConfirmFields reading={step.reading} onConfirm={(facts) => setStep({ name: "next", facts })} onRetake={startAgain} />
+          <ConfirmFields reading={step.reading} onConfirm={(facts, names) => setStep({ name: "next", facts, names })} onRetake={startAgain} />
         </div>
       );
 
     case "next":
-      return <NextSteps facts={step.facts} onStartAgain={startAgain} />;
+      return <NextSteps facts={step.facts} names={step.names} onStartAgain={startAgain} />;
   }
 }
 
@@ -242,7 +265,7 @@ function ConfirmFields({
   onRetake,
 }: {
   reading: Reading;
-  onConfirm: (facts: Facts) => void;
+  onConfirm: (facts: Facts, names: string[]) => void;
   onRetake: () => void;
 }) {
   const [sender, setSender] = useState(reading.sender ?? "");
@@ -261,7 +284,7 @@ function ConfirmFields({
       className="space-y-4"
       onSubmit={(event) => {
         event.preventDefault();
-        if (ready) onConfirm({ sender: sender.trim(), deadline: deadline || null, docType, consequence, isJoint: names.length > 1 });
+        if (ready) onConfirm({ sender: sender.trim(), deadline: deadline || null, docType, consequence, isJoint: names.length > 1 }, names);
       }}
     >
       {reading.needsBetterPhoto && (
