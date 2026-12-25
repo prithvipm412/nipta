@@ -1,19 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { explain } from "@/lib/explain";
+import { explain, lastDateInEnglish, spoken } from "@/lib/explain";
 import type { Facts, Language } from "@/lib/facts";
+import { isTranslated, type AppLanguage } from "@/lib/languages";
 import { needsCase, PLAN_CASES, planFor, type Line, type PlanCase } from "@/lib/rules";
 import { draftKind, type DraftDetails } from "@/lib/draft";
+import { lineIn, textIn, translate } from "@/lib/translate";
 import { DraftLetter } from "./draft-letter";
 import { DueDate } from "./due-date";
-import { LanguageToggle } from "./language-toggle";
+import { InEnglish } from "./in-english";
+import { LanguagePicker, LanguageToggle } from "./language-picker";
 import { NEW_PRACTICE, Practice, type PracticeState } from "./practice";
 import { phoneHeader } from "./phone-id";
 import { playClip } from "./play-clip";
 import { card, primary, secondary } from "./styles";
 
-const TEXT = {
+export const NEXT_STEPS = {
   en: {
     explainTitle: "What this letter means",
     listen: "Read it aloud",
@@ -58,6 +61,9 @@ const TEXT = {
   },
 };
 
+/** Shown in the nine translated languages above the letter to the bank and the voice practice (owner's rule, 25 Dec). */
+export const ONLY_TWO = "This part is only in English and Hindi.";
+
 export type NextScreen = "explain" | "case" | "plan" | "draft" | "practice";
 
 /** What the user has chosen, typed and practised for this letter. Only in memory: it goes when the page closes or another letter is started. */
@@ -65,13 +71,15 @@ export type Progress = {
   /** The task this letter was saved as, if it was, and the account holders. Their names aren't part of the task. */
   taskId: string | null;
   names: string[];
-  language: Language;
+  language: AppLanguage;
+  /** For the letter to the bank and the voice practice, when the rest is in a translated language. */
+  letterLanguage: Language;
   planCase: PlanCase | null;
   typed: Partial<DraftDetails>;
   practice: PracticeState;
   clips: Record<string, string>;
 };
-export const NO_PROGRESS: Progress = { taskId: null, names: [], language: "en", planCase: null, typed: {}, practice: NEW_PRACTICE, clips: {} };
+export const NO_PROGRESS: Progress = { taskId: null, names: [], language: "en", letterLanguage: "en", planCase: null, typed: {}, practice: NEW_PRACTICE, clips: {} };
 
 export function NextSteps({
   facts,
@@ -80,7 +88,7 @@ export function NextSteps({
   screen,
   onOpen,
   onBack,
-  progress: { language, planCase, typed, practice, clips },
+  progress: { language, letterLanguage, planCase, typed, practice, clips },
   onProgress,
   isTask,
   onTask,
@@ -103,7 +111,10 @@ export function NextSteps({
 }) {
   const details: DraftDetails = { name: names[0] ?? "", last4: "", address: "", change: "", id: null, pan: null, ...typed };
   const heading = useRef<HTMLHeadingElement>(null);
-  const t = TEXT[language];
+  const t = textIn(NEXT_STEPS, language);
+  /** The letter to the bank and the voice practice come only in the two checked languages. */
+  const checkedOnly = screen === "draft" || screen === "practice";
+  const writeIn = isTranslated(language) ? letterLanguage : language;
   const asksCase = needsCase(facts.docType);
 
   useEffect(() => {
@@ -132,8 +143,9 @@ export function NextSteps({
         {title(t.explainTitle)}
         <div className={`${card} text-lg leading-relaxed`} aria-live="polite">
           {explanation}
+          <InEnglish language={language}>{lastDateInEnglish(facts.deadline)}</InEnglish>
         </div>
-        <ReadAloud key={explanation} text={explanation} facts={facts} id={explanationId} language={language} saved={clips[explanation]} onSave={(clip) => onProgress({ clips: { ...clips, [explanation]: clip } })} />
+        <ReadAloud key={explanation} text={spoken(facts, language)} facts={facts} id={explanationId} language={language} saved={clips[explanation]} onSave={(clip) => onProgress({ clips: { ...clips, [explanation]: clip } })} />
         <button type="button" className={primary} onClick={() => onOpen(asksCase ? "case" : "plan")}>
           {t.toPlan}
         </button>
@@ -156,7 +168,7 @@ export function NextSteps({
               onOpen("plan");
             }}
           >
-            {option[language]}
+            {lineIn(option, language)}
           </button>
         ))}
         <button type="button" className="w-full py-3 font-semibold text-muted" onClick={onBack}>
@@ -168,7 +180,9 @@ export function NextSteps({
     const kind = draftKind(facts.docType, asksCase ? planCase : null);
     body = (
       <>
-        {kind && <Practice key={language} kind={kind} language={language} title={title} state={practice} onState={(next) => onProgress({ practice: next })} />}
+        <div className="space-y-4" lang={writeIn}>
+          {kind && <Practice key={writeIn} kind={kind} language={writeIn} title={title} state={practice} onState={(next) => onProgress({ practice: next })} />}
+        </div>
         <button type="button" className={secondary} onClick={onBack}>
           {t.back}
         </button>
@@ -177,7 +191,9 @@ export function NextSteps({
   } else if (screen === "draft") {
     body = (
       <>
-        <DraftLetter facts={facts} planCase={asksCase ? planCase : null} details={details} onDetails={(change) => onProgress({ typed: { ...typed, ...change } })} language={language} title={title} />
+        <div className="space-y-4" lang={writeIn}>
+          <DraftLetter facts={facts} planCase={asksCase ? planCase : null} details={details} onDetails={(change) => onProgress({ typed: { ...typed, ...change } })} language={writeIn} title={title} />
+        </div>
         <button type="button" className={secondary} onClick={() => onOpen("practice")}>
           {t.toPractice}
         </button>
@@ -192,7 +208,7 @@ export function NextSteps({
     );
   } else {
     const plan = planFor(facts, planCase);
-    const list = (lines: Line[]) => lines.map((line) => <li key={line.en}>{line[language]}</li>);
+    const list = (lines: Line[]) => lines.map((line) => <li key={line.en}>{lineIn(line, language)}</li>);
     body = plan && (
       <>
         {title(t.planTitle)}
@@ -215,7 +231,7 @@ export function NextSteps({
           <section className={`${card} space-y-2 text-lg`}>
             <h3 className="font-bold">{t.goodToKnow}</h3>
             {plan.notes.map((line) => (
-              <p key={line.en}>{line[language]}</p>
+              <p key={line.en}>{lineIn(line, language)}</p>
             ))}
           </section>
         )}
@@ -239,7 +255,21 @@ export function NextSteps({
 
   return (
     <div className="space-y-4" lang={language}>
-      <LanguageToggle language={language} onLanguage={(next) => onProgress({ language: next })} />
+      {checkedOnly ? (
+        <>
+          {isTranslated(language) && (
+            <p>
+              {translate(ONLY_TWO, language)}
+              <InEnglish language={language} above={translate(ONLY_TWO, language)}>
+                {ONLY_TWO}
+              </InEnglish>
+            </p>
+          )}
+          <LanguageToggle language={writeIn} onLanguage={(next) => onProgress(isTranslated(language) ? { letterLanguage: next } : { language: next })} />
+        </>
+      ) : (
+        <LanguagePicker language={language} hasHindi onLanguage={(next) => onProgress({ language: next })} />
+      )}
       {body}
     </div>
   );
@@ -259,7 +289,7 @@ function ReadAloud({
   text: string;
   facts: Facts;
   id: string | null;
-  language: Language;
+  language: AppLanguage;
   /** The sound from last time, kept in memory so hearing it again costs nothing. */
   saved?: string;
   onSave: (clip: string) => void;
@@ -267,7 +297,7 @@ function ReadAloud({
   const [state, setState] = useState<"idle" | "loading" | "playing" | "failed">("idle");
   const player = useRef<HTMLAudioElement | null>(null);
   const turn = useRef(0);
-  const t = TEXT[language];
+  const t = textIn(NEXT_STEPS, language);
 
   function silence() {
     turn.current++;

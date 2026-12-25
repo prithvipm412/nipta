@@ -2,13 +2,17 @@
 
 import { useState, type ReactNode } from "react";
 import { daysBetween, formatDate, todayInIndia } from "@/lib/dates";
+import { isTranslated, type AppLanguage } from "@/lib/languages";
 import { followUp, inOrder, STATUSES, taskName, type Status, type Task } from "@/lib/tasks";
+import { lineIn, textIn, translate } from "@/lib/translate";
 import { CalendarLink } from "./calendar-link";
 import { DueDate } from "./due-date";
-import { LanguageToggle } from "./language-toggle";
+import { InEnglish } from "./in-english";
+import { LanguagePicker } from "./language-picker";
+import { SCREENS } from "./screen-text";
 import { card, input, primary, secondary } from "./styles";
 
-const TEXT = {
+export const TASKS = {
   en: {
     title: "Your task",
     next: "Your next step",
@@ -37,7 +41,7 @@ const TEXT = {
     next: "आपका अगला कदम",
     happened: "काम कहाँ तक पहुँचा?",
     status: { todo: "अभी नहीं किया", given: "मैंने बैंक को दे दिया", asked: "बैंक को कुछ और चाहिए", done: "बैंक ने कहा कि काम हो गया" } satisfies Record<Status, string>,
-    noDate: "पता नहीं",
+    noDate: "तारीख़ मालूम नहीं",
     enterDate: "अपने पत्र से आख़िरी तारीख़ भरें। अगर पत्र में नहीं है, तो अपनी शाखा से पूछें।",
     dateLabel: "आख़िरी तारीख़",
     saveDate: "यह तारीख़ सेव करें",
@@ -58,17 +62,23 @@ const TEXT = {
 };
 
 /** The list on the first screen. Each task is in the language it was last read in. */
-export function TaskList({ tasks, onOpen }: { tasks: Task[]; onOpen: (task: Task) => void }) {
+export function TaskList({ tasks, language, onOpen }: { tasks: Task[]; language: AppLanguage; onOpen: (task: Task) => void }) {
   if (!tasks.length) return null;
   const today = todayInIndia();
   return (
     <section className="space-y-3" aria-labelledby="tasks">
       <h2 id="tasks" className="text-xl font-bold">
-        Your tasks <span lang="hi">/ आपके काम</span>
+        {isTranslated(language) ? (
+          translate(SCREENS.tasks, language)
+        ) : (
+          <>
+            {SCREENS.tasks} <span lang="hi">/ आपके काम</span>
+          </>
+        )}
       </h2>
       <ul className="space-y-3">
         {inOrder(tasks).map((task) => {
-          const t = TEXT[task.language];
+          const t = textIn(TASKS, task.language);
           const late = task.status !== "done" && task.deadline !== null && daysBetween(today, task.deadline) < 0;
           return (
             <li key={task.id}>
@@ -77,6 +87,9 @@ export function TaskList({ tasks, onOpen }: { tasks: Task[]; onOpen: (task: Task
                 <span className="block break-words text-muted">{task.sender}</span>
                 <span className={`mt-1 block font-semibold ${late ? "text-warn" : ""}`}>
                   {t.dateLabel}: {task.deadline ? formatDate(task.deadline, task.language) : t.noDate}
+                  <InEnglish language={task.language}>
+                    {TASKS.en.dateLabel}: {task.deadline ? formatDate(task.deadline) : TASKS.en.noDate}
+                  </InEnglish>
                 </span>
                 <span className="block text-brand">{t.status[task.status]}</span>
               </button>
@@ -112,7 +125,7 @@ export function TaskScreen({
   onStartAgain: () => void;
 }) {
   const { language, status, deadline } = task;
-  const t = TEXT[language];
+  const t = textIn(TASKS, language);
   const [editing, setEditing] = useState(false);
   const [sure, setSure] = useState(false);
   const open = status !== "done";
@@ -121,7 +134,7 @@ export function TaskScreen({
 
   return (
     <div className="space-y-4" lang={language}>
-      <LanguageToggle language={language} onLanguage={(next) => onChange({ language: next })} />
+      <LanguagePicker language={language} hasHindi onLanguage={(next) => onChange({ language: next })} />
       {title(t.title)}
       <div className={`${card} text-lg`}>
         <p className="break-words font-semibold">{taskName(task, language)}</p>
@@ -163,7 +176,7 @@ export function TaskScreen({
       <section className={`${card} space-y-2 text-lg`} aria-live="polite">
         <h3 className="font-bold">{t.next}</h3>
         {followUp(task).map((line) => (
-          <p key={line.en}>{line[language]}</p>
+          <p key={line.en}>{lineIn(line, language)}</p>
         ))}
         {!open && ahead && <p>{t.calendarToo}</p>}
       </section>

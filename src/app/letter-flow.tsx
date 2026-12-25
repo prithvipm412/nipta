@@ -1,18 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { daysBetween, formatDate, todayInIndia } from "@/lib/dates";
+import { isTranslated, type AppLanguage } from "@/lib/languages";
 import { isKycType, KYC_TYPES, type KycType } from "@/lib/doc-types";
 import type { PhotoProblem } from "@/lib/photo-check";
 import type { Reading } from "@/lib/read-letter";
 import { safeConsequence, type Facts } from "@/lib/facts";
 import { needsCase } from "@/lib/rules";
+import { fill } from "@/lib/safe-text";
 import { newTaskId, sameLetter, type Task } from "@/lib/tasks";
+import { translate } from "@/lib/translate";
+import { daysLeft } from "./due-date";
+import { InEnglish } from "./in-english";
+import { LanguagePicker } from "./language-picker";
 import { NextSteps, NO_PROGRESS, type NextScreen, type Progress } from "./next-steps";
 import { preparePhoto } from "./prepare-photo";
 import { phoneHeader } from "./phone-id";
 import { COUNT_NOTE } from "./privacy";
 import { ScamResultNote } from "./scam-result";
+import { reasonIn, SCREENS, screensIn } from "./screen-text";
 import { card, input, primary, secondary } from "./styles";
 import { TaskList, TaskScreen } from "./tasks";
 import { useScreens } from "./use-screens";
@@ -46,19 +53,15 @@ function stepFor(reading: Reading): Step {
   };
 }
 
-const PHOTO_PROBLEMS: Record<PhotoProblem, string> = {
-  small: "This picture is too small to read safely.",
-  dark: "This photo is too dark to read safely.",
-  blurry: "This photo looks blurry, so we might misread a date.",
-};
-
-
-function daysLeftText(deadline: string): string {
+function daysLeftText(deadline: string, language: AppLanguage): string {
+  const t = screensIn(language);
   const days = daysBetween(todayInIndia(), deadline);
-  if (days < 0) return `${-days} ${days === -1 ? "day" : "days"} ago`;
-  if (days === 0) return "Today is the last day";
-  return `${days} ${days === 1 ? "day" : "days"} left`;
+  if (days >= 0) return daysLeft(days, language);
+  return days === -1 ? t.dayAgo : fill(t.daysAgo, { n: String(-days) });
 }
+
+/** A new letter starts afresh, but in the language the person chose. */
+const startOf = ({ language, letterLanguage }: Progress): Progress => ({ ...NO_PROGRESS, language, letterLanguage });
 
 export function LetterFlow() {
   const { screen, at, next, open, swap, update, back, forward, home } = useScreens<Step>(START);
@@ -68,6 +71,10 @@ export function LetterFlow() {
   const taskWith = (id: string | null) => tasks.find((task) => task.id === id);
   /** The task this letter was saved as, if it was. */
   const saved = taskWith(progress.taskId);
+  /** These screens have no checked Hindi yet, so they stay in English for it. */
+  const early = isTranslated(progress.language) ? progress.language : "en";
+  const t = screensIn(early);
+  const setLanguage = (language: AppLanguage) => setProgress((now) => ({ ...now, language }));
   /** A task whose last date has been changed. The old date may still be in the phone's calendar. */
   const [moved, setMoved] = useState<string | null>(null);
 
@@ -114,12 +121,12 @@ export function LetterFlow() {
       else swap(waiting, stepFor(reading));
     } catch (error) {
       const known = error instanceof Error && !(error instanceof TypeError) && !(error instanceof SyntaxError) && error.message;
-      swap(waiting, { name: "error", message: known || "We couldn't reach Nipta. Check your internet and try again. Your photo is still here." });
+      swap(waiting, { name: "error", message: known || SCREENS.noInternet });
     }
   }
 
   async function choose(file: File, waiting: Step = startReading()) {
-    setProgress(NO_PROGRESS);
+    setProgress(startOf);
     try {
       const prepared = await preparePhoto(file);
       if (photo) URL.revokeObjectURL(photo.url);
@@ -128,7 +135,7 @@ export function LetterFlow() {
       else await read(prepared.photo, waiting);
     } catch {
       setPhoto(null);
-      swap(waiting, { name: "error", message: "We couldn't open that file. Please choose a photo (JPG or PNG)." });
+      swap(waiting, { name: "error", message: SCREENS.badFile });
     }
   }
 
@@ -139,14 +146,14 @@ export function LetterFlow() {
       if (!response.ok) throw new Error();
       await choose(new File([await response.blob()], "sample.png", { type: "image/png" }), waiting);
     } catch {
-      swap(waiting, { name: "error", message: "We couldn't load the sample letter. Check your internet and try again." });
+      swap(waiting, { name: "error", message: SCREENS.noSample });
     }
   }
 
   function startAgain() {
     if (photo) URL.revokeObjectURL(photo.url);
     setPhoto(null);
-    setProgress(NO_PROGRESS);
+    setProgress(startOf);
     home();
   }
 
@@ -168,7 +175,7 @@ export function LetterFlow() {
 
   /** From a task back to its steps. What was typed for this letter is still there if the page hasn't been closed. */
   function openSteps({ id, sender, docType, deadline, isJoint, planCase, language }: Task) {
-    const progressNow = progress.taskId === id ? progress : NO_PROGRESS;
+    const progressNow = progress.taskId === id ? progress : startOf(progress);
     setProgress({ ...progressNow, taskId: id, planCase, language });
     const screen = needsCase(docType) && !planCase ? "case" : "plan";
     open({ name: "next", screen, facts: { sender, docType, deadline, isJoint, consequence: null }, names: progressNow.names, explanationId: null });
@@ -181,126 +188,161 @@ export function LetterFlow() {
   );
   const sampleButton = (
     <button type="button" className={secondary} onClick={chooseSample}>
-      Try a sample letter
+      {t.sample}
     </button>
   );
 
+  let content: ReactNode;
   switch (step.name) {
     case "start":
-      return (
-        <div className="space-y-4">
-          <TaskList tasks={tasks} onOpen={({ id }) => open({ name: "task", id })} />
-          <p className="text-lg">Got a KYC letter from your bank? Take a photo of the whole letter, and check what it asks and by when.</p>
-          <PhotoButtons onChoose={choose} />
+      content = (
+        <>
+          <TaskList tasks={tasks} language={early} onOpen={({ id }) => open({ name: "task", id })} />
+          <p className="text-lg">{t.intro}</p>
+          <PhotoButtons language={early} onChoose={choose} />
           {sampleButton}
           {next && next.name !== "task" && (
             <button type="button" className={secondary} onClick={forward}>
-              Go back to your letter
+              {t.goBack}
             </button>
           )}
           <div className="space-y-2 text-sm text-muted">
-            <p>
-              Your photo is sent to Sarvam&apos;s document reader, which may keep it for up to 45 days. Nipta&apos;s website doesn&apos;t keep a copy. {COUNT_NOTE.en}
+            {isTranslated(early) && <p>{t.photoNote}</p>}
+            <p lang="en">
+              {SCREENS.photoNote} {COUNT_NOTE.en}
             </p>
-            <p lang="hi">आपकी फ़ोटो पढ़ने के लिए Sarvam को भेजी जाती है, जो इसे 45 दिन तक रख सकता है। Nipta की वेबसाइट इसकी कॉपी नहीं रखती। {COUNT_NOTE.hi}</p>
+            {!isTranslated(early) && <p lang="hi">आपकी फ़ोटो पढ़ने के लिए Sarvam को भेजी जाती है, जो इसे 45 दिन तक रख सकता है। Nipta की वेबसाइट इसकी कॉपी नहीं रखती। {COUNT_NOTE.hi}</p>}
           </div>
-        </div>
+        </>
       );
+      break;
 
     case "reading":
-      return (
+      content = (
         <div className="space-y-4" role="status">
-          {title("Reading your letter…")}
-          <p className="text-lg text-muted">This can take up to a minute. Please keep this page open.</p>
+          {title(t.reading)}
+          <p className="text-lg text-muted">{t.wait}</p>
         </div>
       );
+      break;
 
     case "bad-photo":
-      return (
-        <div className="space-y-4">
-          {title("Can you take a clearer photo?")}
-          <p className="text-lg">{PHOTO_PROBLEMS[step.problem]} Lay the letter flat in good light, and keep the whole page in view.</p>
-          {photo && <LetterPhoto url={photo.url} />}
-          <PhotoButtons onChoose={choose} />
+      content = (
+        <>
+          {title(t.clearer)}
+          <p className="text-lg">
+            {t.problem[step.problem]} {t.layFlat}
+          </p>
+          {photo && <LetterPhoto url={photo.url} language={early} />}
+          <PhotoButtons language={early} onChoose={choose} />
           <button type="button" className={secondary} onClick={() => photo && read(photo.file, startReading())}>
-            Use this photo anyway
+            {t.useAnyway}
           </button>
-        </div>
+        </>
       );
+      break;
 
     case "error":
-      return (
+      content = (
         <div className="space-y-4" role="alert">
-          {title("That didn't work")}
-          <p className="text-lg">{step.message}</p>
+          {title(t.failed)}
+          <p className="text-lg">{translate(step.message, early)}</p>
           {photo && step.tryAgain !== false && (
             <button type="button" className={primary} onClick={() => read(photo.file, startReading())}>
-              Try again
+              {t.tryAgain}
             </button>
           )}
           {sampleButton}
           <button type="button" className={secondary} onClick={startAgain}>
-            Choose another photo
+            {t.anotherPhoto}
           </button>
         </div>
       );
+      break;
 
     case "scam":
-      return (
+      content = (
         <div className="space-y-4" role="alert">
-          {title("Stop. Likely a scam")}
+          <div>
+            {title(t.scam)}
+            <InEnglish language={early} above={t.scam} className="text-xl font-bold">
+              {SCREENS.scam}
+            </InEnglish>
+          </div>
           <ul className="list-disc space-y-1 pl-5 text-lg">
             {step.flags.map((flag) => (
-              <li key={flag}>{flag}</li>
+              <li key={flag}>
+                {reasonIn(flag, early)}
+                <InEnglish language={early} above={reasonIn(flag, early)}>
+                  {flag}
+                </InEnglish>
+              </li>
             ))}
           </ul>
           <p className="text-lg">
-            Don&apos;t click any link, don&apos;t share an OTP, PIN or card number, and don&apos;t install anything.
+            {t.dont}
+            <InEnglish language={early} above={t.dont}>
+              {SCREENS.dont}
+            </InEnglish>
           </p>
-          <ScamResultNote result="likely" />
-          <p className="text-lg font-semibold">Report it at cybercrime.gov.in or call 1930.</p>
+          <ScamResultNote result="likely" language={early} />
+          <p className="text-lg font-semibold">
+            {t.report}
+            <InEnglish language={early} above={t.report}>
+              {SCREENS.report}
+            </InEnglish>
+          </p>
           <button type="button" className={secondary} onClick={startAgain}>
-            Check another letter
+            {t.checkAnother}
           </button>
         </div>
       );
+      break;
 
     case "not-sure":
-      return (
+      content = (
         <div className="space-y-4" role="alert">
-          {title("Not sure about this one")}
-          {photo && <LetterPhoto url={photo.url} />}
-          <ScamResultNote result="not-sure" />
+          <div>
+            {title(t.notSure)}
+            <InEnglish language={early} above={t.notSure} className="text-xl font-bold">
+              {SCREENS.notSure}
+            </InEnglish>
+          </div>
+          {photo && <LetterPhoto url={photo.url} language={early} />}
+          <ScamResultNote result="not-sure" language={early} />
           <button type="button" className={primary} onClick={startAgain}>
-            Check another letter
+            {t.checkAnother}
           </button>
           <button type="button" className={secondary} onClick={() => open(stepFor(step.reading))}>
-            I called my bank&apos;s official number, and it&apos;s from them
+            {t.fromThem}
           </button>
         </div>
       );
+      break;
 
     case "not-kyc":
-      return (
-        <div className="space-y-4">
-          {title("This doesn't look like a bank KYC letter")}
-          <p className="text-lg">Nipta only helps with bank KYC letters.</p>
-          <ScamResultNote result={step.reading.scamResult} />
+      content = (
+        <>
+          {title(t.notKyc)}
+          <p className="text-lg">{t.onlyKyc}</p>
+          <ScamResultNote result={step.reading.scamResult} language={early} />
           <button type="button" className={primary} onClick={startAgain}>
-            Check another letter
+            {t.checkAnother}
           </button>
-        </div>
+        </>
       );
+      break;
 
     case "confirm":
-      return (
-        <div className="space-y-4">
-          {title("Is this right?")}
-          <ScamResultNote result={step.reading.scamResult} />
-          {photo && <LetterPhoto url={photo.url} />}
+      content = (
+        <>
+          {title(t.isRight)}
+          <ScamResultNote result={step.reading.scamResult} language={early} />
+          {photo && <LetterPhoto url={photo.url} language={early} />}
           <ConfirmFields
             reading={step.reading}
             fields={step.fields}
+            language={early}
             onFields={(change) => swap(step, { ...step, fields: { ...step.fields, ...change } })}
             onConfirm={(facts, names) => {
               const { sender, docType, deadline, isJoint } = facts;
@@ -311,13 +353,14 @@ export function LetterFlow() {
             }}
             onRetake={startAgain}
           />
-        </div>
+        </>
       );
+      break;
 
     case "next": {
       // The last date may have been changed on the task's own screen.
       const facts = saved ? { ...step.facts, deadline: saved.deadline } : step.facts;
-      return (
+      content = (
         <NextSteps
           facts={facts}
           names={step.names}
@@ -337,37 +380,57 @@ export function LetterFlow() {
           onStartAgain={startAgain}
         />
       );
+      break;
     }
 
     case "task": {
       const task = taskWith(step.id);
-      return (
-        task && (
-          <TaskScreen
-            key={task.id}
-            task={task}
-            kept={kept}
-            moved={moved === task.id}
-            title={title}
-            onChange={(change) => {
-              saveTask({ ...task, ...change });
-              if (change.language && progress.taskId === task.id) setProgress({ ...progress, language: change.language });
-            }}
-            onDelete={() => {
-              remove(task.id);
-              startAgain();
-            }}
-            onSteps={() => openSteps(task)}
-            onBack={back}
-            onStartAgain={startAgain}
-          />
-        )
+      content = task && (
+        <TaskScreen
+          key={task.id}
+          task={task}
+          kept={kept}
+          moved={moved === task.id}
+          title={title}
+          onChange={(change) => {
+            saveTask({ ...task, ...change });
+            if (change.language) setLanguage(change.language);
+          }}
+          onDelete={() => {
+            remove(task.id);
+            startAgain();
+          }}
+          onSteps={() => openSteps(task)}
+          onBack={back}
+          onStartAgain={startAgain}
+        />
       );
+      break;
     }
   }
+
+  // The later screens have a picker of their own, with the checked Hindi. A scam warning comes before everything else.
+  const later = step.name === "next" || step.name === "task";
+  const picker = <LanguagePicker language={early} hasHindi={false} onLanguage={setLanguage} />;
+  return (
+    <>
+      <div className="space-y-4" lang={early}>
+        {!later && step.name !== "scam" && picker}
+        {content}
+        {step.name === "scam" && picker}
+      </div>
+      <p className="mt-auto pt-10 text-sm text-muted" lang={early}>
+        {t.disclaimer}
+        <InEnglish language={early} above={t.disclaimer} className="">
+          {SCREENS.disclaimer}
+        </InEnglish>
+      </p>
+    </>
+  );
 }
 
-function PhotoButtons({ onChoose }: { onChoose: (file: File) => void }) {
+function PhotoButtons({ language, onChoose }: { language: AppLanguage; onChoose: (file: File) => void }) {
+  const t = screensIn(language);
   const picker = (label: string, style: string, camera: boolean) => (
     <label className={`${style} focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink`}>
       {label}
@@ -386,19 +449,20 @@ function PhotoButtons({ onChoose }: { onChoose: (file: File) => void }) {
   );
   return (
     <div className="space-y-3">
-      {picker("Take a photo", primary, true)}
-      {picker("Choose a photo", secondary, false)}
+      {picker(t.takePhoto, primary, true)}
+      {picker(t.choosePhoto, secondary, false)}
     </div>
   );
 }
 
-function LetterPhoto({ url }: { url: string }) {
+function LetterPhoto({ url, language }: { url: string; language: AppLanguage }) {
+  const t = screensIn(language);
   const [open, setOpen] = useState(false);
   return (
     <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="block w-full rounded-xl border border-line bg-white p-2 text-left">
       {/* eslint-disable-next-line @next/next/no-img-element -- a photo held on the phone, which next/image can't load */}
-      <img src={url} alt="Your letter" className={`w-full rounded-lg object-cover object-top ${open ? "" : "max-h-72"}`} />
-      <span className="mt-2 block text-center text-sm font-semibold text-brand">{open ? "Show less" : "Show the whole letter"}</span>
+      <img src={url} alt={t.yourLetter} className={`w-full rounded-lg object-cover object-top ${open ? "" : "max-h-72"}`} />
+      <span className="mt-2 block text-center text-sm font-semibold text-brand">{open ? t.showLess : t.showAll}</span>
     </button>
   );
 }
@@ -406,6 +470,7 @@ function LetterPhoto({ url }: { url: string }) {
 function ConfirmFields({
   reading,
   fields: { sender, deadline, docType, holders, editing },
+  language,
   onFields,
   onConfirm,
   onRetake,
@@ -413,10 +478,12 @@ function ConfirmFields({
   reading: Reading;
   /** Kept with the screen, so a corrected date is still there after going back. */
   fields: Fields;
+  language: AppLanguage;
   onFields: (change: Partial<Fields>) => void;
   onConfirm: (facts: Facts, names: string[]) => void;
   onRetake: () => void;
 }) {
+  const t = screensIn(language);
   const names = holders.split("\n").map((name) => name.trim()).filter(Boolean);
   // The letter's sentence belongs to the letter as we read it, so it goes if the bank or the request was wrong.
   const readRight = sender.trim() === (reading.sender ?? "") && docType === reading.docType;
@@ -435,64 +502,74 @@ function ConfirmFields({
       {reading.needsBetterPhoto && (
         <div className="rounded-xl border border-warn bg-amber-50 p-4 text-warn">
           <p className="font-semibold">
-            {reading.deadline ? "We couldn't read everything." : "We couldn't find a deadline we're sure of in this photo."}
+            {reading.deadline ? t.notAll : t.noDeadline}
+            {!reading.deadline && (
+              <InEnglish language={language} above={t.noDeadline}>
+                {SCREENS.noDeadline}
+              </InEnglish>
+            )}
           </p>
-          <p>Take a photo of the whole letter, or fill in what&apos;s missing from the letter yourself.</p>
+          <p>{t.fillIn}</p>
         </div>
       )}
 
       {editing ? (
         <div className={`${card} space-y-4`}>
           <label className="block text-sm font-semibold text-muted">
-            From
-            <input className={`${input} text-ink`} value={sender} onChange={(e) => onFields({ sender: e.target.value })} placeholder="Bank and branch" maxLength={200} />
+            {t.from}
+            <input className={`${input} text-ink`} value={sender} onChange={(e) => onFields({ sender: e.target.value })} placeholder={t.bankAndBranch} maxLength={200} />
           </label>
           <label className="block text-sm font-semibold text-muted">
-            Deadline (leave empty if you can&apos;t see one)
+            {t.deadlineField}
             <input type="date" className={`${input} text-ink`} value={deadline} onChange={(e) => onFields({ deadline: e.target.value })} />
           </label>
           <label className="block text-sm font-semibold text-muted">
-            What the letter asks
+            {t.asks}
             <select className={`${input} text-ink`} value={docType} onChange={(e) => onFields({ docType: e.target.value as KycType | "" })}>
-              <option value="">Choose one</option>
+              <option value="">{t.chooseOne}</option>
               {Object.entries(KYC_TYPES).map(([type, ask]) => (
                 <option key={type} value={type}>
-                  {ask}
+                  {translate(ask, language)}
                 </option>
               ))}
             </select>
           </label>
           <label className="block text-sm font-semibold text-muted">
-            Account holders, one name on each line
+            {t.holdersField}
             <textarea className={`${input} text-ink`} rows={2} value={holders} onChange={(e) => onFields({ holders: e.target.value })} />
           </label>
         </div>
       ) : (
         <dl className={`${card} space-y-4 text-lg`}>
           <div>
-            <dt className="text-sm font-semibold text-muted">From</dt>
+            <dt className="text-sm font-semibold text-muted">{t.from}</dt>
             <dd>{sender}</dd>
           </div>
           <div>
-            <dt className="text-sm font-semibold text-muted">Deadline</dt>
-            <dd className="text-xl font-bold">{formatDate(deadline)}</dd>
-            <dd className="font-semibold text-warn">{daysLeftText(deadline)}</dd>
-            {deadline !== reading.deadline && <dd className="mt-1 text-sm">You changed this date.</dd>}
-            {reading.deadlineWords && <dd className="mt-1 text-sm text-muted">The letter says: “{reading.deadlineWords}”</dd>}
+            <dt className="text-sm font-semibold text-muted">{t.deadline}</dt>
+            <dd className="text-xl font-bold">{formatDate(deadline, language)}</dd>
+            <dd className="font-semibold text-warn">
+              {daysLeftText(deadline, language)}
+              <InEnglish language={language}>
+                {SCREENS.deadline}: {formatDate(deadline)}. {daysLeftText(deadline, "en")}
+              </InEnglish>
+            </dd>
+            {deadline !== reading.deadline && <dd className="mt-1 text-sm">{t.changedDate}</dd>}
+            {reading.deadlineWords && <dd className="mt-1 text-sm text-muted">{fill(t.letterSays, { words: reading.deadlineWords })}</dd>}
           </div>
           <div>
-            <dt className="text-sm font-semibold text-muted">What the letter asks</dt>
-            <dd>{docType && KYC_TYPES[docType]}</dd>
+            <dt className="text-sm font-semibold text-muted">{t.asks}</dt>
+            <dd>{docType && translate(KYC_TYPES[docType], language)}</dd>
           </div>
           {names.length > 0 && (
             <div>
-              <dt className="text-sm font-semibold text-muted">{names.length > 1 ? "Account holders (joint account)" : "Account holder"}</dt>
+              <dt className="text-sm font-semibold text-muted">{names.length > 1 ? t.holders : t.holder}</dt>
               <dd>{names.join(", ")}</dd>
             </div>
           )}
           {consequence && (
             <div>
-              <dt className="text-sm font-semibold text-muted">If nothing is done, the letter says</dt>
+              <dt className="text-sm font-semibold text-muted">{t.ifNothing}</dt>
               <dd className="text-base">“{consequence}”</dd>
             </div>
           )}
@@ -500,21 +577,19 @@ function ConfirmFields({
       )}
 
       {reading.mentionsJoint && names.length < 2 && (
-        <p className="text-muted">
-          This could be a joint account. If yours has another holder, {editing ? "add their name above" : "tap “Fix something” and add their name"}.
-        </p>
+        <p className="text-muted">{editing ? t.maybeJoint.editing : fill(t.maybeJoint.reading, { button: t.fix })}</p>
       )}
 
       <button type="submit" className={`${primary} disabled:opacity-50`} disabled={!ready}>
-        {editing ? "Use these details" : "Correct"}
+        {editing ? t.useDetails : t.correct}
       </button>
       {!editing && (
         <button type="button" className={secondary} onClick={() => onFields({ editing: true })}>
-          Fix something
+          {t.fix}
         </button>
       )}
       <button type="button" className={secondary} onClick={onRetake}>
-        Use another photo
+        {t.retake}
       </button>
     </form>
   );
