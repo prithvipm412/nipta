@@ -1,0 +1,54 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+/** Which screen the browser is on. Only this number goes into the phone's history, never anything from the letter. */
+const position = () => Number((window.history.state as { screen?: number } | null)?.screen ?? 0);
+
+/**
+ * Makes the phone's own Back button move between screens instead of leaving the app.
+ * The screens are kept in memory only, so they are gone after a reload and the app starts from the first one.
+ */
+export function useScreens<Screen>(first: Screen) {
+  const [{ list, at }, setState] = useState<{ list: Screen[]; at: number }>({ list: [first], at: 0 });
+  const returning = useRef(false);
+
+  useEffect(() => {
+    window.history.scrollRestoration = "manual";
+    const moved = () => {
+      returning.current = false;
+      setState((now) => ({ ...now, at: position() }));
+    };
+    window.addEventListener("popstate", moved);
+    return () => window.removeEventListener("popstate", moved);
+  }, []);
+
+  // After a reload or a new letter the phone may still be on a screen that is gone, so return to the first one.
+  useEffect(() => {
+    const steps = position();
+    if (steps < list.length || returning.current) return;
+    returning.current = true;
+    window.history.go(-steps);
+  }, [list, at]);
+
+  return {
+    screen: list[at] ?? first,
+    at,
+    /** There is a later screen to go forward to. */
+    hasNext: at < list.length - 1,
+    open(next: Screen) {
+      const to = position() + 1;
+      // Next.js keeps its own notes in history.state, so they are passed on.
+      window.history.pushState({ ...window.history.state, screen: to }, "");
+      setState((now) => ({ list: [...now.list.slice(0, to), next], at: to }));
+    },
+    /** Puts another screen in the place of this one. Does nothing if it's no longer there, such as when a newer photo was chosen. */
+    swap(from: Screen, to: Screen) {
+      setState((now) => ({ ...now, list: now.list.map((screen) => (screen === from ? to : screen)) }));
+    },
+    back: () => window.history.back(),
+    forward: () => window.history.forward(),
+    /** Forgets everything after the first screen, so Back can't show the old letter again. */
+    home: () => setState((now) => ({ ...now, list: [first] })),
+  };
+}

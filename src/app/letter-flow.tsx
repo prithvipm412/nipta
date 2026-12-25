@@ -6,10 +6,14 @@ import { isKycType, KYC_TYPES, type KycType } from "@/lib/doc-types";
 import type { PhotoProblem } from "@/lib/photo-check";
 import type { Reading } from "@/lib/read-letter";
 import { safeConsequence, type Facts } from "@/lib/facts";
-import { NextSteps } from "./next-steps";
+import { NextSteps, NO_PROGRESS, type NextScreen, type Progress } from "./next-steps";
 import { preparePhoto } from "./prepare-photo";
 import { ScamResultNote } from "./scam-result";
 import { card, input, primary, secondary } from "./styles";
+import { useScreens } from "./use-screens";
+
+/** What the user sees and can correct on the confirm screen. */
+type Fields = { sender: string; deadline: string; docType: KycType | ""; holders: string; editing: boolean };
 
 type Step =
   | { name: "start" }
@@ -19,8 +23,21 @@ type Step =
   | { name: "scam"; flags: string[] }
   | { name: "not-sure"; reading: Reading }
   | { name: "not-kyc"; reading: Reading }
-  | { name: "confirm"; reading: Reading }
-  | { name: "next"; facts: Facts; names: string[] };
+  | { name: "confirm"; reading: Reading; fields: Fields }
+  | { name: "next"; screen: NextScreen; facts: Facts; names: string[] };
+
+const START: Step = { name: "start" };
+
+/** The screen for a letter that isn't a scam. */
+function stepFor(reading: Reading): Step {
+  if (reading.docType && !isKycType(reading.docType)) return { name: "not-kyc", reading };
+  const { sender, deadline, docType, holders, needsBetterPhoto } = reading;
+  return {
+    name: "confirm",
+    reading,
+    fields: { sender: sender ?? "", deadline: deadline ?? "", docType: isKycType(docType) ? docType : "", holders: holders.join("\n"), editing: needsBetterPhoto },
+  };
+}
 
 const PHOTO_PROBLEMS: Record<PhotoProblem, string> = {
   small: "This picture is too small to read safely.",
@@ -37,68 +54,74 @@ function daysLeftText(deadline: string): string {
 }
 
 export function LetterFlow() {
-  const [step, setStep] = useState<Step>({ name: "start" });
+  const { screen: step, at, hasNext, open, swap, back, forward, home } = useScreens<Step>(START);
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
+  const [progress, setProgress] = useState<Progress>(NO_PROGRESS);
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (step.name !== "start") heading.current?.focus();
-  }, [step.name]);
+    window.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, [at, step.name]);
 
-  function showReading(reading: Reading) {
-    if (reading.docType && !isKycType(reading.docType)) setStep({ name: "not-kyc", reading });
-    else setStep({ name: "confirm", reading });
+  /** Shows "Reading…". From the start it is a new screen. After a bad photo or an error it takes that screen's place. */
+  function startReading(): Step {
+    const reading: Step = { name: "reading" };
+    if (step.name === "start") open(reading);
+    else swap(step, reading);
+    return reading;
   }
 
-  async function read(file: File) {
-    setStep({ name: "reading" });
+  // The answer goes into the place of its own "Reading…" screen. If a newer photo was chosen meanwhile, that is gone and so is the answer.
+  async function read(file: File, waiting: Step) {
     try {
       const body = new FormData();
       body.append("photo", file);
       const response = await fetch("/api/read", { method: "POST", body });
       const answer = (await response.json()) as { reading?: Reading; message?: string };
       // Today's limit is reached, so the sample letter is the way on, not "Try again".
-      if (response.status === 429 && answer.message) return setStep({ name: "error", message: answer.message, tryAgain: false });
+      if (response.status === 429 && answer.message) return swap(waiting, { name: "error", message: answer.message, tryAgain: false });
       if (!answer.reading) throw new Error(answer.message);
       const { reading } = answer;
-      if (reading.isScam) setStep({ name: "scam", flags: reading.scamFlags });
-      else if (reading.scamResult === "not-sure") setStep({ name: "not-sure", reading });
-      else showReading(reading);
+      if (reading.isScam) swap(waiting, { name: "scam", flags: reading.scamFlags });
+      else if (reading.scamResult === "not-sure") swap(waiting, { name: "not-sure", reading });
+      else swap(waiting, stepFor(reading));
     } catch (error) {
       const known = error instanceof Error && !(error instanceof TypeError) && !(error instanceof SyntaxError) && error.message;
-      setStep({ name: "error", message: known || "We couldn't reach Nipta. Check your internet and try again. Your photo is still here." });
+      swap(waiting, { name: "error", message: known || "We couldn't reach Nipta. Check your internet and try again. Your photo is still here." });
     }
   }
 
-  async function choose(file: File) {
-    setStep({ name: "reading" });
+  async function choose(file: File, waiting: Step = startReading()) {
+    setProgress(NO_PROGRESS);
     try {
       const prepared = await preparePhoto(file);
       if (photo) URL.revokeObjectURL(photo.url);
       setPhoto({ file: prepared.photo, url: URL.createObjectURL(prepared.photo) });
-      if (prepared.problem) setStep({ name: "bad-photo", problem: prepared.problem });
-      else await read(prepared.photo);
+      if (prepared.problem) swap(waiting, { name: "bad-photo", problem: prepared.problem });
+      else await read(prepared.photo, waiting);
     } catch {
       setPhoto(null);
-      setStep({ name: "error", message: "We couldn't open that file. Please choose a photo (JPG or PNG)." });
+      swap(waiting, { name: "error", message: "We couldn't open that file. Please choose a photo (JPG or PNG)." });
     }
   }
 
   async function chooseSample() {
-    setStep({ name: "reading" });
+    const waiting = startReading();
     try {
       const response = await fetch("/samples/01-rekyc-advance-en.png");
       if (!response.ok) throw new Error();
-      await choose(new File([await response.blob()], "sample.png", { type: "image/png" }));
+      await choose(new File([await response.blob()], "sample.png", { type: "image/png" }), waiting);
     } catch {
-      setStep({ name: "error", message: "We couldn't load the sample letter. Check your internet and try again." });
+      swap(waiting, { name: "error", message: "We couldn't load the sample letter. Check your internet and try again." });
     }
   }
 
   function startAgain() {
     if (photo) URL.revokeObjectURL(photo.url);
     setPhoto(null);
-    setStep({ name: "start" });
+    setProgress(NO_PROGRESS);
+    home();
   }
 
   const title = (text: string) => (
@@ -119,6 +142,11 @@ export function LetterFlow() {
           <p className="text-lg">Got a KYC letter from your bank? Take a photo of the whole letter, and check what it asks and by when.</p>
           <PhotoButtons onChoose={choose} />
           {sampleButton}
+          {hasNext && (
+            <button type="button" className={secondary} onClick={forward}>
+              Go back to your letter
+            </button>
+          )}
           <p className="text-sm text-muted">
             Your photo is sent to Sarvam&apos;s document reader, which may keep it for up to 45 days. Nipta&apos;s website doesn&apos;t keep a copy.
           </p>
@@ -140,7 +168,7 @@ export function LetterFlow() {
           <p className="text-lg">{PHOTO_PROBLEMS[step.problem]} Lay the letter flat in good light, and keep the whole page in view.</p>
           {photo && <LetterPhoto url={photo.url} />}
           <PhotoButtons onChoose={choose} />
-          <button type="button" className={secondary} onClick={() => photo && read(photo.file)}>
+          <button type="button" className={secondary} onClick={() => photo && read(photo.file, startReading())}>
             Use this photo anyway
           </button>
         </div>
@@ -152,7 +180,7 @@ export function LetterFlow() {
           {title("That didn't work")}
           <p className="text-lg">{step.message}</p>
           {photo && step.tryAgain !== false && (
-            <button type="button" className={primary} onClick={() => read(photo.file)}>
+            <button type="button" className={primary} onClick={() => read(photo.file, startReading())}>
               Try again
             </button>
           )}
@@ -192,7 +220,7 @@ export function LetterFlow() {
           <button type="button" className={primary} onClick={startAgain}>
             Check another letter
           </button>
-          <button type="button" className={secondary} onClick={() => showReading(step.reading)}>
+          <button type="button" className={secondary} onClick={() => open(stepFor(step.reading))}>
             I called my bank&apos;s official number, and it&apos;s from them
           </button>
         </div>
@@ -216,12 +244,29 @@ export function LetterFlow() {
           {title("Is this right?")}
           <ScamResultNote result={step.reading.scamResult} />
           {photo && <LetterPhoto url={photo.url} />}
-          <ConfirmFields reading={step.reading} onConfirm={(facts, names) => setStep({ name: "next", facts, names })} onRetake={startAgain} />
+          <ConfirmFields
+            reading={step.reading}
+            fields={step.fields}
+            onFields={(change) => swap(step, { ...step, fields: { ...step.fields, ...change } })}
+            onConfirm={(facts, names) => open({ name: "next", screen: "explain", facts, names })}
+            onRetake={startAgain}
+          />
         </div>
       );
 
     case "next":
-      return <NextSteps facts={step.facts} names={step.names} onStartAgain={startAgain} />;
+      return (
+        <NextSteps
+          facts={step.facts}
+          names={step.names}
+          screen={step.screen}
+          onOpen={(screen) => open({ ...step, screen })}
+          onBack={back}
+          progress={progress}
+          onProgress={(change) => setProgress((now) => ({ ...now, ...change }))}
+          onStartAgain={startAgain}
+        />
+      );
   }
 }
 
@@ -263,22 +308,22 @@ function LetterPhoto({ url }: { url: string }) {
 
 function ConfirmFields({
   reading,
+  fields: { sender, deadline, docType, holders, editing },
+  onFields,
   onConfirm,
   onRetake,
 }: {
   reading: Reading;
+  /** Kept with the screen, so a corrected date is still there after going back. */
+  fields: Fields;
+  onFields: (change: Partial<Fields>) => void;
   onConfirm: (facts: Facts, names: string[]) => void;
   onRetake: () => void;
 }) {
-  const [sender, setSender] = useState(reading.sender ?? "");
-  const [deadline, setDeadline] = useState(reading.deadline ?? "");
-  const [docType, setDocType] = useState<KycType | "">(isKycType(reading.docType) ? reading.docType : "");
-  const [holders, setHolders] = useState(reading.holders.join("\n"));
   const names = holders.split("\n").map((name) => name.trim()).filter(Boolean);
   // The letter's sentence belongs to the letter as we read it, so it goes if the bank or the request was wrong.
   const readRight = sender.trim() === (reading.sender ?? "") && docType === reading.docType;
   const consequence = readRight ? safeConsequence({ consequence: reading.consequence, deadline: deadline || null }) : null;
-  const [editing, setEditing] = useState(reading.needsBetterPhoto);
   const ready = sender.trim() !== "" && docType !== "";
 
   return (
@@ -302,15 +347,15 @@ function ConfirmFields({
         <div className={`${card} space-y-4`}>
           <label className="block text-sm font-semibold text-muted">
             From
-            <input className={`${input} text-ink`} value={sender} onChange={(e) => setSender(e.target.value)} placeholder="Bank and branch" maxLength={200} />
+            <input className={`${input} text-ink`} value={sender} onChange={(e) => onFields({ sender: e.target.value })} placeholder="Bank and branch" maxLength={200} />
           </label>
           <label className="block text-sm font-semibold text-muted">
             Deadline (leave empty if you can&apos;t see one)
-            <input type="date" className={`${input} text-ink`} value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+            <input type="date" className={`${input} text-ink`} value={deadline} onChange={(e) => onFields({ deadline: e.target.value })} />
           </label>
           <label className="block text-sm font-semibold text-muted">
             What the letter asks
-            <select className={`${input} text-ink`} value={docType} onChange={(e) => setDocType(e.target.value as KycType | "")}>
+            <select className={`${input} text-ink`} value={docType} onChange={(e) => onFields({ docType: e.target.value as KycType | "" })}>
               <option value="">Choose one</option>
               {Object.entries(KYC_TYPES).map(([type, ask]) => (
                 <option key={type} value={type}>
@@ -321,7 +366,7 @@ function ConfirmFields({
           </label>
           <label className="block text-sm font-semibold text-muted">
             Account holders, one name on each line
-            <textarea className={`${input} text-ink`} rows={2} value={holders} onChange={(e) => setHolders(e.target.value)} />
+            <textarea className={`${input} text-ink`} rows={2} value={holders} onChange={(e) => onFields({ holders: e.target.value })} />
           </label>
         </div>
       ) : (
@@ -365,7 +410,7 @@ function ConfirmFields({
         {editing ? "Use these details" : "Correct"}
       </button>
       {!editing && (
-        <button type="button" className={secondary} onClick={() => setEditing(true)}>
+        <button type="button" className={secondary} onClick={() => onFields({ editing: true })}>
           Fix something
         </button>
       )}

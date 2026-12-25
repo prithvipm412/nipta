@@ -7,7 +7,7 @@ import type { Facts, Language } from "@/lib/facts";
 import { needsCase, PLAN_CASES, planFor, type Line, type PlanCase } from "@/lib/rules";
 import { draftKind, type DraftDetails } from "@/lib/draft";
 import { DraftLetter } from "./draft-letter";
-import { Practice } from "./practice";
+import { NEW_PRACTICE, Practice, type PracticeState } from "./practice";
 import { card, primary, secondary } from "./styles";
 
 const TEXT = {
@@ -61,14 +61,32 @@ const TEXT = {
   },
 };
 
-export function NextSteps({ facts, names, onStartAgain }: { facts: Facts; names: string[]; onStartAgain: () => void }) {
-  const [language, setLanguage] = useState<Language>("en");
-  const [screen, setScreen] = useState<"explain" | "case" | "plan" | "draft" | "practice">("explain");
-  // The practice opens from the plan or from the letter, and Back returns there.
-  const [practiceFrom, setPracticeFrom] = useState<"plan" | "draft">("plan");
-  const [planCase, setPlanCase] = useState<PlanCase | null>(null);
-  // Only in memory: it goes when the page closes or another letter is started.
-  const [details, setDetails] = useState<DraftDetails>({ name: names[0] ?? "", last4: "", address: "", change: "", id: null, pan: null });
+export type NextScreen = "explain" | "case" | "plan" | "draft" | "practice";
+
+/** What the user has chosen, typed and practised for this letter. Only in memory: it goes when the page closes or another letter is started. */
+export type Progress = { language: Language; planCase: PlanCase | null; typed: Partial<DraftDetails>; practice: PracticeState };
+export const NO_PROGRESS: Progress = { language: "en", planCase: null, typed: {}, practice: NEW_PRACTICE };
+
+export function NextSteps({
+  facts,
+  names,
+  screen,
+  onOpen,
+  onBack,
+  progress: { language, planCase, typed, practice },
+  onProgress,
+  onStartAgain,
+}: {
+  facts: Facts;
+  names: string[];
+  screen: NextScreen;
+  onOpen: (screen: NextScreen) => void;
+  onBack: () => void;
+  progress: Progress;
+  onProgress: (change: Partial<Progress>) => void;
+  onStartAgain: () => void;
+}) {
+  const details: DraftDetails = { name: names[0] ?? "", last4: "", address: "", change: "", id: null, pan: null, ...typed };
   const heading = useRef<HTMLHeadingElement>(null);
   const t = TEXT[language];
   const asksCase = needsCase(facts.docType);
@@ -77,11 +95,6 @@ export function NextSteps({ facts, names, onStartAgain }: { facts: Facts; names:
     heading.current?.focus();
     window.scrollTo(0, 0);
   }, [screen]);
-
-  function practise(from: "plan" | "draft") {
-    setPracticeFrom(from);
-    setScreen("practice");
-  }
 
   const explanation = explain(facts, language).text;
 
@@ -100,7 +113,7 @@ export function NextSteps({ facts, names, onStartAgain }: { facts: Facts; names:
           {explanation}
         </div>
         <ReadAloud key={explanation} text={explanation} language={language} />
-        <button type="button" className={primary} onClick={() => setScreen(asksCase ? "case" : "plan")}>
+        <button type="button" className={primary} onClick={() => onOpen(asksCase ? "case" : "plan")}>
           {t.toPlan}
         </button>
         <button type="button" className={secondary} onClick={onStartAgain}>
@@ -118,14 +131,14 @@ export function NextSteps({ facts, names, onStartAgain }: { facts: Facts; names:
             type="button"
             className={secondary}
             onClick={() => {
-              setPlanCase(option.value);
-              setScreen("plan");
+              onProgress({ planCase: option.value });
+              onOpen("plan");
             }}
           >
             {option[language]}
           </button>
         ))}
-        <button type="button" className="w-full py-3 font-semibold text-muted" onClick={() => setScreen("explain")}>
+        <button type="button" className="w-full py-3 font-semibold text-muted" onClick={onBack}>
           {t.back}
         </button>
       </>
@@ -134,8 +147,8 @@ export function NextSteps({ facts, names, onStartAgain }: { facts: Facts; names:
     const kind = draftKind(facts.docType, asksCase ? planCase : null);
     body = (
       <>
-        {kind && <Practice key={language} kind={kind} language={language} title={title} />}
-        <button type="button" className={secondary} onClick={() => setScreen(practiceFrom)}>
+        {kind && <Practice key={language} kind={kind} language={language} title={title} state={practice} onState={(next) => onProgress({ practice: next })} />}
+        <button type="button" className={secondary} onClick={onBack}>
           {t.back}
         </button>
       </>
@@ -143,11 +156,11 @@ export function NextSteps({ facts, names, onStartAgain }: { facts: Facts; names:
   } else if (screen === "draft") {
     body = (
       <>
-        <DraftLetter facts={facts} planCase={asksCase ? planCase : null} details={details} onDetails={setDetails} language={language} title={title} />
-        <button type="button" className={secondary} onClick={() => practise("draft")}>
+        <DraftLetter facts={facts} planCase={asksCase ? planCase : null} details={details} onDetails={(change) => onProgress({ typed: { ...typed, ...change } })} language={language} title={title} />
+        <button type="button" className={secondary} onClick={() => onOpen("practice")}>
           {t.toPractice}
         </button>
-        <button type="button" className={secondary} onClick={() => setScreen("plan")}>
+        <button type="button" className={secondary} onClick={onBack}>
           {t.back}
         </button>
         <button type="button" className={secondary} onClick={onStartAgain}>
@@ -185,13 +198,13 @@ export function NextSteps({ facts, names, onStartAgain }: { facts: Facts; names:
           </section>
         )}
         <p className="text-sm text-muted">{t.source}</p>
-        <button type="button" className={primary} onClick={() => setScreen("draft")}>
+        <button type="button" className={primary} onClick={() => onOpen("draft")}>
           {t.toDraft}
         </button>
-        <button type="button" className={secondary} onClick={() => practise("plan")}>
+        <button type="button" className={secondary} onClick={() => onOpen("practice")}>
           {t.toPractice}
         </button>
-        <button type="button" className={secondary} onClick={() => setScreen(asksCase ? "case" : "explain")}>
+        <button type="button" className={secondary} onClick={onBack}>
           {t.back}
         </button>
         <button type="button" className={secondary} onClick={onStartAgain}>
@@ -210,7 +223,7 @@ export function NextSteps({ facts, names, onStartAgain }: { facts: Facts; names:
             type="button"
             lang={option}
             aria-pressed={language === option}
-            onClick={() => setLanguage(option)}
+            onClick={() => onProgress({ language: option })}
             className={`flex-1 rounded-lg border border-brand px-3 py-3 font-semibold ${language === option ? "bg-brand text-white" : "text-brand"}`}
           >
             {option === "en" ? "English" : "हिंदी"}

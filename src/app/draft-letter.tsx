@@ -73,7 +73,7 @@ export function DraftLetter({
   planCase: PlanCase | null;
   /** Kept by the parent, so going back and forth between screens loses nothing. */
   details: DraftDetails;
-  onDetails: (details: DraftDetails) => void;
+  onDetails: (change: Partial<DraftDetails>) => void;
   language: Language;
   title: (text: string) => ReactNode;
 }) {
@@ -83,7 +83,7 @@ export function DraftLetter({
   if (!kind) return null;
 
   const set = (change: Partial<DraftDetails>) => {
-    onDetails({ ...details, ...change });
+    onDetails(change);
     setStatus("idle");
   };
   const { text } = draftLetter({ kind, sender: facts.sender, details, language, today: todayInIndia() });

@@ -80,20 +80,36 @@ const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYA
 type Stage = "intro" | "answer" | "recording" | "typing" | "thinking" | "failed" | "self-check" | "result";
 type Answer = { audio: Blob } | { text: string };
 
-export function Practice({ kind, language, title }: { kind: DraftKind; language: Language; title: (text: string) => ReactNode }) {
+/** How far the practice has got. `id` is the server's number for it, so its later answers don't count as new practices. */
+export type PracticeState = { kind: DraftKind | null; turns: Turn[]; id: string | null };
+export const NEW_PRACTICE: PracticeState = { kind: null, turns: [], id: null };
+
+export function Practice({
+  kind,
+  language,
+  title,
+  state,
+  onState,
+}: {
+  kind: DraftKind;
+  language: Language;
+  title: (text: string) => ReactNode;
+  /** Kept by the parent, so going back and returning carries on where the user was. */
+  state: PracticeState;
+  onState: (state: PracticeState) => void;
+}) {
   const t = TEXT[language];
   // null until we know whether the app can listen.
   const [listening, setListening] = useState<boolean | null>(null);
-  const [stage, setStage] = useState<Stage>("intro");
-  const [turns, setTurns] = useState<Turn[]>([]);
+  // A practice for another kind of visit doesn't carry over.
+  const { turns, id } = state.kind === kind ? state : NEW_PRACTICE;
+  const [stage, setStage] = useState<Stage>(turns.length ? "answer" : "intro");
   const [heard, setHeard] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
   const player = useRef<HTMLAudioElement | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const lastAnswer = useRef<Answer | null>(null);
-  /** The server's number for this practice, so its later answers don't count as new practices. */
-  const practiceId = useRef<string | null>(null);
   const alive = useRef(true);
   const question = nextQuestion(kind, turns);
 
@@ -128,21 +144,20 @@ export function Practice({ kind, language, title }: { kind: DraftKind; language:
   function start() {
     // Phones only allow sound after a tap. Starting the player here keeps it allowed for later clips.
     (player.current ??= new Audio()).src = SILENCE;
-    practiceId.current = null;
-    setTurns([]);
+    onState({ kind, turns: [], id: null });
     setHeard(null);
     setNote(null);
     setStage("answer");
     sayQuestion(nextQuestion(kind, [])!);
   }
 
-  function finishTurn(covered: boolean, words: string | null, named?: number) {
+  function finishTurn(covered: boolean, words: string | null, named?: number, practice = id) {
     if (!question) return;
     const all = [...turns, { id: question.id, covered, named }];
     const next = nextQuestion(kind, all);
     // Only needed for "Try again".
     lastAnswer.current = null;
-    setTurns(all);
+    onState({ kind, turns: all, id: practice });
     setHeard(words);
     setNote(null);
     setTyped("");
@@ -158,14 +173,15 @@ export function Practice({ kind, language, title }: { kind: DraftKind; language:
     const body = new FormData();
     body.append("question", question.id);
     body.append("language", language);
-    if (practiceId.current) body.append("practice", practiceId.current);
+    if (id) body.append("practice", id);
     if ("audio" in answer) body.append("audio", answer.audio);
     else body.append("text", answer.text);
     try {
       const response = await fetch("/api/practice", { method: "POST", body });
       const result = (await response.json()) as { heard?: string; covered?: boolean; named?: number; problem?: string; practice?: string | null };
       if (!alive.current) return;
-      practiceId.current = result.practice ?? practiceId.current;
+      const practice = result.practice ?? id;
+      if (practice !== id) onState({ kind, turns, id: practice });
       if (result.problem === "daily-limit") {
         // No more listening today. The practice carries on, and the user checks their own answers.
         setListening(false);
@@ -175,7 +191,7 @@ export function Practice({ kind, language, title }: { kind: DraftKind; language:
         setNote(t.unheard);
         setStage("answer");
       } else if (result.heard === undefined || result.covered === undefined) setStage("failed");
-      else finishTurn(result.covered, result.heard, result.named);
+      else finishTurn(result.covered, result.heard, result.named, practice);
     } catch {
       if (alive.current) setStage("failed");
     }
@@ -266,6 +282,11 @@ export function Practice({ kind, language, title }: { kind: DraftKind; language:
         </p>
       )}
 
+      {stage === "answer" && listening === null && (
+        <p role="status" className="text-lg text-muted">
+          {t.getting}
+        </p>
+      )}
       {stage === "answer" && listening && (
         <>
           <button type="button" className={primary} onClick={record}>
@@ -276,7 +297,7 @@ export function Practice({ kind, language, title }: { kind: DraftKind; language:
           </button>
         </>
       )}
-      {stage === "answer" && !listening && (
+      {stage === "answer" && listening === false && (
         <>
           <p className="text-lg">{t.aloud}</p>
           <button type="button" className={primary} onClick={() => setStage("self-check")}>
