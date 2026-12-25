@@ -280,7 +280,7 @@ const WHERE_HI = "(?:(?:phone|call|sms|message|whats ?app|link|branch|counter|�
 const STAFF_RAW = `(?:me|us|him|her|them|(?:our|the|my|bank|kyc)(?: (?!not\\b)\\S+){0,2}? (?:${STAFF}))`;
 const STAFF_HI_RAW = `(?:mujhe|humein|hamein|unhe|unko|मुझे|हमें|उन्हें|(?:hamar[ei]|humar[ei]|bank ke|kyc|हमारे|बैंक के)(?: \\S+){0,2}? (?:${STAFF_HI}) (?:ko|को))`;
 /** A number that isn't said to be any number in particular. "The number of copies" and "the number on your passbook" are something else. */
-const SOME_NUMBER = "(?:the|that|this|those|these) (?:(?:[4-8]|four|five|six|eight) )?(?:numbers?|digits|figures)(?! (?:of|for|where|printed|given|written|shown|above|below|you (?:want|wish|use|would)|(?:on|in|at)(?! (?:(?:the|our|your|a|this) )?(?:(?:tele)?phone|call|sms|text|message|whats ?app|link|branch|counter|desk|office)\\b))\\b)";
+const SOME_NUMBER = "(?:the|that|this|those|these) (?:(?:[4-8]|four|five|six|eight) )?(?:numbers?|digits|figures)(?! (?:of|for|where|printed|given|written|shown|above|below|you (?:want|wish|use|would)|(?:on|in|at) (?:(?:the|our|your|an?|this|that|its|each|top|bottom|back|front|end|first|second|last|page|line|of|enclosed|attached|old|new|same) ){0,6}(?:forms?|slips?|pass ?books?|letters?|cards?|cheques?|(?:cheque )?books?|statements?|tokens?|pages?|documents?|envelopes?|receipts?|certificates?|notices?|papers?|cop(?:y|ies)|boards?|display|aadhaar|aadhar|pan))\\b)";
 /** The message has already named an everyday number, or speaks of a changed one, so "the number" is that one. */
 const EVERYDAY_NUMBER = /\b(?:reference|request|complaint|ticket|token|queue|account|customer|application|tracking|docket|mobile|phone|passbook|pan|aadhaar|aadhar|cheque|bill|locker|branch|registered) (?:number|no)\b|\b(?:token|ticket|reference|new|chang\w+|badal\w*|badl\w*|nay[ai])\b|(?:टोकन|संदर्भ|ग्राहक|खाता|मोबाइल|फोन|आवेदन|शिकायत) (?:नंबर|संख्या)|बदल|नया|नए/;
 const INDIRECT = [
@@ -334,30 +334,26 @@ function staffWantTheCode(message: string): boolean {
 
 const PAPER_OR_BRANCH = /\b(?:branch|counter|slip|form|passbook|statement|letter|cheque|check ?book|pan|aadhaar|aadhar|shakha|parchi|patra|chitthi|chithi|kaunter)\b|शाखा|ब्रांच|काउंटर|पर्ची|फॉर्म|फार्म|पासबुक|स्टेटमेंट|विवरणी|पत्र|चिट्ठी|चेक|पैन|आधार/;
 const NAMES_A_SECRET = new RegExp(`\\b(?:otps?|m-?pins?|upi pins?|cvv|pass ?words?|passcodes?)\\b|\\bpins?${NOT_POSTAL}\\b|${PLAIN_CODE}|\\bcodes\\b|ओटीपी|पिन(?! ?कोड)|सीवीवी|पासवर्ड`);
-const FAR = "(?:(?:tele)?phone|(?:video |phone )?calls?|sms|text(?: message)?|messages?|whats ?app|links?)";
-const FAR_HI = "(?:phone|call|sms|message|msg|whats ?app|link|फोन|कॉल|एसएमएस|मैसेज|संदेश|व्हाट्स\\S+|वॉट्स\\S+|लिंक)";
-const HAND_OVER = "(?:share|tell|give|send|read|show|say|confirm|mention|dictate|forward|submit|provide|reply|pass|let|repeat|hand|type|enter|put)";
-const FROM_AFAR = [
-  `\\b${HAND_OVER}\\b[^.!?;]{0,90}?\\b(?:by|on|over|through|via|in|using|with|during)\\s+(?:(?:an?|the|our|your|this|that|my|any)\\s+)?${FAR}\\b`,
-  `\\b(?:whats ?app|sms|text|message|call|phone|ring)\\s+(?:it|them|me|us|him|her|the|this|that|our|your)\\b`,
-  // "Our officer will call", "when he rings": it is to be said on that call.
-  `\\b(?:${STAFF}|we|he|she|they|i)(?:['’]ll| will| shall| is going to| would)? (?:(?:shortly|soon|also|then|now) )?(?:calls?|rings?|phones?|whatsapps?|texts?|messages?)\\b`,
-  `${FAR_HI} (?:par|pe|se|mein|me|ke zariye|ke through|पर|से|में|के जरिए|के माध्यम से)(?=\\s)(?: \\S+){0,6}? (?:${BATA}|bhej|भेज|share|शेयर|साझा|dikha|दिखा)`,
-  `${FAR_HI} (?:kare(?:ga|gi|nge)|aaye(?:ga|gi)|करे(?:गा|गी|ंगे)|आए(?:गा|गी))`,
-].map((pattern) => new RegExp(pattern));
+/** A call, phone, line, reply, chat, email, message, Telegram or mobile number. "In line", "in reply to your letter" and "this message" are something else. */
+const FAR = "(?:(?:tele|smart)?phone|mobile|(?:video )?call(?:s|ing)?|rings?|ringing|dial|line|repl(?:y|ies)|chat|e-?mails?|sms|text|messages?|whats[- ]?app|telegram|links?|फोन|मोबाइल|कॉल|एसएमएस|मैसेज|संदेश|व्हाट्स\\S*|वॉट्स\\S*|टेलीग्राम|ईमेल|चैट|लिंक|रिप्लाई)";
+const FAR_AWAY = new RegExp(
+  `(?<![\\p{L}\\p{M}\\p{N}])(?:(?<!\\b(?:in|in the|first|last|top|bottom|second|dotted|this|the|in your) )${FAR}|(?<=\\bthis )(?:phone|mobile|calls?|chat|whats[- ]?app)|(?<=\\b(?:on|hold) the )line|(?<=\\b(?:the|your|our) )(?:(?:tele|smart)?phone|mobile|calls?|e-?mail|sms|whats[- ]?app|chat|links?)|(?<=\\bin (?:(?:the|your) )?)(?:chat|e-?mail|sms|messages?)|\\+?(?:91[ -]?)?[6-9](?:[ -]?\\d){9})(?![\\p{L}\\p{M}\\p{N}])`,
+  "gu",
+);
+/** "Not by phone, SMS or WhatsApp". "Do not visit the branch, call us" doesn't refuse the call. */
+const NOT_THAT_WAY = new RegExp(
+  `(?:\\b(?:not|never|no)|n['’]t)\\b(?! (?:visit|come|go|ignore|cut|miss|disconnect)\\b)(?:(?!\\bbut\\b)[^.!?;,]){0,40}(?:${FAR}(?:, | or |, or | and |/)(?:(?:by|on|over|through|via|an?) )*)*$`,
+);
+const NOT_THAT_WAY_HI = /^(?: (?:par|pe|se|पर|से))?(?: (?:kabhi|कभी))? (?:nahi|nahin|na|mat|नहीं|नही|मत|न)(?=[\s.,!?;।]|$)(?! (?:to|तो)(?=\s))/;
 
 /**
  * An indirect request that may be about a number on paper or a talk at the branch: "Bring your passbook and show our officer the number".
  * It is then "not sure" instead of "likely a scam", never "no warning signs" (owner's rule, 25 Dec). That never applies when the message also
- * names a secret, even in a safety sentence, or asks for anything to be shared by phone, call, SMS, WhatsApp or a link.
+ * names a secret, even in a safety sentence, or mentions a call, phone, reply, chat, email or mobile number that it doesn't refuse.
  */
 export function maybeOnPaper(message: string): boolean {
   if (!PAPER_OR_BRANCH.test(message) || NAMES_A_SECRET.test(message)) return false;
-  const parts = message.split(/(?<=[.!?;])\s+|(?<=।)|,\s*(?=(?:not|never|do not|don['’]t)\b)/);
-  return !parts.some((part) => FROM_AFAR.some((pattern) => {
-    const found = pattern.exec(part);
-    return found !== null && !/\b(?:not|never|nahi|nahin|na|mat)\b|n['’]t\b|नहीं|नही|मत/.test(part.slice(Math.max(0, found.index - 30), found.index + found[0].length + 8));
-  }));
+  return [...message.matchAll(FAR_AWAY)].every(({ 0: way, index }) => NOT_THAT_WAY.test(message.slice(0, index)) || NOT_THAT_WAY_HI.test(message.slice(index + way.length)));
 }
 
 /** "You will get a message. Kindly read me what it says." Not "if you get a fake message, tell us what it says". */

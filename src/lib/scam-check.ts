@@ -284,7 +284,7 @@ export function findScamFlags(original: string): string[] {
   if (hasRiskyLink(text, sentences, normalise(message))) flags.push("It asks you to use a link. Banks don't ask you to update KYC through a link in a message.");
   const plain = normalise(message);
   if (asksForSecret(text, sentences, message) || asksInHinglish(text) || (asksIndirectly(plain) && !maybeOnPaper(plain))) flags.push("It asks for an OTP, PIN, password or card details. A real bank never does.");
-  if (asksForLogin(text)) flags.push("It asks for your net banking or ATM login details. A real bank never does.");
+  if (asksForLogin(plain, text)) flags.push("It asks for your net banking or ATM login details. A real bank never does.");
   if (
     /\bapk\b|_apk\b|any ?desk|team ?viewer|quick ?support|screen[- ]?shar|\bshar(?:e|ing) (?:your |the )?(?:mobile |phone )?screen\b|\b(?:send|sending|sent) (?:you )?(?:a|an|our|the|one) (?:small |new |support |kyc )?app\b|\b(?:allow|give|grant|accept) (?:all |the |app )?permissions?\b|\b(?:screen|remote) (?:access|control)|\bcontrol (?:of )?(?:your |the )?(?:screen|phone|mobile|device)\b|\baccess (?:to|of) (?:your |the )?(?:screen|phone|mobile|device)|\b(?:file|application|app) (?:sent|shared|given|received) (?:to you )?(?:on|by|over|in|via) (?:whatsapp|sms|telegram)/.test(text) ||
     sentenceHas("\\b(?:install|download)|\\bdal(?:e|en|ein|o|iye)\\b|डाउनलोड|इंस्टॉल|डालें", "(?:इंस्टॉल|install)[^.!?]*|\\bapps?\\b|(?<!from the |form )\\bapplication\\b(?! (?:form|section|number|status|page))|\\bsoftware\\b|\\bplay ?store\\b|ऐप|एप")
