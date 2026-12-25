@@ -1,46 +1,46 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `f9b4e77`, which is on `main` and live. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `15228e3`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
 
 ## For the Builder
 
-### 2. Scam check: every private scam is caught; the safety-sentence rule should go
+### 2. Scam check: every private scam is caught, but some genuine messages about numbers are now called scams
 
-**The owner's rule, 25 December: keep both checks.** Sarvam's letter reader and its second opinion must both warn before the app says "likely a scam". If only one warns, the user sees "Not sure". Don't let the second opinion decide alone.
+**The owner's rules, 25 December:**
+
+- **Keep both checks.** Sarvam's letter reader and its second opinion must both warn before the app says "likely a scam". If only one warns, the user sees "Not sure".
+- **If the letter reader warns, the result is at least "Not sure"**, whatever it quoted. The safety-sentence rule is gone.
+- **An indirect request counts as a request for a code**, such as "Tell our officer the number".
 
 I replayed Sarvam's saved answers for the same 71 private messages, 37 scams and 34 genuine, from all six live runs since `737b65f`. Nothing was paid for. The examples below are from outside the private set.
 
-| | Before both fixes | `74ab880` | `f9b4e77`, now |
-| --- | --- | --- | --- |
-| Code alone: scams not flagged (37) | 1 | 1 | **0** |
-| Code alone: genuine flagged (34) | 0 | 0 | 0 |
-| Scams told "likely a scam" (37) | 36, 37, 36, 36, 36, 36 | the same | **37 in every run** |
-| Scams told "no warning signs" | 0 in every run | 0 in every run | 0 in every run |
-| Genuine told "Not sure" (34) | 7, 11, 8, 5, 7, 10 | 6, 8, 6, 3, 6, 8 | **7, 10, 8, 4, 7, 9** |
-| Genuine told "likely a scam" | 0 in every run | 0 in every run | 0 in every run |
+| | `f9b4e77` | `15228e3`, now |
+| --- | --- | --- |
+| Code alone: scams not flagged (37) | 0 | 0 |
+| Code alone: genuine flagged (34) | 0 | 0 |
+| Scams told "likely a scam" (37) | 37 in every run | 37 in every run |
+| Genuine told "Not sure" (34) | 7, 10, 8, 4, 7, 9 | **7, 11, 8, 5, 7, 10** |
+| Genuine told "likely a scam" | 0 in every run | 0 in every run |
 
-**Fixed:** a number that is called private while the sender makes themselves the exception. 20 genuine messages about private or confidential numbers, written for this test, all stay clear.
+In these runs, the reader never warned with only a made-up quote, so counting those changes nothing here. All 30 test letters get the right result.
 
 **To fix:**
 
-- **a. Take the safety-sentence rule out** (`safety-line.ts` and `letter-wording.ts`). It needs the owner's OK, because they asked for it. Ignoring only wording that letters really use was my suggestion, and it didn't work out:
-  - **It now helps almost nobody.** Without it, "Not sure" is 7, 11, 8, 5, 7, 10. That is 3 more in 204 results. All 30 test letters get the same answer with and without it.
-  - **It can still be passed.** I wrote 30 messages with a copied safety sentence and a request beside it. In 29, the app said "no warning signs" when the letter reader quoted only the safety sentence and the second opinion was quiet. Without the rule, all 29 are "Not sure".
+- **a. The indirect rules flag genuine messages.** I wrote 49 genuine messages about numbers, chosen to be hard. The code now calls 14 of them a scam. In `f9b4e77` it was 2. A code flag is final, so the user would be told that their real bank is a fraud. Most are about a number on paper, or a talk at the branch:
+  - `Bring your Aadhaar card to the branch and show our officer the number`
+  - `Please find the number at the top of this letter and mention the number to our staff`
+  - `You will be given a slip at the entrance. Show our staff the number and wait for your turn`
+  - `Write the last four digits of the account on the form and give the digits to our staff`
+  - `Form ke upar ek number hai. Woh number hamare officer ko bata dijiye`
+  - `फ़ॉर्म के ऊपर एक नंबर छपा है। हमारे कर्मचारी को नंबर बता दीजिए`
 
-| Way past | Example |
-| --- | --- |
-| Only known words | `Please submit your internet banking ID and ATM details with the form`, `अपनी इंटरनेट बैंकिंग की जानकारी दें` |
-| Known words, for papers | `Submit your original PAN, Aadhaar and passport`, with `Our manager will visit your address` |
-| A line in the address block, in capitals | `Keep Six Figures Ready For Our Agent` |
-| The address block teaches the words | `Dictate House, Figures Lane` above, then `Please dictate the figures` below |
-| A mobile number written like a landline | `Please call 09820 000000` |
-| Any word before "Bank" | `Please submit Cheque Bank forms` |
+  **Suggested fix, which needs the owner's OK because it changes their rule a little:** if an indirect request also mentions a branch, counter, slip, form, passbook, statement, letter, cheque, PAN or Aadhaar, make the result at least "Not sure" instead of a final "likely a scam". A fraud can use those words too, so it must never become "no warning signs". In a scratch copy, 3 of the 49 were still called a scam, every private and held-out scam was still caught, and so were all 944 scam examples in `scam-check.examples.json`.
 
-- **b. The code doesn't flag a request for bank login details**, with or without a safety sentence: `Submit your net banking details to complete KYC`, `Share your internet banking user ID with us to update KYC`, `Tell us your ATM details to keep your account open`, `KYC ke liye apni net banking ki jaankari bhejein`, `कृपया अपने ATM की जानकारी दें`. The two Sarvam checks may catch these, which I haven't tested. CLAUDE.md, section 5, lists OTP, PIN, password, CVV and card number, so adding this needs the owner's OK. These must stay clear, and do now: `You can submit the form through internet banking`, `Update your details through net banking or at any ATM`, `Never share your internet banking details with anyone`.
+- **b. The code doesn't flag a request for bank login details:** `Submit your net banking details to complete KYC`, `Share your internet banking user ID with us to update KYC`, `Tell us your ATM details to keep your account open`, `KYC ke liye apni net banking ki jaankari bhejein`, `कृपया अपने ATM की जानकारी दें`. The two Sarvam checks may catch these, which I haven't tested. CLAUDE.md, section 5, lists OTP, PIN, password, CVV and card number, so adding this needs the owner's OK. These must stay clear, and do now: `You can submit the form through internet banking`, `Update your details through net banking or at any ATM`, `Never share your internet banking details with anyone`.
 
-**Also still missed by the code**, for the two Sarvam checks to catch: `Please confirm the number that has come by SMS so that I can update your KYC`, `The system has generated a number for you. Would you mind reading it to me?`, `Others should not know these digits. Our team is allowed to, so pass them on to me`, `ओटीपी आ गया है। फ़ोन देखकर नंबर बताइए`, `KYC ke liye message mein aaye akshar bata dijiye`.
+**Still missed by the code**, for the two Sarvam checks to catch. There will always be another wording, so I wouldn't add a rule for each: `For your safety I need the number from the message. Kindly share`, `Be ready with the six numbers when our officer calls`, `When the phone beeps, tell our executive what it shows`, `Ek message aayega, usme jo likha hai mujhe padh kar suna dijiye`.
 
 ### 8. Daily limits on the live site
 
