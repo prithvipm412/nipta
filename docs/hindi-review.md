@@ -2,7 +2,7 @@
 
 For a fluent Hindi reader. Please check that each line means the same as the English, sounds natural and polite, and has no spelling mistakes. Write any correction in the last column.
 
-**Reviewed by the owner on 25 December 2026.** Every correction is in the app, and those rows say "Corrected". A row without a note had no correction. Part 8 was added later and was approved the same day. **Only Part 9 is new and still needs a look.**
+**Reviewed by the owner on 25 December 2026.** Every correction is in the app, and those rows say "Corrected". A row without a note had no correction. Part 8 was added later and was approved the same day. **Only one phrase in Part 9, row P2, still needs a look.**
 
 Everything here is in use. KYC, PAN, ID, RBI and SMS stay in English letters on purpose.
 
@@ -47,7 +47,7 @@ The clerk speaks as a woman ("सकती हूँ"), to match the voice.
 | --- | --- | --- | --- | --- |
 | B1 | I see. What is it about? | अच्छा। यह किस बारे में है? | [Listen](../public/audio/clerk/purpose-again-hi.mp3) |  |
 | B2 | So, is everything the same as before? | तो क्या सब कुछ पहले जैसा ही है? | [Listen](../public/audio/clerk/nothing_changed-again-hi.mp3) |  |
-| B3 | What exactly has changed? | ठीक-ठीक क्या बदला है? | [Listen](../public/audio/clerk/address_changed-again-hi.mp3) |  |
+| B3 | What exactly has changed? | असल में क्या बदला है? | [Listen](../public/audio/clerk/address_changed-again-hi.mp3) | Corrected on 25 December, and recorded again |
 | B4 | I need that in writing. Do you have a signed letter? | मुझे यह लिखकर चाहिए। क्या आपके पास हस्ताक्षर किया हुआ पत्र है? | [Listen](../public/audio/clerk/declaration-again-hi.mp3) |  |
 | B5 | Please tell me the name of the document. | कृपया दस्तावेज़ का नाम बताइए। | [Listen](../public/audio/clerk/id-again-hi.mp3) |  |
 | B6 | Which ID is it, and is the address on it current? | कौन-सा पहचान पत्र है, और क्या उस पर पता मौजूदा है? | [Listen](../public/audio/clerk/id_address-again-hi.mp3) |  |
@@ -406,9 +406,9 @@ None of these may say or suggest that a message is safe.
 
 ## Part 9: the privacy line, please check
 
-**In use, not reviewed yet.** P1 and P2 are on the start screen, under the English. P2 is also at the start of the voice practice.
+**In use.** P1 is approved, and P2 has the owner's corrections. Both are on the start screen, under the English. P2 is also at the start of the voice practice.
 
 | No. | English | Hindi | OK or correction |
 | --- | --- | --- | --- |
-| P1 | Your photo is sent to Sarvam's document reader, which may keep it for up to 45 days. Nipta's website doesn't keep a copy. | आपकी फ़ोटो पढ़ने के लिए Sarvam को भेजी जाती है, जो इसे 45 दिन तक रख सकता है। Nipta की वेबसाइट इसकी कॉपी नहीं रखती। |  |
-| P2 | Each phone gets a daily share. To count it, Nipta keeps a random ID in your browser, and scrambled codes made from that ID and your internet (IP) address. The codes are deleted after 24 hours. Nipta stores nothing else about you. | हर फ़ोन के लिए रोज़ की एक सीमा है। इसे गिनने के लिए Nipta आपके ब्राउज़र में एक रैंडम ID रखता है, और उस ID और आपके इंटरनेट (IP) पते से बने गुप्त कोड रखता है। ये कोड 24 घंटे बाद मिटा दिए जाते हैं। Nipta आपके बारे में और कुछ सेव नहीं करता। |  |
+| P1 | Your photo is sent to Sarvam's document reader, which may keep it for up to 45 days. Nipta's website doesn't keep a copy. | आपकी फ़ोटो पढ़ने के लिए Sarvam को भेजी जाती है, जो इसे 45 दिन तक रख सकता है। Nipta की वेबसाइट इसकी कॉपी नहीं रखती। | Approved |
+| P2 | Each phone gets a daily share. To count it, Nipta keeps a random ID in your browser, and scrambled codes made from that ID and your internet (IP) address. The codes are deleted after 24 hours. Nipta's website stores nothing else about you; what you type in your letter to the bank stays on your phone. | हर फ़ोन के लिए रोज़ की एक सीमा है। इसे गिनने के लिए Nipta आपके ब्राउज़र में एक रैंडम ID रखता है, और उस ID और आपके इंटरनेट (IP) पते से बने बदले हुए कोड, जिनसे आपका असली पता नहीं दिखता, रखता है। ये कोड 24 घंटे बाद मिटा दिए जाते हैं। Nipta की वेबसाइट आपके बारे में और कुछ सेव नहीं करती; बैंक के लिए अपने पत्र में आप जो लिखते हैं, वह आपके फ़ोन पर ही रहता है। | Corrected as the owner asked. **Please check the words “बैंक के लिए अपने पत्र में”:** they were added because answers typed in the practice do go to Sarvam |

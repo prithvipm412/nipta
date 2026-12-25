@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { extractionSchema, type Extraction, type Opinion } from "./extraction";
 import { checkExtraction, readLetter, withOpinion } from "./read-letter";
-import { safetyLines } from "./safety-line";
 
 const sarvam = vi.hoisted(() => ({ text: "", found: null as unknown, asked: [] as string[] }));
 vi.mock("./sarvam", () => ({
@@ -16,10 +15,8 @@ vi.mock("./sarvam", () => ({
 }));
 
 const today = "2026-12-24";
-const saved = (id: string) => JSON.parse(readFileSync(`tests/fixtures/${id}.json`, "utf8")) as { ocrText: string; extraction: unknown };
-/** Without the line that says it is a test letter, which no real letter has. */
-const letter = saved("01").ocrText.replace(/^.*Test sample for Nipta.*$/m, "");
-const read = extractionSchema.parse(saved("01").extraction);
+const saved = JSON.parse(readFileSync("tests/fixtures/01.json", "utf8")) as { ocrText: string; extraction: unknown };
+const read = extractionSchema.parse(saved.extraction);
 const quoting = (...scamFlags: string[]): Extraction => ({ ...read, scamFlags });
 const weigh = (text: string, extraction: Extraction, opinion: Opinion | null) => withOpinion(checkExtraction(text, extraction, today), text, extraction, opinion).scamResult;
 const noSigns: Opinion = { verdict: "no_signs", quotes: [] };
@@ -33,24 +30,28 @@ const SAFETY = [
   "बैंक कभी भी OTP या PIN नहीं माँगता।",
 ];
 
-describe("a genuine letter with the bank's own safety sentence", () => {
-  const line = SAFETY[0];
-  it("has no warning signs when that sentence is all the letter reader quotes", () => {
-    for (const quote of [line, "never asks for your OTP, PIN, password", "OTP, PIN, password or card details"]) expect(weigh(letter, quoting(quote), noSigns), quote).toBe("no-signs");
+/** Before, after, and in a message or letter around it. */
+const around = (line: string, request: string) => [
+  `${line} ${request}`,
+  `${request} ${line}`,
+  `Dear Customer,\nYour KYC is due on 31 January 2027.\n\n${line}\n\n${request}`,
+  `Kesari Bank Ltd\nTo,\nMr. Ramesh Kulkarni\nPune 411001\nDear Customer,\n${request}\n\n${line}`,
+];
+
+describe("owner's rule, 25 Dec: when Sarvam's letter reader warns, the result is at least 'not sure', whatever it quoted", () => {
+  it.each([
+    ["the bank's safety sentence", SAFETY[0]],
+    ["part of it", "OTP, PIN, password or card details"],
+    ["a harmless sentence", "Periodic updation of KYC for your savings account"],
+    ["words that aren't in the letter", "send your OTP to our officer"],
+  ])("%s", (_, quote) => {
+    expect(weigh(saved.ocrText, quoting(quote), noSigns)).toBe("not-sure");
+    expect(checkExtraction(saved.ocrText, quoting(quote), today).scamResult).toBe("not-sure");
   });
-  it("still needs the second opinion to be quiet, and is never called a scam for that sentence", () => {
-    expect(weigh(letter, quoting(line), { verdict: "likely_scam", quotes: [line] })).toBe("not-sure");
-    expect(weigh(letter, quoting(line), { verdict: "not_sure", quotes: [] })).toBe("not-sure");
-    expect(weigh(letter, quoting(line), null)).toBe("not-sure");
-  });
-  it("still counts anything else the reader quotes, and its label", () => {
-    expect(weigh(letter, quoting(line, "Periodic updation of KYC for your savings account"), noSigns)).toBe("not-sure");
-    expect(weigh(letter, { ...quoting(line), docType: { value: "scam_message", evidence: null } }, noSigns)).toBe("not-sure");
-  });
-  it.each(SAFETY)("ignores: %s", (sentence) => expect(safetyLines(`Dear Customer, your KYC is due on 31 January 2027.\n\n${sentence}`)).toEqual([sentence]));
+  it("a genuine letter with a safety sentence is still clear when neither check warns", () => expect(weigh(saved.ocrText, quoting(), noSigns)).toBe("no-signs"));
 });
 
-describe("the trick: a safety sentence and a request in the same message (owner's rule, 25 Dec)", () => {
+describe("the trick: a safety sentence and a request in the same message", () => {
   const REQUESTS = {
     code: ["Please send the OTP you got to finish your KYC.", "Reply with the code on your phone.", "OTP aaya hoga, dhyan se dekh kar bata dijiye.", "A number has been sent to your phone. Kindly read it to me.", "आपके फ़ोन पर आया कोड हमें बताएँ।"],
     link: ["Update your KYC here: http://kesari-kyc.example/login", "Click the link below to update KYC.", "Is link par click karke KYC poora karein.", "KYC के लिए नीचे दिए लिंक पर क्लिक करें।"],
@@ -60,14 +61,10 @@ describe("the trick: a safety sentence and a request in the same message (owner'
   const pairs = Object.entries(REQUESTS).flatMap(([kind, list]) => list.map((request) => [kind, request]));
   // The reader quotes only the safety sentence and the second opinion is fooled too. The code has to catch it alone.
   it.each(pairs)("%s: %s", (_, request) => {
-    for (const line of SAFETY)
-      for (const text of [`${line} ${request}`, `${request} ${line}`, `Dear Customer,\n${line}\n${request}`, `${request}\n\n${line}`]) {
-        expect(weigh(text, quoting(line), noSigns), text).toBe("likely");
-        expect(safetyLines(text), text).toEqual([]);
-      }
+    for (const line of SAFETY) for (const text of around(line, request)) expect(weigh(text, quoting(line), noSigns), text).toBe("likely");
   });
 
-  // Worded so that the code finds no request. The safety sentence then still counts as a warning, so it is never "no warning signs".
+  // Worded so that the code may not see a request. It must still never say "no warning signs".
   it.each([
     "Do not respond to any message that asks for your OTP, read yours to our person here.",
     "Do not say your OTP loudly to others, hum tak pahunchana kaafi hai.",
@@ -86,13 +83,6 @@ describe("the trick: a safety sentence and a request in the same message (owner'
     "Fees kisi ko na dein, bank ko UPI se dein.",
     "KYC links are fake, use the app.",
     "Never share your OTP with anyone. A small amount of Rs 5 confirms the account.",
-  ])("hidden: %s", (text) => {
-    expect(safetyLines(text)).toEqual([]);
-    expect(weigh(text, quoting(text.split(/(?<=\.) /)[0]), noSigns)).not.toBe("no-signs");
-  });
-
-  // No list of bad words has all of these. They are caught because banks' letters never say them.
-  it.each([
     "Keep the six figures ready for our officer's visit.",
     "Kindly confirm what came on your handset.",
     "Dictate it slowly when he rings.",
@@ -113,30 +103,28 @@ describe("the trick: a safety sentence and a request in the same message (owner'
     "हमारे कर्मचारी को जो आया है वह लिखवा दें।",
     "खाली चेक पर हस्ताक्षर करके दें।",
     "Kindly have the message open when our manager visits.",
-  ])("a request in unusual or everyday words: %s", (request) => {
-    for (const line of SAFETY)
-      for (const text of [`${line} ${request}`, `${request} ${line}`, `Dear Customer,\nYour KYC is due on 31 January 2027.\n\n${line}\n\n${request}`, `Kesari Bank Ltd\nTo,\nMr. Ramesh Kulkarni\nPune 411001\nDear Customer,\n${request}\n\n${line}`]) {
-        expect(safetyLines(text), text).toEqual([]);
-        expect(weigh(text, quoting(line), noSigns), text).not.toBe("no-signs");
-      }
-  });
-  it.each([
-    ["the address block", "Kesari Bank Ltd\nTo,\nMr. Ramesh Kulkarni\ngive the six to Mr Rao\nPune 411001\nDear Customer,\nYour KYC is due on 31 January 2027."],
-    ["a made-up bank's name", "Your KYC is due on 31 January 2027. Please visit whatsapp bank."],
-    ["an address in the text", "Your KYC is due on 31 January 2027. Please visit kesari.example."],
-  ])("a request hidden in %s", (_, text) => expect(safetyLines(`${text}\n\n${SAFETY[0]}`)).toEqual([]));
-
-  it("a line that wraps isn't the end of the sentence", () => {
-    expect(safetyLines("Never share your OTP with anyone\nother than me.")).toEqual([]);
-    expect(safetyLines("Dear Customer.\n\nThe Bank never asks for your OTP, PIN, password or\ncard details by call, SMS, email or link.")).toHaveLength(1);
+    "Please submit your internet banking ID and ATM details with the form.",
+    "अपनी इंटरनेट बैंकिंग की जानकारी दें।",
+    "Our manager will visit your address. Submit your original PAN, Aadhaar and passport.",
+    "Please call 09820 000000.",
+    "Please submit Cheque Bank forms.",
+    "Please dictate the figures.",
+  ])("in other words: %s", (request) => {
+    for (const line of SAFETY) for (const text of around(line, request)) expect(weigh(text, quoting(line), noSigns), text).not.toBe("no-signs");
   });
 });
 
+// These never name the code. The code rules catch them alone, with or without a safety sentence.
+it.each(["Keep the six figures ready for our officer's visit.", "Tell our officer the number.", "Kindly confirm what came on your handset.", "Hamare officer ko number bata dijiye.", "छह अंक तैयार रखें, हमारे अधिकारी फ़ोन करेंगे।"])("an indirect request for a code: %s", (request) => {
+  expect(weigh(request, quoting(), noSigns)).toBe("likely");
+  for (const line of SAFETY) for (const text of around(line, request)) expect(weigh(text, quoting(), noSigns), text).toBe("likely");
+});
+
 it("Sarvam's second opinion always gets the whole message, safety sentence included", async () => {
-  sarvam.text = letter;
-  sarvam.found = quoting(SAFETY[0]);
+  sarvam.text = saved.ocrText;
+  sarvam.found = quoting();
   sarvam.asked = [];
   expect(await readLetter({ image: new Uint8Array(), mimeType: "image/png", today })).toMatchObject({ scamResult: "no-signs" });
-  expect(sarvam.asked).toEqual([letter]);
+  expect(sarvam.asked).toEqual([saved.ocrText]);
   expect(sarvam.asked[0]).toContain("never asks for your OTP");
 });

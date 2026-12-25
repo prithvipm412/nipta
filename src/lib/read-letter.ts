@@ -3,7 +3,6 @@ import { isKycType, type DocType } from "./doc-types";
 import type { Extraction, Opinion } from "./extraction";
 import type { Visitor } from "./daily-limits";
 import { countPhoto, extractFields, readText, secondOpinion } from "./sarvam";
-import { safetyLines } from "./safety-line";
 import { findScamFlags } from "./scam-check";
 
 /** There is no "safe". The most the app ever says is that it found no warning signs. */
@@ -176,12 +175,8 @@ function scamReading(scamFlags: string[]): Reading {
 /** The model's quotes that really are in the message, word for word. They count even when they look like advice: "tell nobody the OTP except me". */
 const exactWords = (letter: string, quotes: string[]) => quotes.filter((quote) => quote.trim().length > 3 && isInLetter(letter, quote)).map((quote) => quote.replace(/\s+/g, " ").trim());
 
-/** The letter reader's warnings. Quoting nothing but the bank's own safety sentence isn't one. The second opinion's quotes are never filtered. */
-function readerQuotes(letter: string, found: Extraction): string[] {
-  const quotes = exactWords(letter, found.scamFlags);
-  const safety = quotes.length ? safetyLines(letter) : [];
-  return safety.length ? quotes.filter((quote) => !safety.some((line) => isInLetter(line, quote))) : quotes;
-}
+/** Whether the letter reader warned at all. Whatever it quoted, even the bank's own safety sentence or words that aren't there, the app then never says "no warning signs" (owner's rule, 25 Dec). */
+const readerWarned = (found: Extraction) => found.docType.value === "scam_message" || found.scamFlags.some((flag) => flag.trim() !== "");
 
 function says(quotes: string[]): Reading {
   const different = quotes.filter((quote, i) => !quotes.some((other, j) => (j < i ? other.includes(quote) : j > i && other !== quote && other.includes(quote))));
@@ -193,13 +188,13 @@ function says(quotes: string[]): Reading {
  * - A warning from the code rules is final.
  * - Sarvam reads the letter and also gives a second opinion. Both must warn, with words that really are in the message, before the app says "likely a scam".
  * - If only one of them warns, or either has no clear answer, the result is "not sure". It is never "no warning signs".
- * - The bank's own safety sentence isn't a warning, unless the rest of the message asks for something. See safety-line.ts.
  */
 export function withOpinion(reading: Reading, letter: string, found: Extraction, opinion: Opinion | null): Reading {
   if (reading.scamResult === "likely") return reading;
-  const fromReader = readerQuotes(letter, found);
+  if (!readerWarned(found) && opinion?.verdict === "no_signs") return reading;
+  // Only exact words, or its label, count towards "likely a scam".
+  const fromReader = exactWords(letter, found.scamFlags);
   const readerWarns = fromReader.length > 0 || found.docType.value === "scam_message";
-  if (!readerWarns && opinion?.verdict === "no_signs") return reading;
   const quotes = [...fromReader, ...exactWords(letter, opinion?.quotes ?? [])];
   // With no second opinion at all there is nothing to disagree with, so the letter reader's exact words are enough.
   const agreed = opinion ? readerWarns && opinion.verdict === "likely_scam" : fromReader.length > 0;
@@ -212,7 +207,7 @@ export function checkExtraction(letter: string, found: Extraction, today: string
   if (scamFlags.length) return scamReading(scamFlags);
 
   // The model's own warnings are weighed in withOpinion. Here they only stop the app from saying "no warning signs".
-  const readerWarns = found.docType.value === "scam_message" || readerQuotes(letter, found).length > 0;
+  const readerWarns = readerWarned(found);
   const docType = !readerWarns && wordsInLetter(letter, found.docType.evidence) ? found.docType.value : null;
   const noticeDate = dateInLetter(letter, found.noticeDate.evidence, parseDate)?.date ?? null;
   const due = dateInLetter(letter, found.deadline.evidence, (words) => parseDeadline(words, noticeDate));

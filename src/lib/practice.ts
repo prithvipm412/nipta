@@ -57,13 +57,13 @@ const WORDING = {
   },
   address_changed: {
     ask: { en: "Have any of your details changed, like your name or address?", hi: "क्या आपकी कोई जानकारी बदली है, जैसे नाम या पता?" },
-    again: { en: "What exactly has changed?", hi: "ठीक-ठीक क्या बदला है?" },
+    again: { en: "What exactly has changed?", hi: "असल में क्या बदला है?" },
     good: { en: "Say that only your address has changed.", hi: "बताएँ कि सिर्फ़ आपका पता बदला है।" },
     said: { en: "that only your address has changed", hi: "कि सिर्फ़ पता बदला है" },
   },
   other_changed: {
     ask: { en: "Have any of your details changed, like your name or address?", hi: "क्या आपकी कोई जानकारी बदली है, जैसे नाम या पता?" },
-    again: { en: "What exactly has changed?", hi: "ठीक-ठीक क्या बदला है?" },
+    again: { en: "What exactly has changed?", hi: "असल में क्या बदला है?" },
     good: { en: "Say exactly what has changed.", hi: "साफ़ बताएँ कि क्या बदला है।" },
     said: { en: "what has changed", hi: "कि क्या बदला है" },
   },

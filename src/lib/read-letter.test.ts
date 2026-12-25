@@ -179,8 +179,8 @@ describe("when the model slips while copying the letter", () => {
 
 describe("putting the three checks together", () => {
   // The code rules find nothing in this one, so it is up to Sarvam's two answers.
-  const trick = "Your KYC is on hold, please help us finish it by telling what you see on your phone.";
-  const words = "telling what you see on your phone";
+  const trick = "Your KYC is on hold. A friend of the bank will sit with you and do the rest from your side.";
+  const words = "do the rest from your side";
   const reader = (scamFlags: string[], label = false) => ({ ...found, scamFlags, docType: label ? { value: "scam_message" as const, evidence: null } : found.docType });
   const weigh = (text: string, extraction: typeof found, opinion: Parameters<typeof withOpinion>[3]) => withOpinion(checkExtraction(text, extraction, today), text, extraction, opinion);
   const likely = { verdict: "likely_scam" as const, quotes: [words] };
@@ -194,7 +194,9 @@ describe("putting the three checks together", () => {
     ["both warn, but neither has exact words", reader(["send your OTP"], true), { ...likely, quotes: ["send your OTP"] }, "not-sure"],
     ["the reader warns with exact words, the second opinion sees nothing", reader([words]), noSigns, "not-sure"],
     ["the reader only has a label, the second opinion sees nothing", reader([], true), noSigns, "not-sure"],
-    ["the reader made up its words, the second opinion sees nothing", reader(["send your OTP"]), noSigns, "no-signs"],
+    ["the reader made up its words, the second opinion sees nothing", reader(["send your OTP"]), noSigns, "not-sure"],
+    ["the reader made up its words, the second opinion warns", reader(["send your OTP"]), likely, "not-sure"],
+    ["the reader quotes nothing at all, both see nothing", reader(["", " "]), noSigns, "no-signs"],
     ["the reader sees nothing, the second opinion warns", reader([]), likely, "not-sure"],
     ["the second opinion isn't sure", reader([]), notSure, "not-sure"],
     ["the reader warns and the second opinion isn't sure", reader([words]), notSure, "not-sure"],
