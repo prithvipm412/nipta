@@ -6,13 +6,16 @@ import { isKycType, KYC_TYPES, type KycType } from "@/lib/doc-types";
 import type { PhotoProblem } from "@/lib/photo-check";
 import type { Reading } from "@/lib/read-letter";
 import { safeConsequence, type Facts } from "@/lib/facts";
+import { newTaskId, sameLetter, type Task } from "@/lib/tasks";
 import { NextSteps, NO_PROGRESS, type NextScreen, type Progress } from "./next-steps";
 import { preparePhoto } from "./prepare-photo";
 import { phoneHeader } from "./phone-id";
 import { COUNT_NOTE } from "./privacy";
 import { ScamResultNote } from "./scam-result";
 import { card, input, primary, secondary } from "./styles";
+import { TaskList, TaskScreen } from "./tasks";
 import { useScreens } from "./use-screens";
+import { useTasks } from "./use-tasks";
 
 /** What the user sees and can correct on the confirm screen. */
 type Fields = { sender: string; deadline: string; docType: KycType | ""; holders: string; editing: boolean };
@@ -26,7 +29,8 @@ type Step =
   | { name: "not-sure"; reading: Reading }
   | { name: "not-kyc"; reading: Reading }
   | { name: "confirm"; reading: Reading; fields: Fields }
-  | { name: "next"; screen: NextScreen; facts: Facts; names: string[]; explanationId: string | null };
+  | { name: "next"; screen: NextScreen; facts: Facts; names: string[]; explanationId: string | null }
+  | { name: "task"; id: string };
 
 const START: Step = { name: "start" };
 
@@ -56,9 +60,13 @@ function daysLeftText(deadline: string): string {
 }
 
 export function LetterFlow() {
-  const { screen: step, at, hasNext, open, swap, back, forward, home } = useScreens<Step>(START);
+  const { screen, at, next, open, swap, back, forward, home } = useScreens<Step>(START);
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
   const [progress, setProgress] = useState<Progress>(NO_PROGRESS);
+  const { tasks, kept, save, remove } = useTasks();
+  const taskWith = (id: string | null) => tasks.find((task) => task.id === id);
+  // A task deleted in another tab leaves only the first screen to show.
+  const step = screen.name === "task" && !taskWith(screen.id) ? START : screen;
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -126,6 +134,23 @@ export function LetterFlow() {
     home();
   }
 
+  /** Saves the letter as a task, unless it already is one, and shows it. */
+  function openTask({ sender, docType, deadline, isJoint }: Facts, names: string[]) {
+    const { language, planCase } = progress;
+    const known = taskWith(progress.taskId) ?? sameLetter(tasks, { sender, docType, deadline });
+    const task: Task = known ? { ...known, planCase, language } : { id: newTaskId(), status: "todo", sender, docType, deadline, isJoint, planCase, language };
+    save(task);
+    setProgress((now) => ({ ...now, taskId: task.id, names }));
+    open({ name: "task", id: task.id });
+  }
+
+  /** From a task back to its steps. What was typed for this letter is still there if the page hasn't been closed. */
+  function openSteps({ id, sender, docType, deadline, isJoint, planCase, language }: Task) {
+    const progressNow = progress.taskId === id ? progress : NO_PROGRESS;
+    setProgress({ ...progressNow, taskId: id, planCase, language });
+    open({ name: "next", screen: "plan", facts: { sender, docType, deadline, isJoint, consequence: null }, names: progressNow.names, explanationId: null });
+  }
+
   const title = (text: string) => (
     <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">
       {text}
@@ -141,10 +166,11 @@ export function LetterFlow() {
     case "start":
       return (
         <div className="space-y-4">
+          <TaskList tasks={tasks} onOpen={({ id }) => open({ name: "task", id })} />
           <p className="text-lg">Got a KYC letter from your bank? Take a photo of the whole letter, and check what it asks and by when.</p>
           <PhotoButtons onChoose={choose} />
           {sampleButton}
-          {hasNext && (
+          {next && next.name !== "task" && (
             <button type="button" className={secondary} onClick={forward}>
               Go back to your letter
             </button>
@@ -253,19 +279,23 @@ export function LetterFlow() {
             reading={step.reading}
             fields={step.fields}
             onFields={(change) => swap(step, { ...step, fields: { ...step.fields, ...change } })}
-            onConfirm={(facts, names) =>
+            onConfirm={(facts, names) => {
+              const known = taskWith(progress.taskId);
+              if (known) save({ ...known, sender: facts.sender, docType: facts.docType, deadline: facts.deadline, isJoint: facts.isJoint });
               // The ID stands for the bank's name as the app read it. If the user typed another name, the phone's own voice reads it.
-              open({ name: "next", screen: "explain", facts, names, explanationId: facts.sender === step.reading.sender ? (step.reading.explanationId ?? null) : null })
-            }
+              open({ name: "next", screen: "explain", facts, names, explanationId: facts.sender === step.reading.sender ? (step.reading.explanationId ?? null) : null });
+            }}
             onRetake={startAgain}
           />
         </div>
       );
 
-    case "next":
+    case "next": {
+      const saved = taskWith(progress.taskId);
       return (
         <NextSteps
-          facts={step.facts}
+          // The last date may have been changed on the task's own screen.
+          facts={saved ? { ...step.facts, deadline: saved.deadline } : step.facts}
           names={step.names}
           explanationId={step.explanationId}
           screen={step.screen}
@@ -273,9 +303,37 @@ export function LetterFlow() {
           onBack={back}
           progress={progress}
           onProgress={(change) => setProgress((now) => ({ ...now, ...change }))}
+          isTask={saved !== undefined}
+          onTask={() => openTask(step.facts, step.names)}
           onStartAgain={startAgain}
         />
       );
+    }
+
+    case "task": {
+      const task = taskWith(step.id);
+      return (
+        task && (
+          <TaskScreen
+            key={task.id}
+            task={task}
+            kept={kept}
+            title={title}
+            onChange={(change) => {
+              save({ ...task, ...change });
+              if (change.language && progress.taskId === task.id) setProgress({ ...progress, language: change.language });
+            }}
+            onDelete={() => {
+              remove(task.id);
+              startAgain();
+            }}
+            onSteps={() => openSteps(task)}
+            onBack={back}
+            onStartAgain={startAgain}
+          />
+        )
+      );
+    }
   }
 }
 

@@ -1,0 +1,205 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { daysBetween, formatDate, todayInIndia } from "@/lib/dates";
+import { followUp, inOrder, STATUSES, taskName, type Status, type Task } from "@/lib/tasks";
+import { CalendarLink } from "./calendar-link";
+import { DueDate } from "./due-date";
+import { LanguageToggle } from "./language-toggle";
+import { card, input, primary, secondary } from "./styles";
+
+const TEXT = {
+  en: {
+    title: "Your task",
+    next: "Your next step",
+    happened: "Where are you with it?",
+    status: { todo: "Not done yet", given: "I gave it to the bank", asked: "The bank wants something more", done: "The bank says it's done" } satisfies Record<Status, string>,
+    noDate: "Not known",
+    enterDate: "Enter the last date from your letter. If it isn't there, ask your branch.",
+    dateLabel: "Last date",
+    saveDate: "Save this date",
+    changeDate: "Change the date",
+    dateChanged: "If the old date is already in your calendar, delete it there and add this one.",
+    steps: "See the steps and write the letter",
+    kept: "This list is kept only in this phone's browser. It has the bank's name, what it asks for, the last date and how far you've got. It doesn't have your photo, your name or the letter's own words. The browser may clear the list if you don't open Nipta for a week or more, so put the date in your calendar too.",
+    notKept: "This browser couldn't save your list. It will be gone when you close this page, so put the date in your calendar.",
+    remove: "Delete this task",
+    sure: "Delete it from this phone?",
+    yes: "Yes, delete",
+    no: "No, keep it",
+    back: "Back",
+    again: "Check another letter",
+  },
+  hi: {
+    title: "आपका काम",
+    next: "आपका अगला कदम",
+    happened: "काम कहाँ तक पहुँचा?",
+    status: { todo: "अभी नहीं किया", given: "मैंने बैंक को दे दिया", asked: "बैंक को कुछ और चाहिए", done: "बैंक ने कहा कि काम हो गया" } satisfies Record<Status, string>,
+    noDate: "पता नहीं",
+    enterDate: "अपने पत्र से आख़िरी तारीख़ भरें। अगर पत्र में नहीं है, तो अपनी शाखा से पूछें।",
+    dateLabel: "आख़िरी तारीख़",
+    saveDate: "यह तारीख़ सेव करें",
+    changeDate: "तारीख़ बदलें",
+    dateChanged: "अगर पुरानी तारीख़ आपके कैलेंडर में है, तो उसे वहाँ से हटाएँ और यह तारीख़ जोड़ें।",
+    steps: "कदम देखें और पत्र लिखें",
+    kept: "यह सूची सिर्फ़ इसी फ़ोन के ब्राउज़र में रहती है। इसमें बैंक का नाम, बैंक क्या चाहता है, आख़िरी तारीख़ और काम कहाँ तक पहुँचा, यही रहता है। इसमें आपकी फ़ोटो, आपका नाम या पत्र के शब्द नहीं रहते। अगर आप एक हफ़्ते या उससे ज़्यादा समय तक Nipta न खोलें, तो ब्राउज़र यह सूची मिटा सकता है। इसलिए तारीख़ अपने कैलेंडर में भी जोड़ लें।",
+    notKept: "यह ब्राउज़र आपकी सूची सेव नहीं कर पाया। यह पेज बंद करने पर सूची मिट जाएगी, इसलिए तारीख़ अपने कैलेंडर में जोड़ लें।",
+    remove: "यह काम सूची से हटाएँ",
+    sure: "इसे इस फ़ोन से हटा दें?",
+    yes: "हाँ, हटाएँ",
+    no: "नहीं, रहने दें",
+    back: "वापस",
+    again: "दूसरा पत्र जाँचें",
+  },
+};
+
+/** The list on the first screen. Each task is in the language it was last read in. */
+export function TaskList({ tasks, onOpen }: { tasks: Task[]; onOpen: (task: Task) => void }) {
+  if (!tasks.length) return null;
+  const today = todayInIndia();
+  return (
+    <section className="space-y-3" aria-labelledby="tasks">
+      <h2 id="tasks" className="text-xl font-bold">
+        Your tasks <span lang="hi">/ आपके काम</span>
+      </h2>
+      <ul className="space-y-3">
+        {inOrder(tasks).map((task) => {
+          const t = TEXT[task.language];
+          const late = task.status !== "done" && task.deadline !== null && daysBetween(today, task.deadline) < 0;
+          return (
+            <li key={task.id}>
+              <button type="button" lang={task.language} onClick={() => onOpen(task)} className={`${card} block w-full cursor-pointer text-left ${task.status === "done" ? "text-muted" : ""}`}>
+                <span className="block break-words text-lg font-semibold">{taskName(task, task.language)}</span>
+                <span className="block break-words text-muted">{task.sender}</span>
+                <span className={`mt-1 block font-semibold ${late ? "text-warn" : ""}`}>
+                  {t.dateLabel}: {task.deadline ? formatDate(task.deadline, task.language) : t.noDate}
+                </span>
+                <span className="block text-brand">{t.status[task.status]}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+export function TaskScreen({
+  task,
+  kept,
+  title,
+  onChange,
+  onDelete,
+  onSteps,
+  onBack,
+  onStartAgain,
+}: {
+  task: Task;
+  /** False when this browser couldn't save the list. */
+  kept: boolean;
+  title: (text: string) => ReactNode;
+  onChange: (change: Partial<Pick<Task, "status" | "deadline" | "language">>) => void;
+  onDelete: () => void;
+  onSteps: () => void;
+  onBack: () => void;
+  onStartAgain: () => void;
+}) {
+  const { language, status, deadline } = task;
+  const t = TEXT[language];
+  const [editing, setEditing] = useState(false);
+  const [changed, setChanged] = useState(false);
+  const [sure, setSure] = useState(false);
+  const open = status !== "done";
+
+  return (
+    <div className="space-y-4" lang={language}>
+      <LanguageToggle language={language} onLanguage={(next) => onChange({ language: next })} />
+      {title(t.title)}
+      <div className={`${card} text-lg`}>
+        <p className="break-words font-semibold">{taskName(task, language)}</p>
+        <p className="break-words text-muted">{task.sender}</p>
+      </div>
+
+      {open && deadline && <DueDate deadline={deadline} language={language} />}
+      {open && (!deadline || editing) && (
+        <form
+          className={`${card} space-y-3`}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const date = String(new FormData(event.currentTarget).get("date") ?? "");
+            if (!date) return;
+            setChanged(deadline !== null && date !== deadline);
+            setEditing(false);
+            onChange({ deadline: date });
+          }}
+        >
+          <p className="font-semibold">{t.enterDate}</p>
+          <label className="block text-sm font-semibold text-muted">
+            {t.dateLabel}
+            <input type="date" name="date" required min="2020-01-01" max="2099-12-31" defaultValue={deadline ?? ""} className={`${input} text-ink`} />
+          </label>
+          <button type="submit" className={secondary}>
+            {t.saveDate}
+          </button>
+        </form>
+      )}
+      {open && deadline && !editing && (
+        <>
+          <CalendarLink task={task} />
+          {changed && <p role="status">{t.dateChanged}</p>}
+          <button type="button" className={secondary} onClick={() => setEditing(true)}>
+            {t.changeDate}
+          </button>
+        </>
+      )}
+
+      <section className={`${card} space-y-2 text-lg`} aria-live="polite">
+        <h3 className="font-bold">{t.next}</h3>
+        {followUp(task).map((line) => (
+          <p key={line.en}>{line[language]}</p>
+        ))}
+      </section>
+
+      <fieldset className="space-y-2">
+        <legend className="mb-2 text-lg font-bold">{t.happened}</legend>
+        {STATUSES.map((option) => (
+          <label key={option} className={`${card} flex cursor-pointer items-center gap-3 text-lg ${status === option ? "border-brand font-semibold" : ""}`}>
+            <input type="radio" name="status" className="size-5 accent-brand" checked={status === option} onChange={() => onChange({ status: option })} />
+            {t.status[option]}
+          </label>
+        ))}
+      </fieldset>
+
+      {open && (
+        <button type="button" className={secondary} onClick={onSteps}>
+          {t.steps}
+        </button>
+      )}
+      <button type="button" className={secondary} onClick={onStartAgain}>
+        {t.again}
+      </button>
+      <button type="button" className={secondary} onClick={onBack}>
+        {t.back}
+      </button>
+
+      <p className={kept ? "text-sm text-muted" : "font-semibold text-warn"} role={kept ? undefined : "alert"}>
+        {kept ? t.kept : t.notKept}
+      </p>
+      {sure ? (
+        <div className={`${card} space-y-3`}>
+          <p className="font-semibold">{t.sure}</p>
+          <button type="button" className={primary} onClick={onDelete}>
+            {t.yes}
+          </button>
+          <button type="button" className={secondary} onClick={() => setSure(false)}>
+            {t.no}
+          </button>
+        </div>
+      ) : (
+        <button type="button" className="w-full py-3 font-semibold text-muted" onClick={() => setSure(true)}>
+          {t.remove}
+        </button>
+      )}
+    </div>
+  );
+}

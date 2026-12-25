@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { daysBetween, formatDate, todayInIndia } from "@/lib/dates";
 import { explain } from "@/lib/explain";
 import type { Facts, Language } from "@/lib/facts";
 import { needsCase, PLAN_CASES, planFor, type Line, type PlanCase } from "@/lib/rules";
 import { draftKind, type DraftDetails } from "@/lib/draft";
 import { DraftLetter } from "./draft-letter";
+import { DueDate } from "./due-date";
+import { LanguageToggle } from "./language-toggle";
 import { NEW_PRACTICE, Practice, type PracticeState } from "./practice";
 import { phoneHeader } from "./phone-id";
 import { playClip } from "./play-clip";
@@ -22,11 +23,6 @@ const TEXT = {
     toPlan: "What do I need to do?",
     caseTitle: "Has anything changed since you last gave your KYC details?",
     planTitle: "What to do",
-    by: "Do this by",
-    unknownDate: "We don't know the last date. Ask your branch.",
-    passed: "The last date has passed. Contact your branch now.",
-    today: "Today is the last day.",
-    daysLeft: (n: number) => (n === 1 ? "1 day left" : `${n} days left`),
     documents: "What you need",
     ids: "Any one of these IDs",
     goodToKnow: "Good to know",
@@ -34,6 +30,8 @@ const TEXT = {
     source: "These steps follow RBI's KYC rules. Your bank's letter and branch have the final word.",
     toDraft: "Write the letter to my bank",
     toPractice: "Practise the bank visit",
+    toTasks: "Save to my tasks",
+    seeTask: "See my task",
     back: "Back",
     again: "Check another letter",
   },
@@ -46,11 +44,6 @@ const TEXT = {
     toPlan: "मुझे क्या करना है?",
     caseTitle: "पिछली बार KYC जानकारी देने के बाद क्या कुछ बदला है?",
     planTitle: "क्या करना है",
-    by: "आख़िरी तारीख़",
-    unknownDate: "हमें आख़िरी तारीख़ नहीं पता। अपनी शाखा से पूछें।",
-    passed: "आख़िरी तारीख़ निकल चुकी है। अपनी शाखा से अभी संपर्क करें।",
-    today: "आज आख़िरी दिन है।",
-    daysLeft: (n: number) => `${n} दिन बाकी`,
     documents: "आपको क्या चाहिए",
     ids: "इनमें से कोई एक पहचान पत्र",
     goodToKnow: "ध्यान रखें",
@@ -58,6 +51,8 @@ const TEXT = {
     source: "ये कदम RBI के KYC नियमों पर आधारित हैं। आख़िरी फ़ैसला आपके बैंक के पत्र और शाखा का है।",
     toDraft: "बैंक के लिए पत्र लिखें",
     toPractice: "बैंक जाने का अभ्यास करें",
+    toTasks: "मेरे कामों में जोड़ें",
+    seeTask: "मेरा काम देखें",
     back: "वापस",
     again: "दूसरा पत्र जाँचें",
   },
@@ -66,8 +61,17 @@ const TEXT = {
 export type NextScreen = "explain" | "case" | "plan" | "draft" | "practice";
 
 /** What the user has chosen, typed and practised for this letter. Only in memory: it goes when the page closes or another letter is started. */
-export type Progress = { language: Language; planCase: PlanCase | null; typed: Partial<DraftDetails>; practice: PracticeState; clips: Record<string, string> };
-export const NO_PROGRESS: Progress = { language: "en", planCase: null, typed: {}, practice: NEW_PRACTICE, clips: {} };
+export type Progress = {
+  /** The task this letter was saved as, if it was, and the account holders. Their names aren't part of the task. */
+  taskId: string | null;
+  names: string[];
+  language: Language;
+  planCase: PlanCase | null;
+  typed: Partial<DraftDetails>;
+  practice: PracticeState;
+  clips: Record<string, string>;
+};
+export const NO_PROGRESS: Progress = { taskId: null, names: [], language: "en", planCase: null, typed: {}, practice: NEW_PRACTICE, clips: {} };
 
 export function NextSteps({
   facts,
@@ -78,6 +82,8 @@ export function NextSteps({
   onBack,
   progress: { language, planCase, typed, practice, clips },
   onProgress,
+  isTask,
+  onTask,
   onStartAgain,
 }: {
   facts: Facts;
@@ -89,6 +95,10 @@ export function NextSteps({
   onBack: () => void;
   progress: Progress;
   onProgress: (change: Partial<Progress>) => void;
+  /** This letter is in the task list already. */
+  isTask: boolean;
+  /** Saves this letter to the task list, or opens it there. */
+  onTask: () => void;
   onStartAgain: () => void;
 }) {
   const details: DraftDetails = { name: names[0] ?? "", last4: "", address: "", change: "", id: null, pan: null, ...typed };
@@ -107,6 +117,12 @@ export function NextSteps({
     <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">
       {text}
     </h2>
+  );
+
+  const taskButton = (
+    <button type="button" className={secondary} onClick={onTask}>
+      {isTask ? t.seeTask : t.toTasks}
+    </button>
   );
 
   let body: ReactNode;
@@ -165,6 +181,7 @@ export function NextSteps({
         <button type="button" className={secondary} onClick={() => onOpen("practice")}>
           {t.toPractice}
         </button>
+        {taskButton}
         <button type="button" className={secondary} onClick={onBack}>
           {t.back}
         </button>
@@ -209,6 +226,7 @@ export function NextSteps({
         <button type="button" className={secondary} onClick={() => onOpen("practice")}>
           {t.toPractice}
         </button>
+        {taskButton}
         <button type="button" className={secondary} onClick={onBack}>
           {t.back}
         </button>
@@ -221,34 +239,8 @@ export function NextSteps({
 
   return (
     <div className="space-y-4" lang={language}>
-      <div className="flex gap-2" role="group" aria-label="Language / भाषा">
-        {(["en", "hi"] as const).map((option) => (
-          <button
-            key={option}
-            type="button"
-            lang={option}
-            aria-pressed={language === option}
-            onClick={() => onProgress({ language: option })}
-            className={`flex-1 rounded-lg border border-brand px-3 py-3 font-semibold ${language === option ? "bg-brand text-white" : "text-brand"}`}
-          >
-            {option === "en" ? "English" : "हिंदी"}
-          </button>
-        ))}
-      </div>
+      <LanguageToggle language={language} onLanguage={(next) => onProgress({ language: next })} />
       {body}
-    </div>
-  );
-}
-
-function DueDate({ deadline, language }: { deadline: string | null; language: Language }) {
-  const t = TEXT[language];
-  if (!deadline) return <p className={`${card} text-lg font-semibold text-warn`}>{t.unknownDate}</p>;
-  const days = daysBetween(todayInIndia(), deadline);
-  return (
-    <div className={card}>
-      <p className="text-sm font-semibold text-muted">{t.by}</p>
-      <p className="text-xl font-bold">{formatDate(deadline, language)}</p>
-      <p className="font-semibold text-warn">{days < 0 ? t.passed : days === 0 ? t.today : t.daysLeft(days)}</p>
     </div>
   );
 }

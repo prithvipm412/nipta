@@ -34,6 +34,12 @@ export const IDS: Line[] = [
 const ONE_ID: Line = { rule: "R6", en: "One ID from the list below", hi: "नीचे दी गई सूची में से कोई एक पहचान पत्र" };
 const pan = (rule: RuleId): Line => ({ rule, en: "PAN card, or Form 60 if you don't have a PAN", hi: "PAN कार्ड, या PAN न हो तो फ़ॉर्म 60" });
 
+export const ADDRESS_CHECK: Line = {
+  rule: "R4",
+  en: "The bank will then confirm the new address. It may send a letter there, so watch for it.",
+  hi: "इसके बाद बैंक नए पते की पुष्टि करेगा। बैंक वहाँ पत्र भेज सकता है, इसलिए ध्यान रखें।",
+};
+
 const PLANS: Record<PlanCase | "pan_missing" | "deemed_ovd_followup" | "minor_to_major", Omit<Plan, "notes"> & { notes?: Line[] }> = {
   no_change: {
     steps: [
@@ -60,11 +66,7 @@ const PLANS: Record<PlanCase | "pan_missing" | "deemed_ovd_followup" | "minor_to
         hi: "तय करें कि बैंक को कैसे बताना है: रजिस्टर्ड मोबाइल नंबर या ईमेल, ATM, इंटरनेट या मोबाइल बैंकिंग, या शाखा में हस्ताक्षर किया हुआ पत्र। आपका बैंक इनमें से क्या मानता है, यह पत्र में देखें।",
       },
       { rule: "R4", en: "Give a self-declaration with your new address.", hi: "अपने नए पते के साथ स्व-घोषणा दें।" },
-      {
-        rule: "R4",
-        en: "The bank will then confirm the new address. It may send a letter there, so watch for it.",
-        hi: "इसके बाद बैंक नए पते की पुष्टि करेगा। बैंक वहाँ पत्र भेज सकता है, इसलिए ध्यान रखें।",
-      },
+      ADDRESS_CHECK,
     ],
     documents: [],
     ids: [],
@@ -134,7 +136,7 @@ const PLANS: Record<PlanCase | "pan_missing" | "deemed_ovd_followup" | "minor_to
   },
 };
 
-const JOINT: Line = {
+export const JOINT: Line = {
   rule: "R11",
   en: "This is a joint account. Every account holder must do all of this.",
   hi: "यह संयुक्त खाता है। हर खाताधारक को यह सब करना होगा।",

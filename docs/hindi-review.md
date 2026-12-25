@@ -2,7 +2,7 @@
 
 For a fluent Hindi reader. Please check that each line means the same as the English, sounds natural and polite, and has no spelling mistakes. Write any correction in the last column.
 
-**Reviewed by the owner on 25 December 2026.** Every correction is in the app, and those rows say "Corrected". A row without a note had no correction. Part 8 was added later and was approved the same day. Part 9 was approved the same day too.
+**Reviewed by the owner on 25 December 2026.** Every correction is in the app, and those rows say "Corrected". A row without a note had no correction. Part 8 was added later and was approved the same day. Part 9 was approved the same day too. **Part 10 is new and still needs your check.**
 
 Everything here is in use. KYC, PAN, ID, RBI and SMS stay in English letters on purpose.
 
@@ -412,3 +412,73 @@ None of these may say or suggest that a message is safe.
 | --- | --- | --- | --- |
 | P1 | Your photo is sent to Sarvam's document reader, which may keep it for up to 45 days. Nipta's website doesn't keep a copy. | आपकी फ़ोटो पढ़ने के लिए Sarvam को भेजी जाती है, जो इसे 45 दिन तक रख सकता है। Nipta की वेबसाइट इसकी कॉपी नहीं रखती। | Approved |
 | P2 | Each phone gets a daily share. To count it, Nipta keeps a random ID in your browser, and scrambled codes made from that ID and your internet (IP) address. The codes are deleted after 24 hours. Nipta's website stores nothing else about you; what you type in your letter to the bank stays on your phone. | हर फ़ोन के लिए रोज़ की एक सीमा है। इसे गिनने के लिए Nipta आपके ब्राउज़र में एक रैंडम ID रखता है, और उस ID और आपके इंटरनेट (IP) पते से बने बदले हुए कोड, जिनसे आपका असली पता नहीं दिखता, रखता है। ये कोड 24 घंटे बाद मिटा दिए जाते हैं। Nipta की वेबसाइट आपके बारे में और कुछ सेव नहीं करती; बैंक के लिए अपने पत्र में आप जो लिखते हैं, वह आपके फ़ोन पर ही रहता है। | Corrected, and approved with the added words “बैंक के लिए अपने पत्र में” |
+
+## Part 10: the task list and the calendar file, please check
+
+**New on 25 December, in use, not yet reviewed.** These are the new lines for step 7. Lines already approved in other parts, such as "37 दिन बाकी" or the joint-account reminder, are used again and aren't repeated here.
+
+### On the steps and letter screens
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| T1 | Save to my tasks | मेरे कामों में जोड़ें |  |
+| T2 | See my task | मेरा काम देखें |  |
+
+### The list on the first screen
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| T3 | Your tasks | आपके काम |  |
+| T4 | Not known | पता नहीं |  |
+
+### The task screen
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| T5 | Your task | आपका काम |  |
+| T6 | Your next step | आपका अगला कदम |  |
+| T7 | Where are you with it? | काम कहाँ तक पहुँचा? |  |
+| T8 | Not done yet | अभी नहीं किया |  |
+| T9 | I gave it to the bank | मैंने बैंक को दे दिया |  |
+| T10 | The bank wants something more | बैंक को कुछ और चाहिए |  |
+| T11 | The bank says it's done | बैंक ने कहा कि काम हो गया |  |
+| T12 | Enter the last date from your letter. If it isn't there, ask your branch. | अपने पत्र से आख़िरी तारीख़ भरें। अगर पत्र में नहीं है, तो अपनी शाखा से पूछें। |  |
+| T13 | Last date | आख़िरी तारीख़ |  |
+| T14 | Save this date | यह तारीख़ सेव करें |  |
+| T15 | Change the date | तारीख़ बदलें |  |
+| T16 | If the old date is already in your calendar, delete it there and add this one. | अगर पुरानी तारीख़ आपके कैलेंडर में है, तो उसे वहाँ से हटाएँ और यह तारीख़ जोड़ें। |  |
+| T17 | See the steps and write the letter | कदम देखें और पत्र लिखें |  |
+| T18 | This list is kept only in this phone's browser. It has the bank's name, what it asks for, the last date and how far you've got. It doesn't have your photo, your name or the letter's own words. The browser may clear the list if you don't open Nipta for a week or more, so put the date in your calendar too. | यह सूची सिर्फ़ इसी फ़ोन के ब्राउज़र में रहती है। इसमें बैंक का नाम, बैंक क्या चाहता है, आख़िरी तारीख़ और काम कहाँ तक पहुँचा, यही रहता है। इसमें आपकी फ़ोटो, आपका नाम या पत्र के शब्द नहीं रहते। अगर आप एक हफ़्ते या उससे ज़्यादा समय तक Nipta न खोलें, तो ब्राउज़र यह सूची मिटा सकता है। इसलिए तारीख़ अपने कैलेंडर में भी जोड़ लें। |  |
+| T19 | This browser couldn't save your list. It will be gone when you close this page, so put the date in your calendar. | यह ब्राउज़र आपकी सूची सेव नहीं कर पाया। यह पेज बंद करने पर सूची मिट जाएगी, इसलिए तारीख़ अपने कैलेंडर में जोड़ लें। |  |
+| T20 | Delete this task | यह काम सूची से हटाएँ |  |
+| T21 | Delete it from this phone? | इसे इस फ़ोन से हटा दें? |  |
+| T22 | Yes, delete | हाँ, हटाएँ |  |
+| T23 | No, keep it | नहीं, रहने दें |  |
+
+### The next step, which changes with what the user marks
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| T24 | Give your bank the self-declaration that your KYC details have not changed. | बैंक को यह स्व-घोषणा दें कि आपकी KYC जानकारी नहीं बदली है। |  |
+| T25 | Give your bank the self-declaration with your new address. | बैंक को अपने नए पते वाली स्व-घोषणा दें। |  |
+| T26 | Take your documents to your branch and say what has changed. | अपने दस्तावेज़ शाखा में ले जाएँ और बताएँ कि क्या बदला है। |  |
+| T27 | Give your bank your PAN, or Form 60 if you don't have a PAN. | बैंक को अपना PAN दें, या PAN न हो तो फ़ॉर्म 60 दें। |  |
+| T28 | Give your branch one ID that shows your current address. | अपनी शाखा में ऐसा एक पहचान पत्र दें जिसमें आपका मौजूदा पता हो। |  |
+| T29 | The account holder should take the documents to the branch. | खाताधारक दस्तावेज़ लेकर शाखा जाएँ। |  |
+| T30 | See the steps and choose what has changed. | कदम देखें और चुनें कि क्या बदला है। |  |
+| T31 | Ask your branch if this is now complete. If they gave you a receipt, keep it. | अपनी शाखा से पूछें कि क्या यह काम पूरा हो गया है। रसीद मिली हो, तो उसे संभालकर रखें। |  |
+| T32 | Ask your branch what else they need, and by when. If the last date is different now, change it here. | अपनी शाखा से पूछ लें कि और क्या देना है और कब तक। अगर आख़िरी तारीख़ बदल गई है, तो उसे यहाँ बदलें। |  |
+| T33 | Give it only at your branch, or in a way the bank's letter lists. | इसे सिर्फ़ अपनी शाखा में दें, या बैंक के पत्र में बताए तरीके से। |  |
+| T34 | This is finished. Keep any receipt or message from the bank. | यह काम पूरा हो गया। बैंक की रसीद या संदेश हो, तो संभालकर रखें। |  |
+
+### The calendar button and file
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| T35 | Add to my calendar | मेरे कैलेंडर में जोड़ें |  |
+| T36 | It adds the last date, with reminders 7 days and 1 day before, at 9 in the morning. | इससे आख़िरी तारीख़ जुड़ जाती है। 7 दिन पहले और 1 दिन पहले, सुबह 9 बजे याद दिलाया जाएगा। |  |
+| T37 | It adds the last date, with a reminder 1 day before, at 9 in the morning. | इससे आख़िरी तारीख़ जुड़ जाती है। 1 दिन पहले, सुबह 9 बजे याद दिलाया जाएगा। |  |
+| T38 | It adds the last date. It's too close for a reminder the day before. | इससे आख़िरी तारीख़ जुड़ जाती है। तारीख़ बहुत पास है, इसलिए एक दिन पहले याद नहीं दिलाया जा सकता। |  |
+| T39 | If the file only downloads, open it and choose your calendar. | अगर फ़ाइल सिर्फ़ डाउनलोड हो, तो उसे खोलें और अपना कैलेंडर चुनें। |  |
+| T40 | Last date for KYC: Kesari Bank | KYC की आख़िरी तारीख़: Kesari Bank |  |
+| T41 | This is the date you confirmed in Nipta. The bank's own letter has the final word. | यह वही तारीख़ है जो आपने Nipta में सही बताई थी। आख़िरी फ़ैसला बैंक के पत्र का है। |  |

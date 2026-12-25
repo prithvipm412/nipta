@@ -18,7 +18,8 @@ export const factsSchema = z.object({
 });
 export type Facts = z.infer<typeof factsSchema>;
 
-const REQUEST: Record<Language, Record<KycType, string>> = {
+/** What the bank asks for, to follow "asks you to". */
+export const REQUEST: Record<Language, Record<KycType, string>> = {
   en: {
     rekyc_advance_notice: "update your KYC details",
     rekyc_reminder: "update your KYC details",
