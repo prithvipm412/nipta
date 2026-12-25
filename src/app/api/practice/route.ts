@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { checkAnswer } from "@/lib/check-answer";
-import { practicesLeft, takeTurn } from "@/lib/daily-limits";
+import { practicesLeft, takeTurn, visitorOf } from "@/lib/daily-limits";
 import { ReadProblem } from "@/lib/errors";
 import { QUESTIONS, type QuestionId } from "@/lib/practice";
 import { isLive, judgeAnswer, listen } from "@/lib/sarvam";
@@ -27,8 +27,8 @@ function audioType(bytes: Uint8Array): string | null {
 }
 
 /** Lets the page offer self-check from the start, before it asks for the microphone. */
-export async function GET() {
-  return Response.json({ listening: isLive() && (!process.env.VERCEL || (await practicesLeft())) });
+export async function GET(request: Request) {
+  return Response.json({ listening: isLive() && (!process.env.VERCEL || (await practicesLeft(visitorOf(request)))) });
 }
 
 /** Takes one spoken or typed answer. Replies with what was heard and whether it covered the point. Nothing is kept. */
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
 
   // Counted before anything is paid for. On the owner's computer the spending limit does this job.
   if (process.env.VERCEL) {
-    practice = await takeTurn(fields.data.practice);
+    practice = await takeTurn(fields.data.practice, visitorOf(request));
     if (!practice) return refuse("daily-limit", 429);
   }
 

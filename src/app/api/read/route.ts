@@ -1,5 +1,7 @@
 import { todayInIndia } from "@/lib/dates";
+import { VISITOR_LIMITS, visitorOf } from "@/lib/daily-limits";
 import { ReadProblem, type ProblemCode } from "@/lib/errors";
+import { explanationId } from "@/lib/explanation-id";
 import { MAX_UPLOAD_BYTES } from "@/lib/photo-check";
 import { readLetter } from "@/lib/read-letter";
 
@@ -9,6 +11,7 @@ const MESSAGES: Record<ProblemCode, string> = {
   "no-saved-answer": "Nipta can only read the sample letter for now. Reading your own photos is coming soon. Please try the sample letter.",
   budget: "Nipta has reached its reading limit for now. Please try the sample letter.",
   "daily-limit": "Nipta has read as many letters as it can today. Please try the sample letter now, and come back tomorrow with your own.",
+  "visitor-limit": `This internet connection has used its ${VISITOR_LIMITS.photos} letter readings for today. Please try the sample letter now, and come back tomorrow with your own.`,
   "no-key": "Letter reading isn't set up yet. Please try the sample letter.",
   slow: "Reading is taking longer than usual. Your photo is still here. Please try again.",
   sarvam: "We couldn't read the letter just now. Your photo is still here. Please try again.",
@@ -37,11 +40,12 @@ export async function POST(request: Request) {
   if (!mimeType) return refuse("Please use a photo (JPG or PNG).", 415);
 
   try {
-    return Response.json({ reading: await readLetter({ image, mimeType, today: todayInIndia() }) });
+    const reading = await readLetter({ image, mimeType, today: todayInIndia(), visitor: visitorOf(request) });
+    return Response.json({ reading: { ...reading, explanationId: explanationId(reading) } });
   } catch (error) {
     // Log the kind of problem only, never anything from the letter.
     const code = error instanceof ReadProblem ? error.code : "sarvam";
     console.error("read failed:", error instanceof ReadProblem ? error.message : (error as Error)?.name);
-    return refuse(MESSAGES[code], code === "unreadable" ? 422 : code === "daily-limit" ? 429 : 503);
+    return refuse(MESSAGES[code], code === "unreadable" ? 422 : code === "daily-limit" || code === "visitor-limit" ? 429 : 503);
   }
 }

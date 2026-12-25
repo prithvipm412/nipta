@@ -52,6 +52,12 @@ function savedAnswers(): Saved[] {
   return [...fixtures, sample01];
 }
 
+/** Counts one use on the public site, or stops here when there are none left. */
+async function count(...use: Parameters<typeof takeOne>) {
+  const answer = await takeOne(...use);
+  if (answer !== "ok") throw new ReadProblem(answer);
+}
+
 /** One of our 25 made-up test letters, by its photo or its text. */
 const isTestLetter = (part: "imageSha256" | "ocrText", value: string) => savedAnswers().some((letter) => letter[part] === value);
 
@@ -134,12 +140,12 @@ const resultsSchema = z.object({
 const jobs = new Map<string, string>();
 
 /** The letter's text, from Document AI. */
-export async function readText(image: Uint8Array, mimeType: string): Promise<string> {
+export async function readText(image: Uint8Array, mimeType: string, visitor = "unknown"): Promise<string> {
   const hash = sha256(image);
   const saved = savedAnswer("imageSha256", hash);
   if (saved) return saved.ocrText;
   if (!isLive()) throw new ReadProblem("no-saved-answer");
-  if (onVercel() && !(await takeOne("photos"))) throw new ReadProblem("daily-limit");
+  if (onVercel()) await count("photos", visitor);
 
   const raw = await cached(isTestLetter("imageSha256", hash), `parse-${hash}`, async () => {
     const jobId =
@@ -312,9 +318,9 @@ async function speakWith(job: string, model: string, price: number, text: string
  * Save only our own fixed lines, such as the clerk's. The text read aloud on the site comes from someone's letter.
  * The public site does this a set number of times a day. After that the phone's own voice reads aloud.
  */
-export async function speak(text: string, language: "en" | "hi", { latestTimeout = 4000, voice = "reader" as Voice, save = false } = {}): Promise<string> {
+export async function speak(text: string, language: "en" | "hi", { latestTimeout = 4000, voice = "reader" as Voice, save = false, visitor = "unknown" } = {}): Promise<string> {
   if (!isLive()) throw new ReadProblem("no-saved-answer");
-  if (onVercel() && !(await takeOne("readAloud"))) throw new ReadProblem("daily-limit");
+  if (onVercel()) await count("readAloud", visitor);
   const latest = process.env.SARVAM_TTS_BETA_MODEL;
   const key = sha256(`${voice === "reader" ? "" : `${voice}|`}${language}|${text}`);
   if (latest) {

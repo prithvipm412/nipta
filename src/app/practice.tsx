@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { DraftKind } from "@/lib/draft";
 import type { Language } from "@/lib/facts";
 import { clipName, CLOSING, feedback, MAX_TURNS, nextQuestion, QUESTIONS, type Turn } from "@/lib/practice";
+import { COUNT_NOTE } from "./privacy";
 import { card, input, primary, secondary } from "./styles";
 
 const TEXT = {
@@ -230,7 +231,7 @@ export function Practice({
         {title(t.title)}
         <p className="text-lg">{t.intro}</p>
         <p>{t.notReal}</p>
-        {listening !== null && <p className="text-sm text-muted">{listening ? t.privacy : t.selfMode}</p>}
+        {listening !== null && <p className="text-sm text-muted">{listening ? `${t.privacy} ${COUNT_NOTE[language]}` : t.selfMode}</p>}
         <button type="button" className={`${primary} disabled:opacity-50`} disabled={listening === null} onClick={start}>
           {listening === null ? t.getting : t.start}
         </button>

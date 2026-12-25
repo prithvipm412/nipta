@@ -8,6 +8,7 @@ import type { Reading } from "@/lib/read-letter";
 import { safeConsequence, type Facts } from "@/lib/facts";
 import { NextSteps, NO_PROGRESS, type NextScreen, type Progress } from "./next-steps";
 import { preparePhoto } from "./prepare-photo";
+import { COUNT_NOTE } from "./privacy";
 import { ScamResultNote } from "./scam-result";
 import { card, input, primary, secondary } from "./styles";
 import { useScreens } from "./use-screens";
@@ -24,7 +25,7 @@ type Step =
   | { name: "not-sure"; reading: Reading }
   | { name: "not-kyc"; reading: Reading }
   | { name: "confirm"; reading: Reading; fields: Fields }
-  | { name: "next"; screen: NextScreen; facts: Facts; names: string[] };
+  | { name: "next"; screen: NextScreen; facts: Facts; names: string[]; explanationId: string | null };
 
 const START: Step = { name: "start" };
 
@@ -147,9 +148,12 @@ export function LetterFlow() {
               Go back to your letter
             </button>
           )}
-          <p className="text-sm text-muted">
-            Your photo is sent to Sarvam&apos;s document reader, which may keep it for up to 45 days. Nipta&apos;s website doesn&apos;t keep a copy.
-          </p>
+          <div className="space-y-2 text-sm text-muted">
+            <p>
+              Your photo is sent to Sarvam&apos;s document reader, which may keep it for up to 45 days. Nipta&apos;s website doesn&apos;t keep a copy. {COUNT_NOTE.en}
+            </p>
+            <p lang="hi">आपकी फ़ोटो पढ़ने के लिए Sarvam को भेजी जाती है, जो इसे 45 दिन तक रख सकता है। Nipta की वेबसाइट इसकी कॉपी नहीं रखती। {COUNT_NOTE.hi}</p>
+          </div>
         </div>
       );
 
@@ -248,7 +252,10 @@ export function LetterFlow() {
             reading={step.reading}
             fields={step.fields}
             onFields={(change) => swap(step, { ...step, fields: { ...step.fields, ...change } })}
-            onConfirm={(facts, names) => open({ name: "next", screen: "explain", facts, names })}
+            onConfirm={(facts, names) =>
+              // The ID stands for the bank's name as the app read it. If the user typed another name, the phone's own voice reads it.
+              open({ name: "next", screen: "explain", facts, names, explanationId: facts.sender === step.reading.sender ? (step.reading.explanationId ?? null) : null })
+            }
             onRetake={startAgain}
           />
         </div>
@@ -259,6 +266,7 @@ export function LetterFlow() {
         <NextSteps
           facts={step.facts}
           names={step.names}
+          explanationId={step.explanationId}
           screen={step.screen}
           onOpen={(screen) => open({ ...step, screen })}
           onBack={back}

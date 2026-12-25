@@ -25,6 +25,8 @@ export type Reading = {
   holders: string[];
   /** The letter talks about joint accounts, or may have a second name, so the app asks about a second holder. */
   mentionsJoint: boolean;
+  /** Added by the website, so the phone can ask for this letter's explanation to be read aloud. */
+  explanationId?: string | null;
 };
 
 const MIN_TEXT = 40;
@@ -199,8 +201,8 @@ export function shortMessage(letter: string, opinion: Opinion | null): Reading {
   return quotes.length ? says(quotes) : NOTHING_READ;
 }
 
-export async function readLetter(input: { image: Uint8Array; mimeType: string; today: string }): Promise<Reading> {
-  const letter = await readText(input.image, input.mimeType);
+export async function readLetter(input: { image: Uint8Array; mimeType: string; today: string; visitor?: string }): Promise<Reading> {
+  const letter = await readText(input.image, input.mimeType, input.visitor);
   const scamFlags = findScamFlags(letter);
   if (scamFlags.length) return scamReading(scamFlags);
   if (letter.trim().length < MIN_TEXT) return shortMessage(letter, /\p{L}/u.test(letter) ? await secondOpinion(letter) : null);

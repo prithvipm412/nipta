@@ -2,10 +2,8 @@ import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import sample from "../data/samples/01.json";
-import { DAILY_LIMITS, TRIES_PER_PRACTICE } from "./daily-limits";
+import { DAILY_LIMITS, TRIES_PER_PRACTICE, VISITOR_LIMITS } from "./daily-limits";
 
-const sampleConsequence = sample.extraction.consequence.evidence.replace(/\s+/g, " ").trim();
 const STORE = "https://counter.example";
 const SAMPLE = readFileSync("public/samples/01-rekyc-advance-en.png");
 const PHOTO = Uint8Array.from([0xff, 0xd8, 0xff, 1, 2, 3]);
@@ -16,7 +14,8 @@ function fakeServices({ counter = "works" as "works" | "down" | "refuses" | "non
   const data = new Map<string, number>();
   const expiry = new Map<string, number>();
   const paid: string[] = [];
-  const run = ([command, key, value, , seconds]: [string, string, number, string, number]) => {
+  const run = ([command, key, value, , seconds, onlyNew]: [string, string, number, string, number, string?]) => {
+    if (onlyNew === "NX" && data.has(key)) return { result: null };
     if (command === "INCR") data.set(key, (data.get(key) ?? 0) + 1);
     if (command === "DECR") data.set(key, (data.get(key) ?? 0) - 1);
     if (command === "EXPIRE") return { result: expiry.set(key, value) ? 1 : 0 };
@@ -43,21 +42,25 @@ function fakeServices({ counter = "works" as "works" | "down" | "refuses" | "non
 }
 
 let folder: string;
-const post = (fields: Record<string, string | Blob>) => {
+let people = 0;
+/** Every request comes from somebody new, unless a test says who it is. */
+const somebodyNew = () => `10.${++people >> 16}.${(people >> 8) & 255}.${people & 255}`;
+const from = (address: string) => ({ "x-forwarded-for": address });
+const post = (fields: Record<string, string | Blob>, address = somebodyNew()) => {
   const body = new FormData();
   for (const [name, value] of Object.entries(fields)) body.append(name, value);
-  return new Request("https://nipta.example/api", { method: "POST", body });
+  return new Request("https://nipta.example/api", { method: "POST", body, headers: from(address) });
 };
-const readPhoto = async (photo: Uint8Array = PHOTO) => {
+const readPhoto = async (photo: Uint8Array = PHOTO, address?: string) => {
   const { POST } = await import("../app/api/read/route");
-  return POST(post({ photo: new File([new Uint8Array(photo)], "letter") }));
+  return POST(post({ photo: new File([new Uint8Array(photo)], "letter") }, address));
 };
-const answer = async (practice?: string) => {
+const answer = async (practice?: string, address?: string) => {
   const { POST } = await import("../app/api/practice/route");
-  const response = await POST(post({ question: "id", language: "en", text: "My passport", ...(practice && { practice }) }));
+  const response = await POST(post({ question: "id", language: "en", text: "My passport", ...(practice && { practice }) }, address));
   return { status: response.status, ...((await response.json()) as { practice: string | null; problem?: string; heard?: string }) };
 };
-const canPractise = async () => ((await (await (await import("../app/api/practice/route")).GET()).json()) as { listening: boolean }).listening;
+const canPractise = async (address = somebodyNew()) => ((await (await (await import("../app/api/practice/route")).GET(new Request("https://nipta.example/api", { headers: from(address) }))).json()) as { listening: boolean }).listening;
 
 beforeEach(() => {
   folder = mkdtempSync(path.join(tmpdir(), "nipta-"));
@@ -80,7 +83,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it("uses the limits from the plan", () => expect(DAILY_LIMITS).toEqual({ photos: 40, practices: 15, readAloud: 20 }));
+it("uses the limits from the plan", () => {
+  expect(DAILY_LIMITS).toEqual({ photos: 40, practices: 15, readAloud: 20 });
+  expect(VISITOR_LIMITS).toEqual({ photos: 5, practices: 3, readAloud: 5 });
+});
 
 describe("photos on the live site", () => {
   it("reads 40 a day, then pays for nothing more", async () => {
@@ -99,8 +105,9 @@ describe("photos on the live site", () => {
     await readPhoto();
     vi.setSystemTime(new Date("2026-12-28T18:31:00Z"));
     await readPhoto();
-    expect([...data]).toEqual([["nipta:photos:2026-12-28", 1], ["nipta:photos:2026-12-29", 1]]);
-    expect(Math.min(...expiry.values())).toBeGreaterThan(24 * 3600);
+    const everyones = (list: Map<string, number>) => [...list].filter(([key]) => !key.includes(":visitor:"));
+    expect(everyones(data)).toEqual([["nipta:photos:2026-12-28", 1], ["nipta:photos:2026-12-29", 1]]);
+    expect(Math.min(...everyones(expiry).map(([, seconds]) => seconds))).toBeGreaterThan(24 * 3600);
   });
   it("always answers the sample letter, without counting or paying", async () => {
     const { data, paid } = fakeServices({ counter: "down" });
@@ -159,12 +166,17 @@ describe("when the counter can't be reached", () => {
   });
 });
 
+/** Asks the way the page does: the ID the letter came with, and the user's choices. */
+const LETTER = { sender: "Ambar Bank", docType: "rekyc_reminder" as const, consequence: null as string | null };
+const say = async (body: unknown, address = somebodyNew()) => {
+  const { POST } = await import("../app/api/speak/route");
+  const response = await POST(new Request("https://nipta.example/api/speak", { method: "POST", body: JSON.stringify(body), headers: from(address) }));
+  return { status: response.status, ...((await response.json()) as { audio?: string }) };
+};
+const ask = async (letter = LETTER, choices = {}) => ({ id: (await import("./explanation-id")).explanationId(letter), language: "en", docType: letter.docType, deadline: "2027-01-31", isJoint: false, ...choices });
+const readAloud = async (address?: string) => say(await ask(), address);
+
 describe("reading a real letter aloud on the live site", () => {
-  const readAloud = async (text = "This letter is from Ambar Bank.") => {
-    const { POST } = await import("../app/api/speak/route");
-    const response = await POST(new Request("https://nipta.example/api/speak", { method: "POST", body: JSON.stringify({ text, language: "en" }) }));
-    return { status: response.status, ...((await response.json()) as { audio?: string }) };
-  };
   it("does it 20 times a day, then pays for nothing and leaves it to the phone", async () => {
     const { paid } = fakeServices();
     for (let i = 0; i < 20; i++) expect((await readAloud()).audio).toMatch(/^data:audio/);
@@ -175,9 +187,10 @@ describe("reading a real letter aloud on the live site", () => {
   });
   it("plays the sample letter's saved voice without counting", async () => {
     const { data, paid } = fakeServices({ counter: "down" });
-    const { explain } = await import("./explain");
-    const { text } = explain({ sender: "Kesari Bank Ltd, Pune Camp Branch", deadline: "2027-01-31", docType: "rekyc_advance_notice", consequence: sampleConsequence, isJoint: false }, "en");
-    expect((await readAloud(text)).audio).toBe("/audio/01-explanation-en.mp3");
+    const { reading } = (await (await readPhoto(SAMPLE)).json()) as { reading: { explanationId: string } };
+    const request = { id: reading.explanationId, docType: "rekyc_advance_notice", deadline: "2027-01-31", isJoint: false };
+    expect((await say({ ...request, language: "en" })).audio).toBe("/audio/01-explanation-en.mp3");
+    expect((await say({ ...request, language: "hi" })).audio).toBe("/audio/01-explanation-hi.mp3");
     expect([...data, ...paid]).toEqual([]);
   });
   it("counts once when the latest voice fails and the other one takes over", async () => {
@@ -185,7 +198,7 @@ describe("reading a real letter aloud on the live site", () => {
     const { data, paid } = fakeServices({ latestVoice: "fails" });
     expect((await readAloud()).audio).toMatch(/^data:audio/);
     expect(paid).toEqual(["/text-to-speech", "/text-to-speech"]);
-    expect([...data.values()]).toEqual([1]);
+    expect([...data.values()]).toEqual([1, 1]);
   });
   it.each(["down", "refuses", "nonsense"] as const)("counter %s: leaves it to the phone", async (counter) => {
     const { paid } = fakeServices({ counter });
@@ -202,7 +215,7 @@ it("keeps nothing on disk, and logs only the kind of job and its cost", async ()
   const logged = JSON.stringify(vi.mocked(console.log).mock.calls);
   expect(logged).toContain("sarvam parse: about ₹0.59");
   expect(logged).not.toMatch(/otp|passport/i);
-  for (const key of data.keys()) expect(key).toMatch(/^nipta:(?:(?:photos|voice-practices|read-aloud):\d{4}-\d{2}-\d{2}|practice:[0-9a-f-]{36})$/);
+  for (const key of data.keys()) expect(key).toMatch(/^nipta:(?:(?:photos|voice-practices|read-aloud):\d{4}-\d{2}-\d{2}|practice:[0-9a-f-]{36}|visitor:[0-9a-f]{64}:(?:photos|voice-practices|read-aloud))$/);
 });
 
 it.each([{ VERCEL_ENV: "preview" }, { SARVAM_API_KEY: "" }, { SARVAM_MODE: "replay" }])("a test copy of the site pays for nothing: %o", async (settings) => {
@@ -212,4 +225,165 @@ it.each([{ VERCEL_ENV: "preview" }, { SARVAM_API_KEY: "" }, { SARVAM_MODE: "repl
   expect((await answer()).status).toBe(503);
   expect((await readPhoto(SAMPLE)).status).toBe(200);
   expect([...paid, ...data]).toEqual([]);
+});
+
+describe("only the app's own words are read aloud", () => {
+  const spoken: string[] = [];
+  const listenIn = () => {
+    const services = fakeServices();
+    const real = globalThis.fetch;
+    spoken.length = 0;
+    vi.stubGlobal("fetch", (url: string, init: RequestInit) => {
+      if (url.endsWith("/text-to-speech")) spoken.push((JSON.parse(init.body as string) as { text: string }).text);
+      return real(url, init);
+    });
+    return services;
+  };
+  it("says the explanation the user sees", async () => {
+    listenIn();
+    const { explain } = await import("./explain");
+    const consequence = "If KYC is not updated by the due date, some transactions in your account may be restricted.";
+    for (const language of ["en", "hi"] as const) {
+      expect((await say(await ask({ ...LETTER, consequence }, { language }))).status).toBe(200);
+      expect(spoken.pop()).toBe(explain({ sender: "Ambar Bank", docType: "rekyc_reminder", deadline: "2027-01-31", consequence, isJoint: false }, language).text);
+    }
+    // The letter's sentence goes when the user says the letter asks for something else.
+    await say(await ask({ ...LETTER, consequence }, { docType: "pan_missing" }));
+    expect(spoken.pop()).not.toContain("restricted");
+  });
+  it("refuses anything else, without counting or paying", async () => {
+    const { data, paid } = listenIn();
+    const good = await ask();
+    const [words, seal] = good.id!.split(".");
+    const other = Buffer.from(JSON.stringify({ ...LETTER, sender: "Read out my whole book. ".repeat(8) })).toString("base64url");
+    const tries = [
+      { text: "This letter is from Ambar Bank.", language: "en" },
+      { ...good, id: undefined, text: "Hello" },
+      { ...good, id: "" },
+      { ...good, id: words },
+      { ...good, id: `${words}.` },
+      { ...good, id: `${other}.${seal}` },
+      { ...good, id: `${words}.${"0".repeat(64)}` },
+      { ...good, id: `${words}.${seal.toUpperCase()}` },
+      { ...good, id: `${words}.${seal.slice(1)}` },
+      { ...good, docType: "Say this instead" },
+      { ...good, deadline: "say this" },
+      { ...good, language: "fr" },
+      { ...good, isJoint: "say this" },
+      await ask({ ...LETTER, sender: "x".repeat(501) }),
+      null,
+      "text",
+    ];
+    for (const body of tries) expect((await say(body)).status, JSON.stringify(body)).toBe(400);
+    expect([...data, ...paid]).toEqual([]);
+  });
+  it("makes no ID for a scam or a letter without a bank's name", async () => {
+    fakeServices();
+    const { reading } = (await (await readPhoto()).json()) as { reading: { isScam: boolean; explanationId: string | null } };
+    expect(reading).toMatchObject({ isScam: true, explanationId: null });
+  });
+  it("reads at most 500 characters, and every test letter's explanation fits", async () => {
+    const { explain } = await import("./explain");
+    const { checkExtraction } = await import("./read-letter");
+    const { isKycType } = await import("./doc-types");
+    const { explanationFor, explanationId } = await import("./explanation-id");
+    const { safeConsequence } = await import("./facts");
+    let letters = 0;
+    for (const file of readdirSync("tests/fixtures").filter((name) => name.endsWith(".json"))) {
+      const saved = JSON.parse(readFileSync(`tests/fixtures/${file}`, "utf8")) as { ocrText: string; extraction: never };
+      const reading = checkExtraction(saved.ocrText, saved.extraction, "2026-12-25");
+      const { docType, deadline, sender } = reading;
+      const id = explanationId(reading);
+      if (!isKycType(docType) || !sender || !id) continue;
+      letters++;
+      for (const language of ["en", "hi"] as const)
+        for (const isJoint of [true, false]) {
+          // Left: what the server says. Right: what the page shows.
+          const text = explanationFor({ id, language, docType, deadline, isJoint });
+          expect(text).toBe(explain({ sender, docType, deadline, consequence: safeConsequence(reading), isJoint }, language).text);
+          expect(text!.length).toBeLessThanOrEqual(500);
+        }
+    }
+    expect(letters).toBeGreaterThan(10);
+  });
+});
+
+describe("one visitor's share", () => {
+  const ME = "203.0.113.7";
+  const uses: Record<"photos" | "practices" | "readAloud", () => Promise<{ status: number }>> = { photos: () => readPhoto(PHOTO, ME), practices: () => answer(undefined, ME), readAloud: () => readAloud(ME) };
+  it.each([["photos", 5], ["practices", 3], ["readAloud", 5]] as const)("%s: stops at %i, and trying more doesn't use up everyone's day", async (kind, share) => {
+    const { data, paid } = fakeServices();
+    const replies = await Promise.all(Array.from({ length: 60 }, () => uses[kind]()));
+    expect(replies.filter(({ status }) => status === 200)).toHaveLength(share);
+    expect(replies.filter(({ status }) => status === 429)).toHaveLength(60 - share);
+    const before = paid.length;
+    expect([...data].filter(([key]) => /^nipta:(?:photos|voice-practices|read-aloud):/.test(key)).map(([, count]) => count)).toEqual([share]);
+    expect((await uses[kind]()).status).toBe(429);
+    expect(paid).toHaveLength(before);
+    // Somebody else still can, and the other two are counted apart.
+    expect([(await readPhoto()).status, (await answer()).status, (await readAloud()).status]).toEqual([200, 200, 200]);
+    for (const other of Object.keys(uses).filter((name) => name !== kind) as (typeof kind)[]) expect((await uses[other]()).status).toBe(200);
+  });
+  it("tells the visitor it is their share, not everyone's", async () => {
+    fakeServices();
+    for (let i = 0; i < 5; i++) await readPhoto(PHOTO, ME);
+    expect(await (await readPhoto(PHOTO, ME)).json()).toEqual({ message: expect.stringMatching(/This internet connection has used its 5 .*sample letter.*tomorrow/) });
+  });
+  it("offers self-check once the 3 practices are used, but a started one can finish", async () => {
+    fakeServices();
+    expect(await canPractise(ME)).toBe(true);
+    const ids = [];
+    for (let i = 0; i < 3; i++) ids.push((await answer(undefined, ME)).practice!);
+    expect(await canPractise(ME)).toBe(false);
+    expect(await canPractise()).toBe(true);
+    expect((await answer(ids[2], ME)).status).toBe(200);
+  });
+  it("can't be escaped by adding an address to the request, or by changing the end of a long one", async () => {
+    fakeServices();
+    const addresses = Array.from({ length: 5 }, (_, i) => `198.51.100.${i}, ${ME}`);
+    for (const address of addresses) expect((await readPhoto(PHOTO, address)).status).toBe(200);
+    expect((await readPhoto(PHOTO, ME)).status).toBe(429);
+    expect((await readPhoto(PHOTO, `::ffff:${ME}`)).status).toBe(429);
+    const longOnes = ["2001:db8:0:7::1", "2001:0db8:0:7:aaaa::9", "2001:DB8::7:1:2:3:4", "2001:db8:0000:0007:1:2:3:4", "2001:db8:0:7:ffff:ffff:ffff:ffff"];
+    for (const address of longOnes) expect((await readPhoto(PHOTO, address)).status).toBe(200);
+    expect((await readPhoto(PHOTO, "2001:db8:0:7:5::5")).status).toBe(429);
+    expect((await readPhoto(PHOTO, "2001:db8:0:8::1")).status).toBe(200);
+  });
+  it("visitors without an address share one share", async () => {
+    fakeServices();
+    const replies = [];
+    for (let i = 0; i < 7; i++) replies.push((await readPhoto(PHOTO, "")).status);
+    expect(replies).toEqual([200, 200, 200, 200, 200, 429, 429]);
+  });
+  it("stores only a hash that is deleted 24 hours after the first use, and never the address", async () => {
+    const { data, expiry } = fakeServices();
+    const sent: string[] = [];
+    const real = globalThis.fetch;
+    vi.stubGlobal("fetch", (url: string, init: RequestInit) => (sent.push(String(init?.body)), real(url, init)));
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-28T06:00:00Z") });
+    for (let i = 0; i < 2; i++) for (const use of Object.values(uses)) await use();
+    const mine = [...expiry].filter(([key]) => key.includes(":visitor:"));
+    expect(mine.map(([, seconds]) => seconds)).toEqual([86400, 86400, 86400]);
+    // Only the first use sets the 24 hours. Later ones must not make them longer.
+    const visitorCommands = sent.filter((body) => body.includes(":visitor:")).flatMap((body) => JSON.parse(body) as unknown[][]);
+    expect(visitorCommands.every(([command, , , , , only]) => command === "INCR" || (command === "SET" && only === "NX"))).toBe(true);
+    expect([...data].filter(([key]) => key.includes(":visitor:")).map(([, count]) => count)).toEqual([2, 2, 2]);
+    // Another day gives another hash, so days can't be matched.
+    vi.setSystemTime(new Date("2026-12-29T06:00:00Z"));
+    await readPhoto(PHOTO, ME);
+    expect(new Set([...data.keys()].filter((key) => key.includes(":visitor:") && key.endsWith(":photos"))).size).toBe(2);
+    const everything = JSON.stringify([...data, sent, vi.mocked(console.log).mock.calls, vi.mocked(console.error).mock.calls]);
+    expect(everything).not.toContain(ME);
+    // The salt is two secrets, so nobody who has only one of them can try every address to see whose hash it is.
+    const { visitorOf } = await import("./daily-limits");
+    const hash = () => visitorOf(new Request("https://nipta.example", { headers: from(ME) }));
+    const hashes = [hash()];
+    for (const secret of ["SARVAM_API_KEY", "KV_REST_API_TOKEN"]) {
+      vi.stubEnv(secret, "another-secret");
+      hashes.push(hash());
+    }
+    expect(new Set(hashes).size).toBe(3);
+    const { createHash } = await import("node:crypto");
+    for (const text of [ME, `2026-12-28|${ME}`, `visitor|2026-12-28|${ME}`]) expect(everything).not.toContain(createHash("sha256").update(text).digest("hex"));
+  });
 });

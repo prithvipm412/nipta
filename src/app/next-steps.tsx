@@ -70,6 +70,7 @@ export const NO_PROGRESS: Progress = { language: "en", planCase: null, typed: {}
 export function NextSteps({
   facts,
   names,
+  explanationId,
   screen,
   onOpen,
   onBack,
@@ -79,6 +80,8 @@ export function NextSteps({
 }: {
   facts: Facts;
   names: string[];
+  /** Lets the server read this letter's explanation aloud. */
+  explanationId: string | null;
   screen: NextScreen;
   onOpen: (screen: NextScreen) => void;
   onBack: () => void;
@@ -112,7 +115,7 @@ export function NextSteps({
         <div className={`${card} text-lg leading-relaxed`} aria-live="polite">
           {explanation}
         </div>
-        <ReadAloud key={explanation} text={explanation} language={language} saved={clips[explanation]} onSave={(clip) => onProgress({ clips: { ...clips, [explanation]: clip } })} />
+        <ReadAloud key={explanation} text={explanation} facts={facts} id={explanationId} language={language} saved={clips[explanation]} onSave={(clip) => onProgress({ clips: { ...clips, [explanation]: clip } })} />
         <button type="button" className={primary} onClick={() => onOpen(asksCase ? "case" : "plan")}>
           {t.toPlan}
         </button>
@@ -253,11 +256,15 @@ const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYA
 
 function ReadAloud({
   text,
+  facts: { docType, deadline, isJoint },
+  id,
   language,
   saved,
   onSave,
 }: {
   text: string;
+  facts: Facts;
+  id: string | null;
   language: Language;
   /** The sound from last time, kept in memory so hearing it again costs nothing. */
   saved?: string;
@@ -298,10 +305,11 @@ function ReadAloud({
     try {
       if (!saved) {
         started.catch(() => {});
+        if (!id) throw new Error("no ID");
         const response = await fetch("/api/speak", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, language }),
+          body: JSON.stringify({ id, language, docType, deadline, isJoint }),
         });
         const answer = (await response.json()) as { audio?: string };
         if (answer.audio) onSave(answer.audio);
