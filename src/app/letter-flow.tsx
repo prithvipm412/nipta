@@ -15,7 +15,7 @@ type Step =
   | { name: "start" }
   | { name: "bad-photo"; problem: PhotoProblem }
   | { name: "reading" }
-  | { name: "error"; message: string }
+  | { name: "error"; message: string; tryAgain?: boolean }
   | { name: "scam"; flags: string[] }
   | { name: "not-sure"; reading: Reading }
   | { name: "not-kyc"; reading: Reading }
@@ -57,6 +57,8 @@ export function LetterFlow() {
       body.append("photo", file);
       const response = await fetch("/api/read", { method: "POST", body });
       const answer = (await response.json()) as { reading?: Reading; message?: string };
+      // Today's limit is reached, so the sample letter is the way on, not "Try again".
+      if (response.status === 429 && answer.message) return setStep({ name: "error", message: answer.message, tryAgain: false });
       if (!answer.reading) throw new Error(answer.message);
       const { reading } = answer;
       if (reading.isScam) setStep({ name: "scam", flags: reading.scamFlags });
@@ -149,7 +151,7 @@ export function LetterFlow() {
         <div className="space-y-4" role="alert">
           {title("That didn't work")}
           <p className="text-lg">{step.message}</p>
-          {photo && (
+          {photo && step.tryAgain !== false && (
             <button type="button" className={primary} onClick={() => read(photo.file)}>
               Try again
             </button>

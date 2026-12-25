@@ -3,6 +3,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, write
 import path from "node:path";
 import { z } from "zod";
 import sample01 from "../data/samples/01.json";
+import { takeOne } from "./daily-limits";
 import { ReadProblem } from "./errors";
 import { normalise } from "./dates";
 import { isKycType } from "./doc-types";
@@ -28,8 +29,14 @@ const FIXTURE_DIR = path.join(root, "tests/fixtures");
 
 type Saved = { imageSha256: string; ocrText: string; extraction: unknown; opinion?: unknown };
 
-// The public site has no daily limit counter yet, so it may only use saved answers.
-export const isLive = () => process.env.SARVAM_MODE === "live" && !process.env.VERCEL;
+const onVercel = () => Boolean(process.env.VERCEL);
+
+/** Whether paid calls are allowed. On the public site only the real one, where daily limits count every use. Test copies of it use saved answers. */
+export const isLive = () =>
+  onVercel() ? process.env.VERCEL_ENV === "production" && Boolean(process.env.SARVAM_API_KEY) && process.env.SARVAM_MODE !== "replay" : process.env.SARVAM_MODE === "live";
+
+/** The public site always answers its sample letters from saved answers, so they work even when the credit is gone. */
+const savedAnswer = (part: "imageSha256" | "ocrText", value: string) => (isLive() && !onVercel() ? undefined : savedAnswers().find((letter) => letter[part] === value));
 
 const sha256 = (data: Uint8Array | string) => createHash("sha256").update(data).digest("hex");
 
@@ -61,6 +68,12 @@ function logSpend(job: string, cost: number) {
 
 /** Logs the most a call could cost before sending it, so an unanswered call still counts, then corrects it. */
 async function paid<T>(job: string, estimate: number, run: () => Promise<{ value: T; cost: number }>): Promise<T> {
+  if (onVercel()) {
+    // Files can't be kept there. The daily limits hold the spending down, and this line shows the cost in Vercel's log.
+    const { value, cost } = await run();
+    console.log(`sarvam ${job}: about ₹${cost.toFixed(3)}`);
+    return value;
+  }
   reserve(estimate);
   logSpend(job, estimate);
   try {
@@ -78,7 +91,7 @@ async function paid<T>(job: string, estimate: number, run: () => Promise<{ value
  * fixed texts and the test letters. Nothing a person says, and nothing from a real letter, may ever be written down.
  */
 async function cached<T>(save: boolean, key: string, run: () => Promise<T>): Promise<T> {
-  if (!save) return run();
+  if (!save || onVercel()) return run();
   const file = path.join(CACHE_DIR, `${key}.json`);
   if (existsSync(file)) return JSON.parse(readFileSync(file, "utf8")) as T;
   const result = await run();
@@ -121,11 +134,10 @@ const jobs = new Map<string, string>();
 /** The letter's text, from Document AI. */
 export async function readText(image: Uint8Array, mimeType: string): Promise<string> {
   const hash = sha256(image);
-  if (!isLive()) {
-    const saved = savedAnswers().find((s) => s.imageSha256 === hash);
-    if (!saved) throw new ReadProblem("no-saved-answer");
-    return saved.ocrText;
-  }
+  const saved = savedAnswer("imageSha256", hash);
+  if (saved) return saved.ocrText;
+  if (!isLive()) throw new ReadProblem("no-saved-answer");
+  if (onVercel() && !(await takeOne("photos"))) throw new ReadProblem("daily-limit");
 
   const raw = await cached(isTestLetter("imageSha256", hash), `parse-${hash}`, async () => {
     const jobId =
@@ -200,10 +212,9 @@ export async function chat<T>(job: string, messages: Message[], schema: z.ZodTyp
 
 /** Sarvam's view on whether the text is a scam. Null when there isn't one, which the app treats as "not sure". */
 export async function secondOpinion(text: string): Promise<Opinion | null> {
-  if (!isLive()) {
-    const saved = savedAnswers().find((s) => s.ocrText === text && s.opinion);
-    return saved ? opinionSchema.parse(saved.opinion) : null;
-  }
+  const saved = savedAnswer("ocrText", text)?.opinion;
+  if (saved) return opinionSchema.parse(saved);
+  if (!isLive()) return null;
   const messages: Message[] = [
     { role: "system", content: OPINION_PROMPT },
     { role: "user", content: text },
@@ -225,11 +236,9 @@ export async function extractConsequence(ocrText: string): Promise<{ evidence: s
 
 /** The fields and the exact words they came from, from the chat model. Not yet checked. */
 export async function extractFields(ocrText: string): Promise<Extraction> {
-  if (!isLive()) {
-    const saved = savedAnswers().find((s) => s.ocrText === ocrText);
-    if (!saved) throw new ReadProblem("no-saved-answer");
-    return extractionSchema.parse(saved.extraction);
-  }
+  const saved = savedAnswer("ocrText", ocrText);
+  if (saved) return extractionSchema.parse(saved.extraction);
+  if (!isLive()) throw new ReadProblem("no-saved-answer");
   const messages: Message[] = [
     { role: "system", content: EXTRACTION_PROMPT },
     { role: "user", content: ocrText },
@@ -299,9 +308,10 @@ async function speakWith(job: string, model: string, price: number, text: string
 /**
  * An MP3 of the text as base64. Uses Sarvam's latest TTS model when it's set up and quick enough, otherwise Bulbul v4 Flash.
  * Save only our own fixed lines, such as the clerk's. The text read aloud on the site comes from someone's letter.
+ * The public site has no daily limit for this yet, so there it is off and the phone's own voice reads aloud.
  */
 export async function speak(text: string, language: "en" | "hi", { latestTimeout = 4000, voice = "reader" as Voice, save = false } = {}): Promise<string> {
-  if (!isLive()) throw new ReadProblem("no-saved-answer");
+  if (!isLive() || onVercel()) throw new ReadProblem("no-saved-answer");
   const latest = process.env.SARVAM_TTS_BETA_MODEL;
   const key = sha256(`${voice === "reader" ? "" : `${voice}|`}${language}|${text}`);
   if (latest) {

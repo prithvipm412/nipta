@@ -8,6 +8,7 @@ export const maxDuration = 180;
 const MESSAGES: Record<ProblemCode, string> = {
   "no-saved-answer": "Nipta can only read the sample letter for now. Reading your own photos is coming soon. Please try the sample letter.",
   budget: "Nipta has reached its reading limit for now. Please try the sample letter.",
+  "daily-limit": "Nipta has read as many letters as it can today. Please try the sample letter now, and come back tomorrow with your own.",
   "no-key": "Letter reading isn't set up yet. Please try the sample letter.",
   slow: "Reading is taking longer than usual. Your photo is still here. Please try again.",
   sarvam: "We couldn't read the letter just now. Your photo is still here. Please try again.",
@@ -41,6 +42,6 @@ export async function POST(request: Request) {
     // Log the kind of problem only, never anything from the letter.
     const code = error instanceof ReadProblem ? error.code : "sarvam";
     console.error("read failed:", error instanceof ReadProblem ? error.message : (error as Error)?.name);
-    return refuse(MESSAGES[code], code === "unreadable" ? 422 : 503);
+    return refuse(MESSAGES[code], code === "unreadable" ? 422 : code === "daily-limit" ? 429 : 503);
   }
 }

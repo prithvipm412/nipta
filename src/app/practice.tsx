@@ -92,6 +92,8 @@ export function Practice({ kind, language, title }: { kind: DraftKind; language:
   const player = useRef<HTMLAudioElement | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const lastAnswer = useRef<Answer | null>(null);
+  /** The server's number for this practice, so its later answers don't count as new practices. */
+  const practiceId = useRef<string | null>(null);
   const alive = useRef(true);
   const question = nextQuestion(kind, turns);
 
@@ -126,6 +128,7 @@ export function Practice({ kind, language, title }: { kind: DraftKind; language:
   function start() {
     // Phones only allow sound after a tap. Starting the player here keeps it allowed for later clips.
     (player.current ??= new Audio()).src = SILENCE;
+    practiceId.current = null;
     setTurns([]);
     setHeard(null);
     setNote(null);
@@ -155,13 +158,20 @@ export function Practice({ kind, language, title }: { kind: DraftKind; language:
     const body = new FormData();
     body.append("question", question.id);
     body.append("language", language);
+    if (practiceId.current) body.append("practice", practiceId.current);
     if ("audio" in answer) body.append("audio", answer.audio);
     else body.append("text", answer.text);
     try {
       const response = await fetch("/api/practice", { method: "POST", body });
-      const result = (await response.json()) as { heard?: string; covered?: boolean; named?: number; problem?: string };
+      const result = (await response.json()) as { heard?: string; covered?: boolean; named?: number; problem?: string; practice?: string | null };
       if (!alive.current) return;
-      if (result.problem === "unheard") {
+      practiceId.current = result.practice ?? practiceId.current;
+      if (result.problem === "daily-limit") {
+        // No more listening today. The practice carries on, and the user checks their own answers.
+        setListening(false);
+        setNote(t.selfMode);
+        setStage("answer");
+      } else if (result.problem === "unheard") {
         setNote(t.unheard);
         setStage("answer");
       } else if (result.heard === undefined || result.covered === undefined) setStage("failed");

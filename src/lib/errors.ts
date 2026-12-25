@@ -1,4 +1,4 @@
-export type ProblemCode = "no-saved-answer" | "budget" | "no-key" | "slow" | "sarvam" | "unreadable";
+export type ProblemCode = "no-saved-answer" | "budget" | "daily-limit" | "no-key" | "slow" | "sarvam" | "unreadable";
 
 export class ReadProblem extends Error {
   constructor(
