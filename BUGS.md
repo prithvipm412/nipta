@@ -1,58 +1,67 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `c22a9be`. **Items 1 and 3 to 7 are fixed.** Item 2 is much better, but the fix also broke something. The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `125463d`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 25 of 25 letters, 15 of 15 held-out messages, and every unit test.
 
 ## For the Builder
 
-### 2. Scam check: what the full app still gets wrong
+### 2. Scam check: too many genuine messages now get "Not sure"
 
-Retested on 71 private messages, 37 scams and 34 genuine. The 14 that were quoted here last time have been replaced with new ones, so this list gives only the kind of mistake. Every example below is from outside the private set.
+Retested live on the same 71 private messages, 37 scams and 34 genuine, three runs, after `053d3da`. The text went straight in, so photo reading wasn't tested. The examples below are from outside the private set.
 
-**Full app, live, three runs on 25 December, after `737b65f`.** The text went straight in, so photo reading wasn't tested.
-
-| | Before the fixes | Now |
+| | Last test (`737b65f`) | Now |
 | --- | --- | --- |
-| Code alone: scams not flagged (37) | 9 | 6 |
-| Code alone: genuine messages flagged (34) | 5 | **0** |
-| Full app: scams told "no warning signs" | 0, 0, 0 | **0, 0, 0** |
-| Full app: scams told "Not sure" | 2, 1, 1 | 1, 0, 0 |
-| Full app: genuine told "likely a scam" | 7, 8, 8 | 3, 6, 3 |
-| Full app: genuine told "Not sure" | 1, 0, 0 | 1, 1, 1 |
+| Code alone: scams not flagged (37) | 6 | **1** |
+| Code alone: genuine messages flagged (34) | 0 | 0 |
+| Full app: scams told "no warning signs" | 0, 0, 0 | 0, 0, 0 |
+| Full app: scams told "Not sure" | 1, 0, 0 | 1, 1, 1 |
+| Full app: genuine told "likely a scam" | 3, 6, 3 | **0, 0, 0** |
+| Full app: genuine told "Not sure" | 1, 1, 1 | **5, 7, 10** |
 
-57 of the messages are the same in both columns, and 14 are new.
+**The 21 genuine test letters were also run live, once: all got "no warning signs".** So the problem is mostly with short, tricky messages.
 
-**a. The code check now misses scams it used to catch. Fix this first.** `59ffbd3` caused it. Four of the private scams are affected. Sarvam still caught all four, but if Sarvam is down the user sees an error or "Not sure" instead of a warning.
+**Why.** Ten different genuine messages got "Not sure" at least once. In eight, only the letter reader warned and the second opinion said "no signs":
 
-- **A comma after "not".** In `NOT_USED`, the new `,?` lets the "not ... link" rule run past a comma, so the request after it is deleted as if it were advice. Reproduce: `PAN not matched, verify through link`. Taking the `,?` out brings it back, and only 1 of the 677 genuine examples in `scam-check.examples.json` needs it.
-- **"The link is ...".** `pointer` used to match any "is", which caught these by luck. Now it needs "is" right before "link". Reproduce: `KYC link is in the SMS`, `KYC update link is on its way to you`. Add a proper rule for a link that is sent, attached or valid until a time.
-- **OTP in one sentence, "tell me" in the next, in Hinglish.** In `asksInHinglish`, `plain` no longer crosses a full stop, and `wantsTheCode` doesn't cover every case. Reproduce: `Aapke phone par OTP hai. Woh number mujhe dijiye`. Don't just undo it: that flags 7 genuine examples again.
+- **Five:** the reader quoted the bank's own safety advice as if it were a warning sign, such as a sentence saying KYC isn't done by links. `053d3da` stopped removing safety advice before weighing the reader's quotes. Three of these five got a clean result last time.
+- **Three:** the reader used its scam label and quoted nothing.
+- The other two: the second opinion itself was unsure.
 
-**b. The letter reader still calls genuine messages scams with no evidence.** This is now the **only** cause of false alarms in the full app. In every one, the second opinion said "no signs". Six different messages were affected, mostly the bank's own warnings about fraud links. In `checkExtraction`, `docType` = `scam_message` is enough by itself. Once, the reader also quoted a harmless sentence as a warning sign.
+**The new rule also weakened one scam.** The code misses one: a code that is only called a "number", with a polite reason for asking. The second opinion says "likely scam" with the right words every time, but the letter reader doesn't, so the user now sees only "Not sure". Last time it was "Likely a scam".
 
-- **Suggested fix:** ignore the reader's scam label and scam quotes when the second opinion says "no signs". In these three runs that gives **0 of 34 genuine messages flagged and loses no scam**. If the second opinion fails, the result is "Not sure", as now.
+**Suggested fix, which needs the owner's OK because it changes their rule:** after the code rules, let the second opinion decide alone. The reader's warnings are then used only if the second opinion is missing. Worked out from the saved Sarvam answers of all six live runs since `737b65f`:
 
-**c. Still missed by the code, caught by Sarvam:**
+| Rule | Genuine "likely" | Genuine "Not sure" | Scams "likely" (37) |
+| --- | --- | --- | --- |
+| As now: both must agree | 0 in every run | 7, 11, 8, 5, 7, 10 | 36, 37, 36, 36, 36, 36 |
+| As now, but ignore the bank's own advice | 0 in every run | 4, 7, 4, 2, 4, 6 | the same |
+| Second opinion decides | 0 in every run | **1, 1, 1, 0, 1, 2** | **37 in every run** |
 
-- A complaint about not answering an earlier link. Sarvam itself was unsure about this one in one run of three.
-- A code that is only called a "number", with a polite reason for asking. Similar: `Six digits have come to your phone. What are they?`
+**Fixed:** all the examples listed last time under "a" and "d". A close relative is still missed by the code: `OTP mil gaya hoga. Dhyan se dekh kar bata dijiye`.
 
-**d. Smaller:**
+### 8. Daily limits on the live site
 
-- A request for an address PIN code gets "Not sure" every time.
-- The code flags a common genuine message: `To open the attached statement, enter your date of birth as password.`
+**The limits hold.** I ran the built app as the live site, with a stand-in counter and a stand-in Sarvam:
 
-**Fixed since last time:** "don't tell others, tell me" in all three languages, Sarvam's quote being thrown away, very short requests for a code, a card PIN sent by post, and warnings that a link must not be opened. The new instructions for the second opinion were also tried live on the 25 test letters: every genuine letter is still "no signs". The four scam letters are flagged by the code.
+- **Many at once:** 200 photos gave 40 readings. 120 practices gave 15, and 600 more answers never took them past 12 each. 150 requests to read aloud gave 20.
+- **The counter fails:** no reply, a late reply, an error, a used-up quota, nonsense, or half an answer. Every one meant "limit reached" and **nothing was paid for**, also halfway through a practice. The sample letter still works.
+- **Tricks:** made-up, expired or oddly written practice numbers, changed headers, extra recordings in one answer, and other ways of calling the routes got nothing.
+- **Long recordings:** Sarvam refuses anything over 30 seconds. Tested with a 40-second clip.
+- **Lasting test:** `tests/eval/daily-limits.test.ts`. I broke the limits in six ways in a copy, and it failed each time.
 
-### 8. Before the site accepts real photos or listens
+**To fix:**
 
-All 15 held-out messages now pass, so that condition is met. These are still open:
+- **One reading aloud can cost nearly three times too much.** `/api/speak` reads out any text up to 1,200 characters. The app's own explanations stay under about 430. Someone could use the day's 20 readings for their own long texts: about ₹113 a day by the app's price guess, instead of ₹41. **Fix:** lower the limit to 500 characters. Better still, refuse text that isn't one of the app's own explanations, which `findUnapproved` can already check.
 
-- The daily limits from section 6 aren't built: 40 uploads and 15 voice practices. `/api/speak` reads out any text sent to it, and `/api/practice` accepts any recording, so without limits anyone could spend the credit.
-- **Too many requests at once:** Sarvam refused calls (error 429) after about 120 in one minute from the test. Each letter takes up to 3. The app stays safe, showing an error or "Not sure", but it doesn't wait and retry.
-- Saving to `logs/` has no fallback. Vercel can't keep files, so check that a paid call still works there when the save fails.
-- The bugs in item 2.
+**For the owner to know:**
+
+- **One person can use up the whole day.** The limits are for everyone together, so a script could spend all 40 photos in seconds, and judges would then get only the sample letters. Nobody can overspend this way. A limit for each visitor would need something about the visitor to be stored.
+- **The most a day can cost** is about ₹190 as it is, or about ₹125 with shorter texts. The plan keeps ₹300 for the judges and demo.
+- Giving a counter a new name starts it again from zero, as `5976284` did for the practices. Don't do that while the judges are testing.
+
+**Still open:**
+
+- **Too many requests at once:** Sarvam refused calls (error 429) after about 120 in one minute. The app shows an error or "Not sure", but doesn't wait and retry. A retry of a photo uses another of the 40.
 - H04, H06 and H07 prove less than the others, because the kind of mistake was described here before they were fixed.
 
 ### 9. Phone numbers read from a photo can be wrong
@@ -68,7 +77,6 @@ In letter 24, 040-0000-1175 was read as `040-0001-1175`. The app no longer repea
 - **An ID that has expired or is lost:** if the AI wrongly accepts "my passport has expired" or "Aadhaar kho gaya", the code check lets it through too, and the feedback praises that ID. Not seen in real use. The AI is told to refuse these.
 - **Changing language** during the practice starts it again from the beginning.
 - **Turning 18, practice:** the clerk never mentions the signature, though the plan lists it.
-- **Hindi consequence sentences** (`src/lib/consequences.ts`) are off until a fluent Hindi reader approves them, as the owner asked. Once one is on, the saved Hindi audio for the sample letter must be recorded again, because its text changes.
 - **Hindi screens:** the "not legal or financial advice" line stays in English, and the confirm screen has no Hindi version.
 
 ## Step 6: checked and fine
@@ -89,7 +97,7 @@ In letter 24, 040-0000-1175 was read as `040-0001-1175`. The app no longer repea
 - **Item 7, saving what people say:** nothing from the practice or a real letter is written to disk any more. The privacy note now also covers typed answers. No recording or answer from the practice is in the saved files on this computer.
 - **Back from the practice** returns to the plan or the letter, whichever the user came from. Checked in the code, not clicked through.
 - **"Take the bank's letter with you"** is gone.
-- **Hindi review sheet:** it now covers every Hindi text on screen. It still needs a fluent reader.
+- **Hindi review sheet:** it now covers every Hindi text on screen. The owner has since approved it, and the seven consequence sentences are on.
 
 ## Fixed on 25 December, night
 
@@ -97,7 +105,6 @@ In letter 24, 040-0000-1175 was read as `040-0001-1175`. The app no longer repea
 - **Item 3, Back:** the name, account ending and change all survive Back, the practice and a change of language. A new letter starts clean.
 - **Item 4, printing:** one page, with only the letter.
 - **Item 5, copies:** every version offers "a copy of" the ID and PAN card, in English and Hindi.
-- The seven Hindi consequence sentences are still off.
 
 ## Fixed before this review
 
@@ -115,8 +122,10 @@ In letter 24, 040-0000-1175 was read as `040-0001-1175`. The app no longer repea
 - **Second opinion:** it can only make the warning stronger. All 4 scams are "likely", and every genuine letter is "no signs". The app never says "safe".
 - All 25 saved opinions match Sarvam's raw replies. Nothing else in the recordings changed.
 - The saved audio belongs to the exact text shown for the sample letter.
-- The app builds, and steps 1 to 6 work in a phone-sized window in public-site mode.
+- The app builds, and steps 1 to 6 worked in a phone-sized window in public-site mode on the night of 24 to 25 December.
 - No keys or private links in any commit, and no held-out wording in the new code.
 - The Builder didn't change the Checker's tests, the eval, the answer key or the rules.
 
-Not checked: the live Vercel link, a real phone, a real microphone, the Share button, how the audio sounds, and Sarvam's latest TTS model, which still isn't set up in `.env.local`.
+Not checked: the phone's Back button from `12f5158` and the optional man/woman choice (code read, not clicked through), a real photo or practice on the live site, a real phone, a real microphone, the Share button, how the audio sounds, and Sarvam's latest TTS model, which isn't set up in this folder's `.env.local`.
+
+**On the live site** I sent only the sample letter, a made-up practice number and one short sentence to read aloud. That sentence used one of the 20 readings for 25 December. It was sent before I had seen the new rule that tests never use the public limits.
