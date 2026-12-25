@@ -67,8 +67,8 @@ describe("when the model gets it wrong", () => {
     expect(checkExtraction(savedText("09"), answer, today)).toMatchObject({ deadline: null, needsBetterPhoto: true });
   });
   it("doesn't call a letter a scam on the model's word alone, but doesn't call it fine either", () => {
-    const quotesAdvice = { ...found, scamFlags: ["asks for your OTP, PIN, password or card details"] };
-    expect(checkExtraction(sample.ocrText, quotesAdvice, today)).toMatchObject({ isScam: false, scamResult: "not-sure" });
+    const quotesTheLetter = { ...found, scamFlags: ["Periodic updation of KYC for your savings account"] };
+    expect(checkExtraction(sample.ocrText, quotesTheLetter, today)).toMatchObject({ isScam: false, scamResult: "not-sure" });
     const onlyALabel = { ...found, docType: { value: "scam_message" as const, evidence: null } };
     expect(checkExtraction(sample.ocrText, onlyALabel, today)).toMatchObject({ isScam: false, scamResult: "not-sure", docType: null });
   });
