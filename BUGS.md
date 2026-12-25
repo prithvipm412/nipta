@@ -41,11 +41,11 @@ I replayed Sarvam's saved answers for the same 71 private messages from six live
 - **c. Low: the login rule misses some requests.** It caught 17 of my 30, for example not `Keep your net banking details ready for our officer's visit` or `Enter your net banking user ID on the form to continue`. I'd leave these to the two Sarvam checks.
 - **d. Low: a few other genuine lines are still called a scam**, such as `A locker has been given to you. Tell our officer the number when you visit`, `Beware of callers who say our officer will call for the PIN` and `We require a code of conduct form from the shop owner`.
 
-**Suggested fix for a and b**, tried in a scratch copy:
+**Fix for a and b, approved by the owner on 25 December as one last round.** Leave c and d alone, and add no more scam wording rules after this. I tried it in a scratch copy:
 
 - **Login rule:** what is handed over must be the login itself. So stop at words such as "to get", "to change", "so that", "if" and "before". Leave out a request that comes after "any call, email or person asking you to", but not after "we", "our" or "us". Let one "do not" cover a whole list of verbs.
 - **Don't** let a warning word alone clear a sentence. I tried that first, and it missed 6 of 16 scams such as `Beware of fraud calls, share your net banking details with our officer only`. The narrower version missed 1, because it also accepted "wants".
-- **Guard:** any mention of a call, phone, line, reply, chat, email, Telegram or a mobile number is enough, unless it is refused ("not by phone"). This goes a little further than the owner's words.
+- **Guard:** any mention of a call, phone, line, reply, chat, email, Telegram or a mobile number is enough, unless it is refused ("not by phone"). This goes a little further than the owner's first wording of the guard, and they were told so before they approved it.
 - **"The number on ...":** treat it as something else only when a paper word follows (form, slip, passbook, letter, card), not for everything except a list of channels.
 
 | Code alone | Now | Scratch copy |
