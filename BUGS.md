@@ -1,47 +1,62 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `15228e3`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `c0b1e84`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
 
 ## For the Builder
 
-### 2. Scam check: every private scam is caught, but some genuine messages about numbers are now called scams
+### 2. Scam check: every private scam is caught, but the new login rule calls some genuine bank lines a scam
 
 **The owner's rules, 25 December:**
 
 - **Keep both checks.** Sarvam's letter reader and its second opinion must both warn before the app says "likely a scam". If only one warns, the user sees "Not sure".
-- **If the letter reader warns, the result is at least "Not sure"**, whatever it quoted. The safety-sentence rule is gone.
-- **An indirect request counts as a request for a code**, such as "Tell our officer the number". **But if the message also mentions a branch, counter, slip, form or something similar (item a), it is at least "Not sure"**, not a final "likely a scam".
-- **A request for bank login details is a scam sign** (item b), like a request for an OTP or PIN.
+- **If the letter reader warns, the result is at least "Not sure"**, whatever it quoted.
+- **An indirect request counts as a request for a code**, such as "Tell our officer the number". If the message also mentions a branch, counter, slip, form or something similar, it is at least "Not sure" instead.
+- **The guard:** that softer "Not sure" never applies if the message names a secret (OTP, PIN, MPIN, UPI PIN, CVV, password, code), or asks for anything to be shared by phone, call, SMS, WhatsApp or a link.
+- **A request for bank login details is a scam sign**, like a request for an OTP or PIN.
 
-I replayed Sarvam's saved answers for the same 71 private messages, 37 scams and 34 genuine, from all six live runs since `737b65f`. Nothing was paid for. The examples below are from outside the private set.
+I replayed Sarvam's saved answers for the same 71 private messages from six live runs. Nothing was paid for. The examples below are from outside the private set.
 
-| | `f9b4e77` | `15228e3`, now |
+| | `15228e3` | `c0b1e84`, now |
 | --- | --- | --- |
-| Code alone: scams not flagged (37) | 0 | 0 |
-| Code alone: genuine flagged (34) | 0 | 0 |
-| Scams told "likely a scam" (37) | 37 in every run | 37 in every run |
-| Genuine told "Not sure" (34) | 7, 10, 8, 4, 7, 9 | **7, 11, 8, 5, 7, 10** |
-| Genuine told "likely a scam" | 0 in every run | 0 in every run |
+| Private scams not flagged by the code (37) | 0 | 0 |
+| Private genuine flagged by the code (34) | 0 | 0 |
+| Private scams told "likely a scam" (37) | 37 in every run | 37 in every run |
+| Private genuine told "Not sure" (34) | 7, 11, 8, 5, 7, 10 | the same |
+| My 49 genuine messages about numbers, code alone | 14 likely, 35 clear | **3 likely, 15 "Not sure", 31 clear** |
+| Older scam examples still flagged (944) | 944 | 944 |
 
-In these runs, the reader never warned with only a made-up quote, so counting those changes nothing here. All 30 test letters get the right result.
+**Problems, most serious first:**
 
-**To fix:**
+- **a. Serious: the login rule flags genuine bank lines.** Of 40 genuine safety warnings and service lines I wrote, the code now calls 13 a scam. Before, it was 1. A code flag is final, and real bank letters do say things like these:
+  - `Submit the enclosed form to get your net banking user ID`
+  - `Please confirm your mobile number so that your net banking details can be sent to you`
+  - `Ignore any email that asks you to confirm your login details`
+  - `Report any call asking you to share your net banking details to 1930`
+  - `Please do not share, send or give your internet banking details to anyone`
+- **b. Medium: the guard has gaps.** I wrote 45 scams that mention a branch, form, passbook or Aadhaar and then ask for a secret, a call or a reply by message. The code called 15 "likely" and 19 "Not sure". It saw nothing in 11, so only Sarvam's two checks could warn. All 11 are written in a way the older rules didn't see either.
+  - "Not sure", should be "likely": `Your PAN form is pending. You will receive a call. Tell our officer the number`, `Your letter is ready. Stay on the line and tell our officer the number`, `Aadhaar form adhoora hai. Phone uthaiye aur hamare officer ko number bata dijiye`
+  - Not seen: `Tell our officer the number on 98200 00000`, `Tell our officer the number on Whats-App`, `Tell our officer the number on Telegram`
+- **c. Low: the login rule misses some requests.** It caught 17 of my 30, for example not `Keep your net banking details ready for our officer's visit` or `Enter your net banking user ID on the form to continue`. I'd leave these to the two Sarvam checks.
+- **d. Low: a few other genuine lines are still called a scam**, such as `A locker has been given to you. Tell our officer the number when you visit`, `Beware of callers who say our officer will call for the PIN` and `We require a code of conduct form from the shop owner`.
 
-- **a. The indirect rules flag genuine messages.** I wrote 49 genuine messages about numbers, chosen to be hard. The code now calls 14 of them a scam. In `f9b4e77` it was 2. A code flag is final, so the user would be told that their real bank is a fraud. Most are about a number on paper, or a talk at the branch:
-  - `Bring your Aadhaar card to the branch and show our officer the number`
-  - `Please find the number at the top of this letter and mention the number to our staff`
-  - `You will be given a slip at the entrance. Show our staff the number and wait for your turn`
-  - `Write the last four digits of the account on the form and give the digits to our staff`
-  - `Form ke upar ek number hai. Woh number hamare officer ko bata dijiye`
-  - `फ़ॉर्म के ऊपर एक नंबर छपा है। हमारे कर्मचारी को नंबर बता दीजिए`
+**Suggested fix for a and b**, tried in a scratch copy:
 
-  **Fix, approved by the owner on 25 December:** if an indirect request also mentions a branch, counter, slip, form, passbook, statement, letter, cheque, PAN or Aadhaar, make the result at least "Not sure" instead of a final "likely a scam". A fraud can use those words too, so it must never become "no warning signs". **The owner's guard:** the softer "Not sure" never applies if the message names a secret (OTP, PIN, MPIN, UPI PIN, CVV, password, code), or asks for anything to be shared by phone, call, SMS, WhatsApp or a link. The Checker will try to get past this guard once it is built. In a scratch copy, 3 of the 49 were still called a scam, every private and held-out scam was still caught, and so were all 944 scam examples in `scam-check.examples.json`.
+- **Login rule:** what is handed over must be the login itself. So stop at words such as "to get", "to change", "so that", "if" and "before". Leave out a request that comes after "any call, email or person asking you to", but not after "we", "our" or "us". Let one "do not" cover a whole list of verbs.
+- **Don't** let a warning word alone clear a sentence. I tried that first, and it missed 6 of 16 scams such as `Beware of fraud calls, share your net banking details with our officer only`. The narrower version missed 1, because it also accepted "wants".
+- **Guard:** any mention of a call, phone, line, reply, chat, email, Telegram or a mobile number is enough, unless it is refused ("not by phone"). This goes a little further than the owner's words.
+- **"The number on ...":** treat it as something else only when a paper word follows (form, slip, passbook, letter, card), not for everything except a list of channels.
 
-- **b. The code doesn't flag a request for bank login details:** `Submit your net banking details to complete KYC`, `Share your internet banking user ID with us to update KYC`, `Tell us your ATM details to keep your account open`, `KYC ke liye apni net banking ki jaankari bhejein`, `कृपया अपने ATM की जानकारी दें`. The two Sarvam checks may catch these, which I haven't tested. **Fix, approved by the owner on 25 December:** flag these like a request for an OTP, and add bank login details to the list in CLAUDE.md, section 5. These must stay clear, and do now: `You can submit the form through internet banking`, `Update your details through net banking or at any ATM`, `Never share your internet banking details with anyone`.
+| Code alone | Now | Scratch copy |
+| --- | --- | --- |
+| Genuine warnings and service lines called a scam (40) | 13 | 4 |
+| Guard scams: likely, "Not sure", not seen (45) | 15, 19, 11 | 40, 2, 3 |
+| My 49 genuine: likely, "Not sure", clear | 3, 15, 31 | the same |
+| Private and held-out scams missed, genuine flagged | 0, 0 | 0, 0 |
+| `scam-check.examples.json`: scams missed (984), genuine flagged (939) | 0, 0 | 0, 0 |
 
-**Still missed by the code**, for the two Sarvam checks to catch. There will always be another wording, so I wouldn't add a rule for each: `For your safety I need the number from the message. Kindly share`, `Be ready with the six numbers when our officer calls`, `When the phone beeps, tell our executive what it shows`, `Ek message aayega, usme jo likha hai mujhe padh kar suna dijiye`.
+I made the scratch copy with these messages in front of me, so expect it to do a little worse on new ones.
 
 ### 8. Daily limits on the live site
 
