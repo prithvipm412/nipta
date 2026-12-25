@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import sample from "../data/samples/01.json";
 import { extractionSchema } from "./extraction";
-import { accountHolders, checkExtraction, isInLetter, readLetter, withOpinion } from "./read-letter";
+import { accountHolders, checkExtraction, isInLetter, readLetter, shortMessage, withOpinion } from "./read-letter";
 
 const today = "2026-12-24";
 const loadAll = () =>
@@ -66,9 +66,11 @@ describe("when the model gets it wrong", () => {
     const answer = { ...found, noticeDate: { evidence: null }, deadline: { evidence: "15 September 2026" } };
     expect(checkExtraction(savedText("09"), answer, today)).toMatchObject({ deadline: null, needsBetterPhoto: true });
   });
-  it("ignores a fraud sign quoted from the bank's own safety advice", () => {
-    const answer = { ...found, scamFlags: ["asks for your OTP, PIN, password or card details"] };
-    expect(checkExtraction(sample.ocrText, answer, today).isScam).toBe(false);
+  it("doesn't call a letter a scam on the model's word alone, but doesn't call it fine either", () => {
+    const quotesAdvice = { ...found, scamFlags: ["asks for your OTP, PIN, password or card details"] };
+    expect(checkExtraction(sample.ocrText, quotesAdvice, today)).toMatchObject({ isScam: false, scamResult: "not-sure" });
+    const onlyALabel = { ...found, docType: { value: "scam_message" as const, evidence: null } };
+    expect(checkExtraction(sample.ocrText, onlyALabel, today)).toMatchObject({ isScam: false, scamResult: "not-sure", docType: null });
   });
 });
 
@@ -122,31 +124,54 @@ describe("account holders", () => {
   });
 });
 
-describe("Sarvam's second opinion", () => {
-  const clean = checkExtraction(sample.ocrText, found, today);
+describe("putting the three checks together", () => {
+  // The code rules find nothing in this one, so it is up to Sarvam's two answers.
   const trick = "Your KYC is on hold, please help us finish it by telling what you see on your phone.";
-  it("can add a warning, using words from the message", () => {
-    const reading = withOpinion(clean, trick, { verdict: "likely_scam", quotes: ["telling what you see on your phone"] });
-    expect(reading).toMatchObject({ scamResult: "likely", isScam: true, sender: null, deadline: null });
-    expect(reading.scamFlags[0]).toContain("telling what you see on your phone");
-  });
-  it("counts words that look like advice, when Sarvam says they are the fraud", () => {
-    const text = "Your KYC is on hold. Do not say your OTP loudly to others, hum tak pahunchana kaafi hai.";
-    const reading = withOpinion(clean, text, { verdict: "likely_scam", quotes: ["Do not say your OTP loudly to others, hum tak pahunchana kaafi hai"] });
-    expect(reading).toMatchObject({ scamResult: "likely", isScam: true });
-  });
-  it("can never remove a code warning", () => {
-    const scam = checkExtraction("Share your OTP to update KYC", found, today);
-    expect(withOpinion(scam, "Share your OTP to update KYC", { verdict: "no_signs", quotes: [] })).toEqual(scam);
-  });
+  const words = "telling what you see on your phone";
+  const reader = (scamFlags: string[], label = false) => ({ ...found, scamFlags, docType: label ? { value: "scam_message" as const, evidence: null } : found.docType });
+  const weigh = (text: string, extraction: typeof found, opinion: Parameters<typeof withOpinion>[3]) => withOpinion(checkExtraction(text, extraction, today), text, extraction, opinion);
+  const likely = { verdict: "likely_scam" as const, quotes: [words] };
+  const noSigns = { verdict: "no_signs" as const, quotes: [] };
+  const notSure = { verdict: "not_sure" as const, quotes: [] };
+
   it.each([
-    ["it made up the words", { verdict: "likely_scam", quotes: ["send your OTP"] } as const],
-    ["it isn't sure", { verdict: "not_sure", quotes: [] } as const],
-    ["there is no answer", null],
-  ])("says not sure when %s", (_, opinion) => {
-    expect(withOpinion(clean, sample.ocrText, opinion && { ...opinion, quotes: [...opinion.quotes] })).toMatchObject({ scamResult: "not-sure", isScam: false });
+    ["both warn, both with exact words", reader([words]), likely, "likely"],
+    ["both warn, only the reader has exact words", reader([words]), { ...likely, quotes: ["send your OTP"] }, "likely"],
+    ["both warn, only the second opinion has exact words", reader([], true), likely, "likely"],
+    ["both warn, but neither has exact words", reader(["send your OTP"], true), { ...likely, quotes: ["send your OTP"] }, "not-sure"],
+    ["the reader warns with exact words, the second opinion sees nothing", reader([words]), noSigns, "not-sure"],
+    ["the reader only has a label, the second opinion sees nothing", reader([], true), noSigns, "not-sure"],
+    ["the reader made up its words, the second opinion sees nothing", reader(["send your OTP"]), noSigns, "no-signs"],
+    ["the reader sees nothing, the second opinion warns", reader([]), likely, "not-sure"],
+    ["the second opinion isn't sure", reader([]), notSure, "not-sure"],
+    ["the reader warns and the second opinion isn't sure", reader([words]), notSure, "not-sure"],
+    ["the reader warns with exact words and there is no second opinion", reader([words]), null, "likely"],
+    ["the reader only has a label and there is no second opinion", reader([], true), null, "not-sure"],
+    ["neither has an answer", reader([]), null, "not-sure"],
+    ["both see nothing", reader([]), noSigns, "no-signs"],
+  ])("%s", (_, extraction, opinion, expected) => {
+    const reading = weigh(trick, extraction, opinion);
+    expect(reading).toMatchObject({ scamResult: expected, isScam: expected === "likely" });
+    if (expected === "likely") expect(reading).toMatchObject({ sender: null, deadline: null, scamFlags: [`It says: “${words}”`] });
   });
-  it("only ever says that no signs were found", () => {
-    expect(withOpinion(clean, sample.ocrText, { verdict: "no_signs", quotes: [] }).scamResult).toBe("no-signs");
+
+  it("a warning from the code rules is final", () => {
+    const text = "Share your OTP to update KYC";
+    expect(weigh(text, reader([]), noSigns)).toMatchObject({ scamResult: "likely", isScam: true });
+  });
+  it("counts exact words that look like advice", () => {
+    const text = "Your KYC is on hold. Do not say your OTP loudly to others, hum tak pahunchana kaafi hai.";
+    const quote = "Do not say your OTP loudly to others, hum tak pahunchana kaafi hai";
+    expect(weigh(text, reader([quote]), { verdict: "likely_scam", quotes: [quote] })).toMatchObject({ scamResult: "likely", isScam: true });
+  });
+  it.each(["01", "10", "14", "19"])("letter %s: still no warning signs", (id) => {
+    const letter = JSON.parse(readFileSync(`tests/fixtures/${id}.json`, "utf8"));
+    expect(weigh(letter.ocrText, extractionSchema.parse(letter.extraction), letter.opinion).scamResult).toBe("no-signs");
+  });
+
+  it("asks Sarvam about a very short message, which is never called fine", () => {
+    const text = "Sir, chhe number aaye kya?";
+    expect(shortMessage(text, { verdict: "likely_scam", quotes: ["chhe number aaye kya"] })).toMatchObject({ scamResult: "likely", isScam: true });
+    for (const opinion of [noSigns, notSure, likely, null]) expect(shortMessage(text, opinion)).toMatchObject({ scamResult: "not-sure", needsBetterPhoto: true });
   });
 });

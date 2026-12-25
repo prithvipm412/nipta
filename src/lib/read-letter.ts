@@ -2,7 +2,7 @@ import { daysBetween, normalise, parseDate, parseDeadline } from "./dates";
 import { isKycType, type DocType } from "./doc-types";
 import type { Extraction, Opinion } from "./extraction";
 import { extractFields, readText, secondOpinion } from "./sarvam";
-import { findScamFlags, withoutSafetyAdvice } from "./scam-check";
+import { findScamFlags } from "./scam-check";
 
 /** There is no "safe". The most the app ever says is that it found no warning signs. */
 export type ScamResult = "likely" | "not-sure" | "no-signs";
@@ -120,28 +120,39 @@ function scamReading(scamFlags: string[]): Reading {
   };
 }
 
+/** The model's quotes that really are in the message, word for word. They count even when they look like advice: "tell nobody the OTP except me". */
+const exactWords = (letter: string, quotes: string[]) => quotes.filter((quote) => quote.trim().length > 3 && isInLetter(letter, quote)).map((quote) => quote.replace(/\s+/g, " ").trim());
+
+function says(quotes: string[]): Reading {
+  const different = quotes.filter((quote, i) => !quotes.some((other, j) => (j < i ? other.includes(quote) : j > i && other !== quote && other.includes(quote))));
+  return scamReading(different.slice(0, 3).map((quote) => `It says: “${quote}”`));
+}
+
 /**
- * Adds Sarvam's second opinion. It can raise the warning, never lower it. With no answer the result is "not sure".
- * A "likely" verdict needs words that really are in the message. They may look like advice: "tell nobody the OTP except me".
+ * Puts the three checks together (owner's rule, 25 Dec).
+ * - A warning from the code rules is final.
+ * - Sarvam reads the letter and also gives a second opinion. Both must warn, with words that really are in the message, before the app says "likely a scam".
+ * - If only one of them warns, or either has no clear answer, the result is "not sure". It is never "no warning signs".
  */
-export function withOpinion(reading: Reading, letter: string, opinion: Opinion | null): Reading {
+export function withOpinion(reading: Reading, letter: string, found: Extraction, opinion: Opinion | null): Reading {
   if (reading.scamResult === "likely") return reading;
-  if (opinion?.verdict === "no_signs") return reading;
-  const quotes = (opinion?.quotes ?? []).filter((quote) => quote.trim().length > 3 && isInLetter(letter, quote));
-  if (opinion?.verdict === "likely_scam" && quotes.length) return scamReading(quotes.slice(0, 3).map((quote) => `It says: “${quote.replace(/\s+/g, " ").trim()}”`));
-  return { ...reading, scamResult: "not-sure" };
+  const fromReader = exactWords(letter, found.scamFlags);
+  const readerWarns = fromReader.length > 0 || found.docType.value === "scam_message";
+  if (!readerWarns && opinion?.verdict === "no_signs") return reading;
+  const quotes = [...fromReader, ...exactWords(letter, opinion?.quotes ?? [])];
+  // With no second opinion at all there is nothing to disagree with, so the letter reader's exact words are enough.
+  const agreed = opinion ? readerWarns && opinion.verdict === "likely_scam" : fromReader.length > 0;
+  return agreed && quotes.length ? says(quotes) : { ...reading, scamResult: "not-sure" };
 }
 
 /** Turns the model's claims into facts. Anything the letter's own words don't support becomes unknown. */
 export function checkExtraction(letter: string, found: Extraction, today: string): Reading {
-  // The model can add a warning but can't remove one. Quoting the bank's own safety advice doesn't count.
-  const requests = withoutSafetyAdvice(letter);
-  const quoted = found.scamFlags.filter((flag) => isInLetter(requests, flag)).map((flag) => `It says: “${flag.replace(/\s+/g, " ")}”`);
-  const scamFlags = [...findScamFlags(letter), ...quoted];
+  const scamFlags = findScamFlags(letter);
   if (scamFlags.length) return scamReading(scamFlags);
-  if (found.docType.value === "scam_message") return scamReading(["It reads like a known KYC fraud message."]);
 
-  const docType = isInLetter(letter, found.docType.evidence) ? found.docType.value : null;
+  // The model's own warnings are weighed in withOpinion. Here they only stop the app from saying "no warning signs".
+  const readerWarns = found.docType.value === "scam_message" || exactWords(letter, found.scamFlags).length > 0;
+  const docType = !readerWarns && isInLetter(letter, found.docType.evidence) ? found.docType.value : null;
   const noticeDate = isInLetter(letter, found.noticeDate.evidence) ? parseDate(found.noticeDate.evidence) : null;
   const deadlineWords = isInLetter(letter, found.deadline.evidence) ? found.deadline.evidence : null;
   let deadline = deadlineWords ? parseDeadline(deadlineWords, noticeDate) : null;
@@ -152,7 +163,7 @@ export function checkExtraction(letter: string, found: Extraction, today: string
   const { names: holders, maybeMore } = accountHolders(letter);
 
   return {
-    scamResult: "no-signs",
+    scamResult: readerWarns ? "not-sure" : "no-signs",
     docType,
     isScam: false,
     scamFlags: [],
@@ -167,26 +178,32 @@ export function checkExtraction(letter: string, found: Extraction, today: string
   };
 }
 
+const NOTHING_READ: Reading = {
+  scamResult: "not-sure",
+  docType: null,
+  isScam: false,
+  scamFlags: [],
+  sender: null,
+  deadline: null,
+  daysLeft: null,
+  needsBetterPhoto: true,
+  deadlineWords: null,
+  consequence: null,
+  holders: [],
+  mentionsJoint: false,
+};
+
+/** Too short to be a letter, but "Sir, six digits aaye?" can still be a fraud. It can be called a scam, never fine. */
+export function shortMessage(letter: string, opinion: Opinion | null): Reading {
+  const quotes = opinion?.verdict === "likely_scam" ? exactWords(letter, opinion.quotes) : [];
+  return quotes.length ? says(quotes) : NOTHING_READ;
+}
+
 export async function readLetter(input: { image: Uint8Array; mimeType: string; today: string }): Promise<Reading> {
   const letter = await readText(input.image, input.mimeType);
   const scamFlags = findScamFlags(letter);
   if (scamFlags.length) return scamReading(scamFlags);
-  if (letter.trim().length < MIN_TEXT) {
-    return {
-      scamResult: "not-sure",
-      docType: null,
-      isScam: false,
-      scamFlags: [],
-      sender: null,
-      deadline: null,
-      daysLeft: null,
-      needsBetterPhoto: true,
-      deadlineWords: null,
-      consequence: null,
-      holders: [],
-      mentionsJoint: false,
-    };
-  }
+  if (letter.trim().length < MIN_TEXT) return shortMessage(letter, /\p{L}/u.test(letter) ? await secondOpinion(letter) : null);
   const [found, opinion] = await Promise.all([extractFields(letter), secondOpinion(letter)]);
-  return withOpinion(checkExtraction(letter, found, input.today), letter, opinion);
+  return withOpinion(checkExtraction(letter, found, input.today), letter, found, opinion);
 }
