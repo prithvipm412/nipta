@@ -73,7 +73,7 @@ The AI reads; the code decides.
 
 ### Scam check (code first, model second)
 
-A message is treated as a scam if **any** hard flag appears: a link to update KYC; a request for OTP, PIN, password, CVV or card number; asking to install an app or APK; a personal email domain (gmail, yahoo, outlook) as the contact; a payment or fee by UPI; a deadline in hours, "today" or "tonight"; a 10-digit mobile number as the sender. The model can add flags but can't remove a code flag.
+A message is treated as a scam if **any** hard flag appears: a link to update KYC; a request for OTP, PIN, password, CVV or card number; a request for net banking, internet banking or ATM login details; asking to install an app or APK; a personal email domain (gmail, yahoo, outlook) as the contact; a payment or fee by UPI; a deadline in hours, "today" or "tonight"; a 10-digit mobile number as the sender. The model can add flags but can't remove a code flag.
 
 Scam screen: say it's very likely a fraud and why (the flags found), what not to do, and to report at cybercrime.gov.in or 1930. **No draft and no steps from the message.**
 

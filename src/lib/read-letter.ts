@@ -3,7 +3,7 @@ import { isKycType, type DocType } from "./doc-types";
 import type { Extraction, Opinion } from "./extraction";
 import type { Visitor } from "./daily-limits";
 import { countPhoto, extractFields, readText, secondOpinion } from "./sarvam";
-import { findScamFlags } from "./scam-check";
+import { findScamFlags, isDoubtful } from "./scam-check";
 
 /** There is no "safe". The most the app ever says is that it found no warning signs. */
 export type ScamResult = "likely" | "not-sure" | "no-signs";
@@ -219,7 +219,8 @@ export function checkExtraction(letter: string, found: Extraction, today: string
   const { names: holders, maybeMore } = accountHolders(letter);
 
   return {
-    scamResult: readerWarns ? "not-sure" : "no-signs",
+    // The code itself may be unsure too. withOpinion never turns "not sure" into "no warning signs".
+    scamResult: readerWarns || isDoubtful(letter) ? "not-sure" : "no-signs",
     docType,
     isScam: false,
     scamFlags: [],

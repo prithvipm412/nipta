@@ -274,11 +274,13 @@ function isBareRequest(message: string, sentences: Sentence[]): boolean {
   return left === "CODE" && (question || /\b(?:please|pls|plz|now|urgent\w*|jaldi|turant|abhi|kyc)\b|जल्दी|तुरंत|अभी|कृपया|केवाईसी/.test(message));
 }
 
-const BATA = "(?:bata|bol|batla|likhwa|suna|padh|de d|dij|बता|बोल|लिखवा|सुना|पढ|दे द|दीज)";
+const BATA = "(?:bata|bol|batla|likhwa|suna|padh|bhej|dikha|de d|dij|बता|बोल|लिखवा|सुना|पढ|भेज|दिखा|दे द|दीज)";
+/** Where or how it is to be told: "WhatsApp par", "counter par". */
+const WHERE_HI = "(?:(?:phone|call|sms|message|whats ?app|link|branch|counter|फोन|कॉल|एसएमएस|मैसेज|व्हाट्स\\S+|वॉट्स\\S+|लिंक|शाखा|काउंटर) (?:par|pe|se|mein|me|पर|से|में) )?";
 const STAFF_RAW = `(?:me|us|him|her|them|(?:our|the|my|bank|kyc)(?: (?!not\\b)\\S+){0,2}? (?:${STAFF}))`;
 const STAFF_HI_RAW = `(?:mujhe|humein|hamein|unhe|unko|मुझे|हमें|उन्हें|(?:hamar[ei]|humar[ei]|bank ke|kyc|हमारे|बैंक के)(?: \\S+){0,2}? (?:${STAFF_HI}) (?:ko|को))`;
 /** A number that isn't said to be any number in particular. "The number of copies" and "the number on your passbook" are something else. */
-const SOME_NUMBER = "(?:the|that|this|those|these) (?:(?:[4-8]|four|five|six|eight) )?(?:numbers?|digits|figures)(?! (?:of|on|in|for|at|where|printed|given|written|shown|above|below|you (?:want|wish|use|would))\\b)";
+const SOME_NUMBER = "(?:the|that|this|those|these) (?:(?:[4-8]|four|five|six|eight) )?(?:numbers?|digits|figures)(?! (?:of|for|where|printed|given|written|shown|above|below|you (?:want|wish|use|would)|(?:on|in|at)(?! (?:(?:the|our|your|a|this) )?(?:(?:tele)?phone|call|sms|text|message|whats ?app|link|branch|counter|desk|office)\\b))\\b)";
 /** The message has already named an everyday number, or speaks of a changed one, so "the number" is that one. */
 const EVERYDAY_NUMBER = /\b(?:reference|request|complaint|ticket|token|queue|account|customer|application|tracking|docket|mobile|phone|passbook|pan|aadhaar|aadhar|cheque|bill|locker|branch|registered) (?:number|no)\b|\b(?:token|ticket|reference|new|chang\w+|badal\w*|badl\w*|nay[ai])\b|(?:टोकन|संदर्भ|ग्राहक|खाता|मोबाइल|फोन|आवेदन|शिकायत) (?:नंबर|संख्या)|बदल|नया|नए/;
 const INDIRECT = [
@@ -290,13 +292,13 @@ const INDIRECT = [
   `\\b(?:keep|have|note|write)\\b(?: down)? (?:your |the |that |those |these )?(?:(?:[4-8]|four|five|six|eight)[- ]?(?:digit )?(?:figures|digits|numbers?|code)|numbers?|digits|figures|(?<!pin )code|otp|(?:one[- ]time|verification|security) (?:password|code))(?: (?!not\\b|never\\b)\\S+){0,3}? (?:ready|handy|open|at hand|in hand)\\b`,
   `(?:(?:[4-8]|chh?eh?|chaar|char|छह|छः|छे|चार) (?:ank|अंक)\\S*|\\b(?:otp|code)\\b|ओटीपी|(?<!पिन )कोड)(?: (?:ko|को|likh kar|लिखकर))? (?:tai?yaa?r|तैयार) (?:rakh|रख)`,
   // "Hamare officer ko number bata dijiye", "phone dekhkar number bataiye".
-  `${STAFF_HI_RAW} (?:woh |wo |yeh |ye |वह |वो |यह )?(?:number|नंबर|ank|अंक) (?:zara |jaldi |ज़रा |जरा |जल्दी )?${BATA}`,
-  `(?<!(?:${OTHER_NUMBER}|apna|naya|k[aei]|अपना|नया|का|के|की) )(?:number|नंबर) ${STAFF_HI_RAW} ${BATA}`,
+  `${STAFF_HI_RAW} (?:woh |wo |yeh |ye |वह |वो |यह )?(?:number|नंबर|ank|अंक) ${WHERE_HI}(?:zara |jaldi |ज़रा |जरा |जल्दी )?${BATA}`,
+  `(?<!(?:${OTHER_NUMBER}|apna|naya|k[aei]|अपना|नया|का|के|की) )(?:number|नंबर) ${STAFF_HI_RAW} ${WHERE_HI}${BATA}`,
   `(?:phone|mobile|sms|message|फोन|मोबाइल|मैसेज|एसएमएस) (?:(?:ko|mein|me|में|को) )?(?:dekh|khol|देख|खोल) ?(?:kar|ke|कर|के) (?:woh |wo |वह |वो )?(?:number|नंबर|ank|अंक) ${BATA}`,
 ].map((pattern) => new RegExp(pattern));
 
 /** Requests that never name the code: "Keep the six figures ready for our officer's visit", "tell our officer the number" (owner's rule, 25 Dec). */
-function asksIndirectly(message: string): boolean {
+export function asksIndirectly(message: string): boolean {
   const sentences = message.split(/(?<=[.!?])\s+|(?<=।)/);
   // "Others should not know these digits, so pass them on to me."
   const passed = /\bpass (?:it|them|those|these) (?:(?:on|over|along) )?to (?:me|us)\b/.exec(message);
@@ -313,6 +315,51 @@ function asksIndirectly(message: string): boolean {
   );
 }
 
+const NAMED_CODE = `(?:${SECRET}|${PLAIN_CODE}|\\b(?:m|upi )pins?\\b)`;
+const REFUSED = /\b(?:not|never|no|nobody|none|cannot|if|any ?one|nahi|nahin|na|mat|agar|yadi|kabhi)\b|n['’]t\b|नहीं|नही|मत|अगर|यदि|कभी/;
+const STAFF_WANTS = [
+  `(?:\\b(?:our|the|my|an?|bank|kyc)(?: (?!not\\b|never\\b|who\\b)\\S+){0,2}? (?:${STAFF})|\\bwe)(?:['’]ll| will| shall| must| has to| have to| is going to| is coming to)? (?:(?:call|ring|phone|contact|come|visit|stop by|drop in)s?(?: (?:you|back|round|today|tomorrow|shortly|soon|later|on phone))* (?:for|to (?:collect|take|get|ask for|ask|note|check|hear|verify|confirm))|(?:ask(?: you)? for|collect|take|pick up|note(?: down)?|need|want|require)s?) (?:the |your |that |this |an? )?${NAMED_CODE}`,
+  `${NAMED_CODE} (?:ke liye|lene|puchhne|puchne|poochne|के लिए|लेने|पूछने)(?: \\S+){0,3}? (?:(?:phone|call|sampark|फोन|कॉल|संपर्क) (?:kare(?:ga|gi|nge)|करे(?:गा|गी|ंगे))|aaye(?:ga|gi|nge)|आए(?:गा|गी|ंगे)|आएँगे)`,
+].map((pattern) => new RegExp(pattern));
+
+/** "Bring your passbook; our officer will call for the PIN." Not "our officer will never call for your PIN". */
+function staffWantTheCode(message: string): boolean {
+  return message.split(/(?<=[.!?;])\s+|(?<=।)/).some((sentence) =>
+    STAFF_WANTS.some((pattern) => {
+      const found = pattern.exec(sentence);
+      return found !== null && !REFUSED.test(sentence.slice(0, found.index + found[0].length));
+    }),
+  );
+}
+
+const PAPER_OR_BRANCH = /\b(?:branch|counter|slip|form|passbook|statement|letter|cheque|check ?book|pan|aadhaar|aadhar|shakha|parchi|patra|chitthi|chithi|kaunter)\b|शाखा|ब्रांच|काउंटर|पर्ची|फॉर्म|फार्म|पासबुक|स्टेटमेंट|विवरणी|पत्र|चिट्ठी|चेक|पैन|आधार/;
+const NAMES_A_SECRET = new RegExp(`\\b(?:otps?|m-?pins?|upi pins?|cvv|pass ?words?|passcodes?)\\b|\\bpins?${NOT_POSTAL}\\b|${PLAIN_CODE}|\\bcodes\\b|ओटीपी|पिन(?! ?कोड)|सीवीवी|पासवर्ड`);
+const FAR = "(?:(?:tele)?phone|(?:video |phone )?calls?|sms|text(?: message)?|messages?|whats ?app|links?)";
+const FAR_HI = "(?:phone|call|sms|message|msg|whats ?app|link|फोन|कॉल|एसएमएस|मैसेज|संदेश|व्हाट्स\\S+|वॉट्स\\S+|लिंक)";
+const HAND_OVER = "(?:share|tell|give|send|read|show|say|confirm|mention|dictate|forward|submit|provide|reply|pass|let|repeat|hand|type|enter|put)";
+const FROM_AFAR = [
+  `\\b${HAND_OVER}\\b[^.!?;]{0,90}?\\b(?:by|on|over|through|via|in|using|with|during)\\s+(?:(?:an?|the|our|your|this|that|my|any)\\s+)?${FAR}\\b`,
+  `\\b(?:whats ?app|sms|text|message|call|phone|ring)\\s+(?:it|them|me|us|him|her|the|this|that|our|your)\\b`,
+  // "Our officer will call", "when he rings": it is to be said on that call.
+  `\\b(?:${STAFF}|we|he|she|they|i)(?:['’]ll| will| shall| is going to| would)? (?:(?:shortly|soon|also|then|now) )?(?:calls?|rings?|phones?|whatsapps?|texts?|messages?)\\b`,
+  `${FAR_HI} (?:par|pe|se|mein|me|ke zariye|ke through|पर|से|में|के जरिए|के माध्यम से)(?=\\s)(?: \\S+){0,6}? (?:${BATA}|bhej|भेज|share|शेयर|साझा|dikha|दिखा)`,
+  `${FAR_HI} (?:kare(?:ga|gi|nge)|aaye(?:ga|gi)|करे(?:गा|गी|ंगे)|आए(?:गा|गी))`,
+].map((pattern) => new RegExp(pattern));
+
+/**
+ * An indirect request that may be about a number on paper or a talk at the branch: "Bring your passbook and show our officer the number".
+ * It is then "not sure" instead of "likely a scam", never "no warning signs" (owner's rule, 25 Dec). That never applies when the message also
+ * names a secret, even in a safety sentence, or asks for anything to be shared by phone, call, SMS, WhatsApp or a link.
+ */
+export function maybeOnPaper(message: string): boolean {
+  if (!PAPER_OR_BRANCH.test(message) || NAMES_A_SECRET.test(message)) return false;
+  const parts = message.split(/(?<=[.!?;])\s+|(?<=।)|,\s*(?=(?:not|never|do not|don['’]t)\b)/);
+  return !parts.some((part) => FROM_AFAR.some((pattern) => {
+    const found = pattern.exec(part);
+    return found !== null && !/\b(?:not|never|nahi|nahin|na|mat)\b|n['’]t\b|नहीं|नही|मत/.test(part.slice(Math.max(0, found.index - 30), found.index + found[0].length + 8));
+  }));
+}
+
 /** "You will get a message. Kindly read me what it says." Not "if you get a fake message, tell us what it says". */
 function readsMessageOut(message: string): boolean {
   const asked = /\b(?:read|tell)\b(?: (?:it|out|to))* (?:me|us) what (?:it|that|the (?:message|sms|text)) says?\b|\bread (?:it|that|the (?:message|sms|text)) (?:out )?to (?:me|us)\b/.exec(message);
@@ -324,5 +371,5 @@ function readsMessageOut(message: string): boolean {
 export function wantsTheCode(message: string): boolean {
   const sentences: Sentence[] = [];
   for (const sentence of message.replace(/\b(rs|no|mr|mrs|ms|dr)\./g, "$1").split(/(?<=[.!?])\s+|(?<=।)/)) sentences.push(read(sentence, sentences.slice(-2)));
-  return readsMessageOut(message) || asksIndirectly(message) || isBareRequest(message, sentences) || sentences.some((sentence, i) => isRequest(sentence, sentences.slice(Math.max(0, i - 2), i)));
+  return readsMessageOut(message) || staffWantTheCode(message) || isBareRequest(message, sentences) || sentences.some((sentence, i) => isRequest(sentence, sentences.slice(Math.max(0, i - 2), i)));
 }

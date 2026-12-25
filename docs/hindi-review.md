@@ -2,7 +2,7 @@
 
 For a fluent Hindi reader. Please check that each line means the same as the English, sounds natural and polite, and has no spelling mistakes. Write any correction in the last column.
 
-**Reviewed by the owner on 25 December 2026.** Every correction is in the app, and those rows say "Corrected". A row without a note had no correction. Part 8 was added later and was approved the same day. **Only one phrase in Part 9, row P2, still needs a look.**
+**Reviewed by the owner on 25 December 2026.** Every correction is in the app, and those rows say "Corrected". A row without a note had no correction. Part 8 was added later and was approved the same day. Part 9 was approved the same day too.
 
 Everything here is in use. KYC, PAN, ID, RBI and SMS stay in English letters on purpose.
 
@@ -404,11 +404,11 @@ None of these may say or suggest that a message is safe.
 | N8 | Yours faithfully, (a woman writing) | भवदीया, | Approved |
 | N9 | Collect the items below for the account holder who has turned 18. (row E14, adjusted to fit your wording) | खाताधारक की उम्र 18 साल हो गई है, इसलिए उनके लिए नीचे दी गई चीज़ें इकट्ठा करें। | Approved |
 
-## Part 9: the privacy line, please check
+## Part 9: the privacy line
 
-**In use.** P1 is approved, and P2 has the owner's corrections. Both are on the start screen, under the English. P2 is also at the start of the voice practice.
+**In use.** Both are approved, P2 with the owner's corrections. Both are on the start screen, under the English. P2 is also at the start of the voice practice.
 
 | No. | English | Hindi | OK or correction |
 | --- | --- | --- | --- |
 | P1 | Your photo is sent to Sarvam's document reader, which may keep it for up to 45 days. Nipta's website doesn't keep a copy. | आपकी फ़ोटो पढ़ने के लिए Sarvam को भेजी जाती है, जो इसे 45 दिन तक रख सकता है। Nipta की वेबसाइट इसकी कॉपी नहीं रखती। | Approved |
-| P2 | Each phone gets a daily share. To count it, Nipta keeps a random ID in your browser, and scrambled codes made from that ID and your internet (IP) address. The codes are deleted after 24 hours. Nipta's website stores nothing else about you; what you type in your letter to the bank stays on your phone. | हर फ़ोन के लिए रोज़ की एक सीमा है। इसे गिनने के लिए Nipta आपके ब्राउज़र में एक रैंडम ID रखता है, और उस ID और आपके इंटरनेट (IP) पते से बने बदले हुए कोड, जिनसे आपका असली पता नहीं दिखता, रखता है। ये कोड 24 घंटे बाद मिटा दिए जाते हैं। Nipta की वेबसाइट आपके बारे में और कुछ सेव नहीं करती; बैंक के लिए अपने पत्र में आप जो लिखते हैं, वह आपके फ़ोन पर ही रहता है। | Corrected as the owner asked. **Please check the words “बैंक के लिए अपने पत्र में”:** they were added because answers typed in the practice do go to Sarvam |
+| P2 | Each phone gets a daily share. To count it, Nipta keeps a random ID in your browser, and scrambled codes made from that ID and your internet (IP) address. The codes are deleted after 24 hours. Nipta's website stores nothing else about you; what you type in your letter to the bank stays on your phone. | हर फ़ोन के लिए रोज़ की एक सीमा है। इसे गिनने के लिए Nipta आपके ब्राउज़र में एक रैंडम ID रखता है, और उस ID और आपके इंटरनेट (IP) पते से बने बदले हुए कोड, जिनसे आपका असली पता नहीं दिखता, रखता है। ये कोड 24 घंटे बाद मिटा दिए जाते हैं। Nipta की वेबसाइट आपके बारे में और कुछ सेव नहीं करती; बैंक के लिए अपने पत्र में आप जो लिखते हैं, वह आपके फ़ोन पर ही रहता है। | Corrected, and approved with the added words “बैंक के लिए अपने पत्र में” |
