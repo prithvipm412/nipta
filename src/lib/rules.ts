@@ -113,14 +113,14 @@ const PLANS: Record<PlanCase | "pan_missing" | "deemed_ovd_followup" | "minor_to
       {
         rule: "R6",
         en: "A utility bill or rent agreement is only a temporary address proof, so it isn't enough this time.",
-        hi: "बिजली-पानी का बिल या किरायानामा पते का सिर्फ़ अस्थायी प्रमाण है, इसलिए इस बार वह काफ़ी नहीं है।",
+        hi: "बिजली, पानी, गैस या फ़ोन का बिल या किरायानामा पते का सिर्फ़ अस्थायी प्रमाण है, इसलिए इस बार वह काफ़ी नहीं है।",
       },
     ],
     suggestCopies: false,
   },
   minor_to_major: {
     steps: [
-      { rule: "R7", en: "Collect the items below for the account holder who has turned 18.", hi: "जो खाताधारक 18 साल के हो गए हैं, उनके लिए नीचे दी गई चीज़ें इकट्ठा करें।" },
+      { rule: "R7", en: "Collect the items below for the account holder who has turned 18.", hi: "खाताधारक की उम्र 18 साल हो गई है, इसलिए उनके लिए नीचे दी गई चीज़ें इकट्ठा करें।" },
       { rule: "R7", en: "The account holder should take them to the branch.", hi: "खाताधारक इन्हें लेकर शाखा जाएँ।" },
     ],
     documents: [

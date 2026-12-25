@@ -5,7 +5,7 @@ import { card } from "./styles";
 export const SCAM_RESULT: Record<ScamResult, { en: string; hi: string }> = {
   likely: {
     en: "Likely a scam. Contact your bank only through its official number or branch, never through this message.",
-    hi: "यह शायद धोखाधड़ी है। बैंक से सिर्फ़ उसके आधिकारिक नंबर या शाखा से संपर्क करें, इस संदेश के ज़रिए कभी नहीं।",
+    hi: "यह धोखाधड़ी लग रही है। बैंक से सिर्फ़ उसके आधिकारिक नंबर या शाखा से संपर्क करें, इस संदेश के ज़रिए कभी नहीं।",
   },
   "not-sure": {
     en: "Not sure. Check with your bank's official number before doing anything.",

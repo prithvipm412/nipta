@@ -23,7 +23,9 @@ it.each(["en", "hi"] as const)("accepts approved sentences and fills in the conf
   expect(from).toBe("ai");
   expect(text).toContain(facts.sender);
   expect(text).toContain(language === "en" ? "31 January 2027" : "31 जनवरी 2027");
-  expect(text).toContain(facts.consequence);
+  // In Hindi, the sentence the owner approved takes the place of the letter's English one.
+  if (language === "en") expect(text).toContain(facts.consequence);
+  else expect(text).toMatch(/पत्र के अनुसार, नियत तारीख़ तक KYC अपडेट न होने पर आपके खाते में कुछ लेन-देन पर रोक लग सकती है।$/);
 });
 
 // The Checker's list from BUGS.md, 25 December, then more of the same kinds.

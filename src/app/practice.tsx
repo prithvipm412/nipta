@@ -48,7 +48,7 @@ const TEXT = {
     start: "शुरू करें",
     getting: "तैयार हो रहा है…",
     clerk: "बैंक क्लर्क",
-    turn: (n: number) => `बारी ${n}, ज़्यादा से ज़्यादा ${MAX_TURNS}`,
+    turn: (n: number) => `सवाल ${n} (ज़्यादा से ज़्यादा ${MAX_TURNS})`,
     hearAgain: "फिर से सुनें",
     speak: "बोलकर जवाब दें",
     stop: "मैंने बोल लिया",

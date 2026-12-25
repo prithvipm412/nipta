@@ -13,7 +13,7 @@ import { chat, type Message } from "../src/lib/sarvam";
 
 const EXAMPLES: Record<Language, string> = {
   en: `"This letter is from {bank}." "The bank would like you to {request}." "Please {request}." "The last date for this is {deadline}." "Please complete this by {deadline}."`,
-  hi: `"यह पत्र {bank} की ओर से आया है।" "{bank} ने आपको यह पत्र भेजा है।" "बैंक चाहता है कि आप {request}।" "कृपया {request}।" "इसकी आखिरी तारीख {deadline} है।" "कृपया यह काम {deadline} तक पूरा कर लें।"`,
+  hi: `"यह पत्र {bank} की ओर से आया है।" "{bank} ने आपको यह पत्र भेजा है।" "बैंक चाहता है कि आप {request}।" "कृपया {request}।" "इसकी आखिरी तारीख़ {deadline} है।" "कृपया यह काम {deadline} तक पूरा कर लें।"`,
 };
 
 async function write(docType: KycType, language: Language, hasDeadline: boolean): Promise<string | null> {
@@ -61,8 +61,8 @@ const DRAFT_EXAMPLES: Record<Language, { always: string; declaration: string; do
   },
   hi: {
     always: `"यह पत्र आपके पत्र के जवाब में है।" "कृपया अपने रिकॉर्ड अपडेट करें।" "कृपया इस पत्र की पावती दें।" "धन्यवाद।"`,
-    declaration: `"मेरी घोषणा है कि {declaration}।" "आपके पत्र के संदर्भ में, मेरी घोषणा है कि {declaration}।"`,
-    documents: `"इस पत्र के साथ {documents} संलग्न है।"`,
+    declaration: `"{declaration}।" "आपके पत्र के संदर्भ में, {declaration}।"`,
+    documents: `"इस पत्र के साथ {documents}।"`,
   },
 };
 

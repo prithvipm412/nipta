@@ -2,31 +2,25 @@
 
 For a fluent Hindi reader. Please check that each line means the same as the English, sounds natural and polite, and has no spelling mistakes. Write any correction in the last column.
 
-**Part 1 is switched off. Parts 2 to 7 are in the app now.** If time is short, start with Part 5, the letter to the bank, then Part 4, the plan.
+**Reviewed by the owner on 25 December 2026.** Every correction is in the app, and those rows say "Corrected". A row without a note had no correction. **Only Part 8 is new and still needs a look.**
 
-KYC, PAN, ID, RBI and SMS stay in English letters on purpose.
-
-Questions we already have:
-
-- **F8, F9, F14 and F15:** more than one document is enclosed. Should these end in "संलग्न हैं" instead of "संलग्न है"?
-- **"भवदीय" at the end of the letter:** is this fine for a woman, or should the letter offer "भवदीया"?
-- **"मेरी घोषणा है कि":** does this sound natural in a letter to a bank?
+Everything here is in use. KYC, PAN, ID, RBI and SMS stay in English letters on purpose.
 
 ## Part 1: what may happen if nothing is done
 
-**These are switched off.** The app shows the letter's own English sentence until each one is approved. When switched on, the app puts "पत्र के अनुसार," ("According to the letter,") in front.
+**Approved by the owner on 25 December, and in use.** When the letter has one of these English sentences, the Hindi explanation shows the approved Hindi, with "पत्र के अनुसार," ("According to the letter,") in front. For any other sentence it quotes the letter's own words.
 
 The meaning must not get stronger or weaker than the English: "may" must stay "may", and no date, fee or penalty may be added.
 
 | No. | The bank's sentence | Hindi | OK or correction |
 | --- | --- | --- | --- |
-| 1 | If KYC is not updated by the due date, some transactions in your account may be restricted. | नियत तारीख तक KYC अपडेट न होने पर आपके खाते में कुछ लेन-देन पर रोक लग सकती है। |  |
-| 2 | If KYC is not updated for all holders by the due date, transactions may be restricted. | नियत तारीख तक सभी खाताधारकों का KYC अपडेट न होने पर लेन-देन पर रोक लग सकती है। |  |
-| 3 | Not updating KYC in time may lead to limits on transactions in the account. | समय पर KYC अपडेट न करने पर खाते में लेन-देन सीमित किए जा सकते हैं। |  |
-| 4 | Accounts without updated KYC may face restrictions on debit transactions after the due date. | जिन खातों का KYC अपडेट नहीं है, उनसे नियत तारीख के बाद पैसे निकालने या भेजने पर रोक लग सकती है। |  |
-| 5 | Please complete the updation by 10 January 2027 to avoid restrictions on debit transactions in your account. | खाते से पैसे निकालने या भेजने पर रोक से बचने के लिए KYC समय पर अपडेट करें। |  |
-| 6 | After this date, debit transactions in the account may be stopped until KYC is updated. | इस तारीख के बाद, KYC अपडेट होने तक खाते से पैसे निकालना या भेजना रोका जा सकता है। |  |
-| 7 | If it is not received, the Bank may temporarily stop operations in the account after giving you an opportunity to be heard. | यह न मिलने पर, बैंक आपको अपनी बात रखने का अवसर देने के बाद खाते का संचालन अस्थायी रूप से रोक सकता है। |  |
+| 1 | If KYC is not updated by the due date, some transactions in your account may be restricted. | नियत तारीख़ तक KYC अपडेट न होने पर आपके खाते में कुछ लेन-देन पर रोक लग सकती है। | Approved, with the new spelling |
+| 2 | If KYC is not updated for all holders by the due date, transactions may be restricted. | नियत तारीख़ तक सभी खाताधारकों का KYC अपडेट न होने पर लेन-देन पर रोक लग सकती है। | Approved, with the new spelling |
+| 3 | Not updating KYC in time may lead to limits on transactions in the account. | समय पर KYC अपडेट न करने पर खाते में लेन-देन सीमित किए जा सकते हैं। | Approved |
+| 4 | Accounts without updated KYC may face restrictions on debit transactions after the due date. | जिन खातों का KYC अपडेट नहीं है, उनसे नियत तारीख़ के बाद पैसे निकालने या भेजने पर रोक लग सकती है। | Approved, with the new spelling |
+| 5 | Please complete the updation by 10 January 2027 to avoid restrictions on debit transactions in your account. | खाते से पैसे निकालने या भेजने पर रोक से बचने के लिए KYC समय पर अपडेट करें। | Approved |
+| 6 | After this date, debit transactions in the account may be stopped until KYC is updated. | इस तारीख़ के बाद, KYC अपडेट होने तक खाते से पैसे निकालना या भेजना रोका जा सकता है। | Approved, with the new spelling |
+| 7 | If it is not received, the Bank may temporarily stop operations in the account after giving you an opportunity to be heard. | यह न मिलने पर, बैंक आपको अपनी बात रखने का अवसर देने के बाद खाते का संचालन अस्थायी रूप से रोक सकता है। | Approved |
 
 In sentence 5 the Hindi says "on time" instead of the date on purpose, because the app shows the confirmed date separately.
 
@@ -77,14 +71,14 @@ The clerk speaks as a woman ("सकती हूँ"), to match the voice.
 | D2 | The bank would like you to update your KYC details. | बैंक चाहता है कि आप अपनी KYC जानकारी अपडेट करें। |  |
 | D3 | Please finish this by 31 January 2027. | कृपया यह काम 31 जनवरी 2027 तक पूरा कर लें। |  |
 | D4 | This letter is from Kesari Bank Ltd. (backup wording) | यह पत्र Kesari Bank Ltd से आया है। |  |
-| D5 | The last date for this is 31 January 2027. (backup wording) | इसकी आख़िरी तारीख 31 जनवरी 2027 है। |  |
-| D6 | The letter says: “transactions may be restricted” (the letter's own English sentence goes here until Part 1 is approved) | पत्र में लिखा है: “transactions may be restricted” |  |
+| D5 | The last date for this is 31 January 2027. (backup wording) | इसकी आख़िरी तारीख़ 31 जनवरी 2027 है। | Corrected |
+| D6 | The letter says: “transactions may be restricted” (the letter's own English sentence, when it isn't one from Part 1) | पत्र में लिखा है: “transactions may be restricted” |  |
 | D7 | This is a joint account, so every holder must do this. | यह संयुक्त खाता है, इसलिए हर खाताधारक को यह काम करना होगा। |  |
-| D8 | We couldn't find a definite last date in this letter. | हमें इस पत्र में पक्की आख़िरी तारीख नहीं मिली। |  |
+| D8 | We couldn't find a definite last date in this letter. | हमें इस पत्र में पक्की आख़िरी तारीख़ नहीं मिली। | Corrected |
 | D9 | Ask your branch. | अपनी शाखा से पूछ लें। |  |
 | D10 | The bank would like you to give your PAN or Form 60. | बैंक चाहता है कि आप अपना PAN या फ़ॉर्म 60 दें। |  |
 | D11 | The bank would like you to give an ID document that shows your current address. | बैंक चाहता है कि आप ऐसा पहचान पत्र दें जिसमें आपका मौजूदा पता हो। |  |
-| D12 | The bank would like you to update the account, because its holder has turned 18. | बैंक चाहता है कि आप खाता अपडेट करें, क्योंकि खाताधारक अब 18 साल के हो गए हैं। |  |
+| D12 | The bank would like you to update the account, because its holder has turned 18. | बैंक चाहता है कि आप खाता अपडेट करें, क्योंकि खाताधारक की उम्र 18 साल हो गई है। | Corrected |
 
 The month names come from the phone: जनवरी, फ़रवरी, मार्च, अप्रैल, मई, जून, जुलाई, अगस्त, सितंबर, अक्टूबर, नवंबर, दिसंबर.
 
@@ -118,7 +112,7 @@ How it reads as a whole, for a reminder on a joint account:
 | E11 | Give the bank your PAN, at your branch or in another way your letter allows. If you don't have a PAN, fill in and give Form 60 instead. | बैंक को अपना PAN दें, अपनी शाखा में या पत्र में बताए किसी और तरीके से। अगर PAN नहीं है, तो उसकी जगह फ़ॉर्म 60 भरकर दें। |  |
 | E12 | Find one ID from the list below that shows your current address. | नीचे दी गई सूची में से ऐसा एक पहचान पत्र ढूँढें जिसमें आपका मौजूदा पता हो। |  |
 | E13 | Give it to your branch. | उसे अपनी शाखा में दें। |  |
-| E14 | Collect the items below for the account holder who has turned 18. | जो खाताधारक 18 साल के हो गए हैं, उनके लिए नीचे दी गई चीज़ें इकट्ठा करें। |  |
+| E14 | Collect the items below for the account holder who has turned 18. | खाताधारक की उम्र 18 साल हो गई है, इसलिए उनके लिए नीचे दी गई चीज़ें इकट्ठा करें। | Corrected |
 | E15 | The account holder should take them to the branch. | खाताधारक इन्हें लेकर शाखा जाएँ। |  |
 
 ### Documents
@@ -143,7 +137,7 @@ How it reads as a whole, for a reminder on a joint account:
 | --- | --- | --- | --- |
 | E27 | This is a joint account. Every account holder must do all of this. | यह संयुक्त खाता है। हर खाताधारक को यह सब करना होगा। |  |
 | E28 | The bank must give you a notice and a fair chance to explain before it temporarily stops your account. Don't wait for that. If something is stopping you, tell your branch now. | खाता कुछ समय के लिए रोकने से पहले बैंक को आपको सूचना और अपनी बात रखने का उचित मौका देना होगा। उसका इंतज़ार न करें। कोई दिक्कत हो, तो शाखा को अभी बताएँ। |  |
-| E29 | A utility bill or rent agreement is only a temporary address proof, so it isn't enough this time. | बिजली-पानी का बिल या किरायानामा पते का सिर्फ़ अस्थायी प्रमाण है, इसलिए इस बार वह काफ़ी नहीं है। |  |
+| E29 | A utility bill or rent agreement is only a temporary address proof, so it isn't enough this time. | बिजली, पानी, गैस या फ़ोन का बिल या किरायानामा पते का सिर्फ़ अस्थायी प्रमाण है, इसलिए इस बार वह काफ़ी नहीं है। | Corrected |
 | E30 | You may also need the originals and one copy that you have signed. Check with your branch. | मूल दस्तावेज़ और आपके हस्ताक्षर वाली एक कॉपी भी लग सकती है। अपनी शाखा से पूछ लें। |  |
 | E31 | These steps follow RBI's KYC rules. Your bank's letter and branch have the final word. | ये कदम RBI के KYC नियमों पर आधारित हैं। आख़िरी फ़ैसला आपके बैंक के पत्र और शाखा का है। |  |
 
@@ -152,9 +146,9 @@ How it reads as a whole, for a reminder on a joint account:
 | No. | English | Hindi | OK or correction |
 | --- | --- | --- | --- |
 | E32 | What to do | क्या करना है |  |
-| E33 | Do this by | आख़िरी तारीख |  |
-| E34 | We don't know the last date. Ask your branch. | हमें आख़िरी तारीख नहीं पता। अपनी शाखा से पूछें। |  |
-| E35 | The last date has passed. Contact your branch now. | आख़िरी तारीख निकल चुकी है। अपनी शाखा से अभी संपर्क करें। |  |
+| E33 | Do this by | आख़िरी तारीख़ | Corrected |
+| E34 | We don't know the last date. Ask your branch. | हमें आख़िरी तारीख़ नहीं पता। अपनी शाखा से पूछें। | Corrected |
+| E35 | The last date has passed. Contact your branch now. | आख़िरी तारीख़ निकल चुकी है। अपनी शाखा से अभी संपर्क करें। | Corrected |
 | E36 | Today is the last day. | आज आख़िरी दिन है। |  |
 | E37 | 3 days left | 3 दिन बाकी |  |
 | E38 | What you need | आपको क्या चाहिए |  |
@@ -165,7 +159,7 @@ How it reads as a whole, for a reminder on a joint account:
 
 **In use.** The user copies, prints or shares this letter, so mistakes here reach the bank. The user's own words (name, address, what has changed) stay as they typed them.
 
-The wording avoids words that show whether the writer is a man or a woman, such as करता/करती. Please keep it that way.
+The rows below are what everyone gets unless they choose "man" or "woman" in the form. So they must not show which one the writer is, as करता or करती would. What the choice changes is in Part 8.
 
 ### Each sentence
 
@@ -178,14 +172,14 @@ The wording avoids words that show whether the writer is a man or a woman, such 
 | F5 | Thank you. | धन्यवाद। |  |
 | F6 | I declare that my address has changed and my new address is: 12 MG Road, Pune. | मेरी घोषणा है कि मेरा पता बदल गया है और मेरा नया पता यह है: 12 MG Road, Pune। |  |
 | F7 | I declare that my KYC details have changed as follows: My surname is now Rao. | मेरी घोषणा है कि मेरी KYC जानकारी में यह बदलाव हुआ है: My surname is now Rao। |  |
-| F8 | A copy of my ID (Aadhaar) and a copy of my PAN card are enclosed with this letter. | इस पत्र के साथ मेरे पहचान पत्र (आधार) की कॉपी और मेरे PAN कार्ड की कॉपी संलग्न है। |  |
-| F9 | A copy of my ID (Aadhaar) and Form 60 (I do not have a PAN) are enclosed with this letter. | इस पत्र के साथ मेरे पहचान पत्र (आधार) की कॉपी और फ़ॉर्म 60 (मेरे पास PAN नहीं है) संलग्न है। |  |
+| F8 | A copy of my ID (Aadhaar) and a copy of my PAN card are enclosed with this letter. | इस पत्र के साथ मेरे पहचान पत्र (आधार) की कॉपी और मेरे PAN कार्ड की कॉपी संलग्न हैं। | Corrected |
+| F9 | A copy of my ID (Aadhaar) and Form 60 (I do not have a PAN) are enclosed with this letter. | इस पत्र के साथ मेरे पहचान पत्र (आधार) की कॉपी और फ़ॉर्म 60 (मेरे पास PAN नहीं है) संलग्न हैं। | Corrected |
 | F10 | A copy of my PAN card is enclosed with this letter. | इस पत्र के साथ मेरे PAN कार्ड की कॉपी संलग्न है। |  |
 | F11 | Form 60 (I do not have a PAN) is enclosed with this letter. | इस पत्र के साथ फ़ॉर्म 60 (मेरे पास PAN नहीं है) संलग्न है। |  |
 | F12 | A copy of my ID (Aadhaar) with my current address is enclosed with this letter. | इस पत्र के साथ मौजूदा पते वाले मेरे पहचान पत्र (आधार) की कॉपी संलग्न है। |  |
 | F13 | I declare that I have now turned 18. | मेरी घोषणा है कि मेरी उम्र अब 18 साल हो गई है। |  |
-| F14 | My new photograph, a copy of my ID (Aadhaar) and a copy of my PAN card are enclosed with this letter. | इस पत्र के साथ मेरी नई फ़ोटो, मेरे पहचान पत्र (आधार) की कॉपी और मेरे PAN कार्ड की कॉपी संलग्न है। |  |
-| F15 | My new photograph, a copy of my ID (Aadhaar) and Form 60 (I do not have a PAN) are enclosed with this letter. | इस पत्र के साथ मेरी नई फ़ोटो, मेरे पहचान पत्र (आधार) की कॉपी और फ़ॉर्म 60 (मेरे पास PAN नहीं है) संलग्न है। |  |
+| F14 | My new photograph, a copy of my ID (Aadhaar) and a copy of my PAN card are enclosed with this letter. | इस पत्र के साथ मेरी नई फ़ोटो, मेरे पहचान पत्र (आधार) की कॉपी और मेरे PAN कार्ड की कॉपी संलग्न हैं। | Corrected |
+| F15 | My new photograph, a copy of my ID (Aadhaar) and Form 60 (I do not have a PAN) are enclosed with this letter. | इस पत्र के साथ मेरी नई फ़ोटो, मेरे पहचान पत्र (आधार) की कॉपी और फ़ॉर्म 60 (मेरे पास PAN नहीं है) संलग्न हैं। | Corrected |
 | F16 | A copy of my PAN card or Form 60 (a blank to fill in) is enclosed with this letter. | इस पत्र के साथ मेरे PAN कार्ड की कॉपी या फ़ॉर्म 60 (____________________) संलग्न है। |  |
 
 ### Subject lines
@@ -197,7 +191,7 @@ The wording avoids words that show whether the writer is a man or a woman, such 
 | F19 | KYC update: change in my details | KYC अपडेट: मेरी जानकारी में बदलाव |  |
 | F20 | Submission of PAN or Form 60 | PAN या फ़ॉर्म 60 जमा करना |  |
 | F21 | Submission of ID with my current address | मौजूदा पते वाला पहचान पत्र जमा करना |  |
-| F22 | KYC update: account holder has turned 18 | KYC अपडेट: खाताधारक 18 साल के हो गए हैं |  |
+| F22 | KYC update: account holder has turned 18 | KYC अपडेट: खाताधारक की उम्र 18 साल हो गई है | Corrected |
 
 ### Opening and closing
 
@@ -205,7 +199,7 @@ The wording avoids words that show whether the writer is a man or a woman, such 
 | --- | --- | --- | --- |
 | F23 | To, | सेवा में, |  |
 | F24 | The Branch Manager | शाखा प्रबंधक |  |
-| F25 | Date: 25 December 2026 | तारीख: 25 दिसंबर 2026 |  |
+| F25 | Date: 25 December 2026 | तारीख़: 25 दिसंबर 2026 | Corrected |
 | F26 | Subject: | विषय: |  |
 | F27 | Account: XXXX 4417 | खाता: XXXX 4417 |  |
 | F28 | Sir/Madam, | महोदय/महोदया, |  |
@@ -230,14 +224,14 @@ The wording avoids words that show whether the writer is a man or a woman, such 
 > शाखा प्रबंधक  
 > Kesari Bank Ltd  
 >
-> तारीख: 25 दिसंबर 2026  
+> तारीख़: 25 दिसंबर 2026  
 >
 > विषय: KYC अपडेट: मेरी जानकारी में बदलाव  
 > खाता: XXXX 4417  
 >
 > महोदय/महोदया,  
 >
-> यह पत्र आपके पत्र के जवाब में है। मेरी घोषणा है कि मेरी KYC जानकारी में यह बदलाव हुआ है: My surname is now Rao। इस पत्र के साथ मेरे पहचान पत्र (आधार) की कॉपी और मेरे PAN कार्ड की कॉपी संलग्न है। कृपया इस पत्र की पावती दें। धन्यवाद।  
+> यह पत्र आपके पत्र के जवाब में है। मेरी घोषणा है कि मेरी KYC जानकारी में यह बदलाव हुआ है: My surname is now Rao। इस पत्र के साथ मेरे पहचान पत्र (आधार) की कॉपी और मेरे PAN कार्ड की कॉपी संलग्न हैं। कृपया इस पत्र की पावती दें। धन्यवाद।  
 >
 > भवदीय,  
 >
@@ -250,7 +244,7 @@ The wording avoids words that show whether the writer is a man or a woman, such 
 - **KYC self-declaration: change of address:** यह पत्र आपके पत्र के जवाब में है। मेरी घोषणा है कि मेरा पता बदल गया है और मेरा नया पता यह है: 12 MG Road, Pune। कृपया अपने रिकॉर्ड अपडेट करें। कृपया इस पत्र की पावती दें। धन्यवाद।
 - **Submission of PAN or Form 60:** यह पत्र आपके पत्र के जवाब में है। कृपया अपने रिकॉर्ड अपडेट करें। इस पत्र के साथ मेरे PAN कार्ड की कॉपी संलग्न है। कृपया इस पत्र की पावती दें। धन्यवाद।
 - **Submission of ID with my current address:** यह पत्र आपके पत्र के जवाब में है। कृपया अपने रिकॉर्ड अपडेट करें। इस पत्र के साथ मौजूदा पते वाले मेरे पहचान पत्र (आधार) की कॉपी संलग्न है। कृपया इस पत्र की पावती दें। धन्यवाद।
-- **KYC update: account holder has turned 18:** यह पत्र आपके पत्र के जवाब में है। मेरी घोषणा है कि मेरी उम्र अब 18 साल हो गई है। इस पत्र के साथ मेरी नई फ़ोटो, मेरे पहचान पत्र (आधार) की कॉपी और मेरे PAN कार्ड की कॉपी संलग्न है। कृपया इस पत्र की पावती दें। धन्यवाद।
+- **KYC update: account holder has turned 18:** यह पत्र आपके पत्र के जवाब में है। मेरी घोषणा है कि मेरी उम्र अब 18 साल हो गई है। इस पत्र के साथ मेरी नई फ़ोटो, मेरे पहचान पत्र (आधार) की कॉपी और मेरे PAN कार्ड की कॉपी संलग्न हैं। कृपया इस पत्र की पावती दें। धन्यवाद।
 
 ## Part 6: feedback after the voice practice
 
@@ -260,7 +254,7 @@ The wording avoids words that show whether the writer is a man or a woman, such 
 
 | No. | English | Hindi | OK or correction |
 | --- | --- | --- | --- |
-| G1 | You were clear about: … | आपने यह साफ़ बताया: … |  |
+| G1 | You were clear about: … | आपने ये बातें साफ़ बताईं: … | Corrected |
 | G2 | Next time: … | अगली बार: … |  |
 | G3 | You didn't miss anything. | कुछ नहीं छूटा। |  |
 | G4 | You went through the whole practice. That is a good start. | आपने पूरा अभ्यास किया। यह अच्छी शुरुआत है। |  |
@@ -298,9 +292,9 @@ The wording avoids words that show whether the writer is a man or a woman, such 
 
 Two whole examples:
 
-> आपने यह साफ़ बताया: आने की वजह, कि आधार साथ है, कि पहचान पत्र में मौजूदा पता है, काम पूरा होने का पता कैसे चलेगा। कुछ नहीं छूटा।
+> आपने ये बातें साफ़ बताईं: आने की वजह, कि आधार साथ है, कि पहचान पत्र में मौजूदा पता है, काम पूरा होने का पता कैसे चलेगा। कुछ नहीं छूटा।
 
-> आपने यह साफ़ बताया: आने की वजह, कि कुछ नहीं बदला। अगली बार: बताएँ कि आप हस्ताक्षर की हुई स्व-घोषणा का पत्र लाए हैं।
+> आपने ये बातें साफ़ बताईं: आने की वजह, कि कुछ नहीं बदला। अगली बार: बताएँ कि आप हस्ताक्षर की हुई स्व-घोषणा का पत्र लाए हैं।
 
 ## Part 7: buttons, headings and notes on these screens
 
@@ -361,7 +355,7 @@ The privacy note was rewritten on 25 December. It must keep its exact meaning: S
 | H37 | Start | शुरू करें |  |
 | H38 | Getting ready… | तैयार हो रहा है… |  |
 | H39 | Bank clerk | बैंक क्लर्क |  |
-| H40 | Turn 2 of at most 6 | बारी 2, ज़्यादा से ज़्यादा 6 |  |
+| H40 | Turn 2 of at most 6 | सवाल 2 (ज़्यादा से ज़्यादा 6) | Corrected |
 | H41 | Hear it again | फिर से सुनें |  |
 | H42 | Speak your answer | बोलकर जवाब दें |  |
 | H43 | I've finished speaking | मैंने बोल लिया |  |
@@ -390,6 +384,22 @@ None of these may say or suggest that a message is safe.
 
 | No. | English | Hindi | OK or correction |
 | --- | --- | --- | --- |
-| H62 | Likely a scam. Contact your bank only through its official number or branch, never through this message. | यह शायद धोखाधड़ी है। बैंक से सिर्फ़ उसके आधिकारिक नंबर या शाखा से संपर्क करें, इस संदेश के ज़रिए कभी नहीं। |  |
+| H62 | Likely a scam. Contact your bank only through its official number or branch, never through this message. | यह धोखाधड़ी लग रही है। बैंक से सिर्फ़ उसके आधिकारिक नंबर या शाखा से संपर्क करें, इस संदेश के ज़रिए कभी नहीं। | Corrected |
 | H63 | Not sure. Check with your bank's official number before doing anything. | पक्का नहीं कह सकते। कुछ भी करने से पहले बैंक के आधिकारिक नंबर पर पूछ लें। |  |
 | H64 | No warning signs found. Still, only contact your bank through its official number or branch. | धोखाधड़ी का कोई संकेत नहीं मिला। फिर भी, बैंक से सिर्फ़ उसके आधिकारिक नंबर या शाखा से ही संपर्क करें। |  |
+
+## Part 8: new lines, please check
+
+**In use.** These were added or adjusted after your review. When the letter is in Hindi, the form now asks this optional question.
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| N1 | Are you a man or a woman? (optional) | आप पुरुष हैं या महिला? (ज़रूरी नहीं) |  |
+| N2 | This only changes words in the letter, such as “करता हूँ” or “करती हूँ”. | इससे सिर्फ़ पत्र के शब्द बदलते हैं, जैसे “करता हूँ” या “करती हूँ”। |  |
+| N3 | Skip | छोड़ें |  |
+| N4 | Man | पुरुष |  |
+| N5 | Woman | महिला |  |
+| N6 | I declare that there is no change in my KYC details. (a man writing) | मैं घोषणा करता हूँ कि मेरी KYC जानकारी में कोई बदलाव नहीं हुआ है। |  |
+| N7 | The same, a woman writing | मैं घोषणा करती हूँ कि मेरी KYC जानकारी में कोई बदलाव नहीं हुआ है। |  |
+| N8 | Yours faithfully, (a woman writing) | भवदीया, |  |
+| N9 | Collect the items below for the account holder who has turned 18. (row E14, adjusted to fit your wording) | खाताधारक की उम्र 18 साल हो गई है, इसलिए उनके लिए नीचे दी गई चीज़ें इकट्ठा करें। |  |

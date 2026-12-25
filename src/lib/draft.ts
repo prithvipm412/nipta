@@ -13,7 +13,16 @@ export function draftKind(docType: Facts["docType"], planCase: PlanCase | null):
 }
 
 /** What the user types stays on the phone. Anything left empty becomes a line to fill in by hand. */
-export type DraftDetails = { name: string; last4: string; address: string; change: string; id: number | null; pan: "pan" | "form60" | null };
+export type DraftDetails = {
+  name: string;
+  last4: string;
+  address: string;
+  change: string;
+  id: number | null;
+  pan: "pan" | "form60" | null;
+  /** Optional, and only for the grammar of the Hindi letter. */
+  writer?: "male" | "female";
+};
 export const BLANK = "____________________";
 
 /** The IDs in rules.ts (R6), in the same order, worded to fit in a sentence. */
@@ -38,7 +47,7 @@ const KINDS: Record<Language, Record<DraftKind, Wording>> = {
     other_change: { subject: "KYC अपडेट: मेरी जानकारी में बदलाव", needs: ["declaration", "documents"] },
     pan_missing: { subject: "PAN या फ़ॉर्म 60 जमा करना", needs: ["documents"] },
     deemed_ovd_followup: { subject: "मौजूदा पते वाला पहचान पत्र जमा करना", needs: ["documents"] },
-    minor_to_major: { subject: "KYC अपडेट: खाताधारक 18 साल के हो गए हैं", needs: ["declaration", "documents"] },
+    minor_to_major: { subject: "KYC अपडेट: खाताधारक की उम्र 18 साल हो गई है", needs: ["declaration", "documents"] },
   },
 };
 
@@ -55,8 +64,9 @@ const SENTENCES: Record<Language, RegExp[]> = {
   ].map(shape),
   hi: [
     "यह पत्र [मेरे kyc के बारे में] आपके पत्र के (जवाब|उत्तर) में है",
-    "[आपके पत्र के जवाब में,|आपके पत्र के उत्तर में,|आपके पत्र के संदर्भ में,] मेरी घोषणा है कि {declaration}",
-    "[इस] पत्र के साथ {documents} संलग्न (है|हैं)",
+    // In Hindi the gaps hold the verb too, because it changes with the writer and with the number of documents.
+    "[आपके पत्र के जवाब में,|आपके पत्र के उत्तर में,|आपके पत्र के संदर्भ में,] {declaration}",
+    "[इस] पत्र के साथ {documents}",
     "कृपया (अपने रिकॉर्ड|बैंक के रिकॉर्ड|मेरा खाता|मेरा kyc|मेरी kyc जानकारी) (अपडेट करें|अपडेट कर दें|अपडेट कर लें)",
     "कृपया [मुझे] इस पत्र की पावती (दें|दे दें)",
     "धन्यवाद",
@@ -74,16 +84,25 @@ function values(kind: DraftKind, details: DraftDetails, language: Language): Rec
   const id = details.id === null ? BLANK : ID_NAMES[language][details.id];
   if (language === "hi") {
     const pan = details.pan === "pan" ? "मेरे PAN कार्ड की कॉपी" : details.pan === "form60" ? "फ़ॉर्म 60 (मेरे पास PAN नहीं है)" : `मेरे PAN कार्ड की कॉपी या फ़ॉर्म 60 (${BLANK})`;
+    const declare = details.writer ? { male: "मैं घोषणा करता हूँ कि", female: "मैं घोषणा करती हूँ कि" }[details.writer] : "मेरी घोषणा है कि";
+    const idCopy = `मेरे पहचान पत्र (${id}) की कॉपी`;
     return {
-      declaration: {
+      declaration: `${declare} ${{
         no_change: "मेरी KYC जानकारी में कोई बदलाव नहीं हुआ है",
         address_only: `मेरा पता बदल गया है और मेरा नया पता यह है: ${line(details.address)}`,
         other_change: `मेरी KYC जानकारी में यह बदलाव हुआ है: ${line(details.change)}`,
         minor_to_major: "मेरी उम्र अब 18 साल हो गई है",
         pan_missing: "",
         deemed_ovd_followup: "",
+      }[kind]}`,
+      documents: {
+        no_change: "",
+        address_only: "",
+        other_change: `${idCopy} और ${pan} संलग्न हैं`,
+        minor_to_major: `मेरी नई फ़ोटो, ${idCopy} और ${pan} संलग्न हैं`,
+        pan_missing: `${pan} संलग्न है`,
+        deemed_ovd_followup: `मौजूदा पते वाले ${idCopy} संलग्न है`,
       }[kind],
-      documents: { minor_to_major: `मेरी नई फ़ोटो, मेरे पहचान पत्र (${id}) की कॉपी और ${pan}`, pan_missing: pan, deemed_ovd_followup: `मौजूदा पते वाले मेरे पहचान पत्र (${id}) की कॉपी` }[kind as string] ?? `मेरे पहचान पत्र (${id}) की कॉपी और ${pan}`,
     };
   }
   const pan = details.pan === "pan" ? "a copy of my PAN card" : details.pan === "form60" ? "Form 60, as I do not have a PAN" : `a copy of my PAN card or Form 60 (${BLANK})`;
@@ -103,7 +122,7 @@ function values(kind: DraftKind, details: DraftDetails, language: Language): Rec
 function plainBody(kind: DraftKind, language: Language): string {
   const { needs } = KINDS[language][kind];
   return language === "hi"
-    ? `यह पत्र आपके पत्र के जवाब में है।${needs.includes("declaration") ? " मेरी घोषणा है कि {declaration}।" : ""}${needs.includes("documents") ? " इस पत्र के साथ {documents} संलग्न है।" : ""} कृपया अपने रिकॉर्ड अपडेट करें।`
+    ? `यह पत्र आपके पत्र के जवाब में है।${needs.includes("declaration") ? " {declaration}।" : ""}${needs.includes("documents") ? " इस पत्र के साथ {documents}।" : ""} कृपया अपने रिकॉर्ड अपडेट करें।`
     : `I am writing in reply to your letter.${needs.includes("declaration") ? " I declare that {declaration}." : ""}${needs.includes("documents") ? " I am enclosing {documents}." : ""} Please update your records.`;
 }
 
@@ -119,7 +138,7 @@ export function draftLetter(
   const { subject } = KINDS[language][kind];
   const text =
     language === "hi"
-      ? `सेवा में,\nशाखा प्रबंधक\n${sender}\n\nतारीख: ${formatDate(today, "hi")}\n\nविषय: ${subject}\nखाता: ${last4}\n\nमहोदय/महोदया,\n\n${body}\n\nभवदीय,\n\nहस्ताक्षर: ${BLANK}\nनाम: ${name}`
+      ? `सेवा में,\nशाखा प्रबंधक\n${sender}\n\nतारीख़: ${formatDate(today, "hi")}\n\nविषय: ${subject}\nखाता: ${last4}\n\nमहोदय/महोदया,\n\n${body}\n\n${details.writer === "female" ? "भवदीया" : "भवदीय"},\n\nहस्ताक्षर: ${BLANK}\nनाम: ${name}`
       : `To,\nThe Branch Manager\n${sender}\n\nDate: ${formatDate(today)}\n\nSubject: ${subject}\nAccount: ${last4}\n\nDear Sir or Madam,\n\n${body}\n\nYours faithfully,\n\nSignature: ${BLANK}\nName: ${name}`;
   return { text, from: approved ? "ai" : "fixed" };
 }

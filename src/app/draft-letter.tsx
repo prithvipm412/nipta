@@ -52,6 +52,15 @@ const TEXT = {
   },
 };
 
+/** Only the Hindi letter has words that change with the writer, so only the Hindi form asks. Skipping it is fine. */
+const WRITER = {
+  label: "आप पुरुष हैं या महिला? (ज़रूरी नहीं)", // Are you a man or a woman? (optional)
+  why: "इससे सिर्फ़ पत्र के शब्द बदलते हैं, जैसे “करता हूँ” या “करती हूँ”।", // This only changes words in the letter, like ...
+  skip: "छोड़ें",
+  male: "पुरुष",
+  female: "महिला",
+};
+
 export function DraftLetter({
   facts,
   planCase,
@@ -109,6 +118,17 @@ export function DraftLetter({
           {t.name}
           <input className={field} value={details.name} maxLength={100} autoComplete="off" onChange={(e) => set({ name: e.target.value })} />
         </label>
+        {language === "hi" && (
+          <label className={label}>
+            {WRITER.label}
+            <select className={field} value={details.writer ?? ""} onChange={(e) => set({ writer: (e.target.value || undefined) as DraftDetails["writer"] })}>
+              <option value="">{WRITER.skip}</option>
+              <option value="male">{WRITER.male}</option>
+              <option value="female">{WRITER.female}</option>
+            </select>
+            <span className="mt-1 block font-normal">{WRITER.why}</span>
+          </label>
+        )}
         <label className={label}>
           {t.last4}
           <input

@@ -31,7 +31,7 @@ const REQUEST: Record<Language, Record<KycType, string>> = {
     rekyc_reminder: "अपनी KYC जानकारी अपडेट करें",
     pan_missing: "अपना PAN या फ़ॉर्म 60 दें",
     deemed_ovd_followup: "ऐसा पहचान पत्र दें जिसमें आपका मौजूदा पता हो",
-    minor_to_major: "खाता अपडेट करें, क्योंकि खाताधारक अब 18 साल के हो गए हैं",
+    minor_to_major: "खाता अपडेट करें, क्योंकि खाताधारक की उम्र 18 साल हो गई है",
   },
 };
 
@@ -70,7 +70,7 @@ export function closingSentences(facts: Facts, language: Language): string {
   const lines =
     language === "hi"
       ? [
-          !facts.deadline && "हमें इस पत्र में पक्की आख़िरी तारीख नहीं मिली। अपनी शाखा से पूछ लें।",
+          !facts.deadline && "हमें इस पत्र में पक्की आख़िरी तारीख़ नहीं मिली। अपनी शाखा से पूछ लें।",
           consequence && (hindi ? `पत्र के अनुसार, ${hindi}` : `पत्र में लिखा है: “${consequence}”`),
           facts.isJoint && "यह संयुक्त खाता है, इसलिए हर खाताधारक को यह काम करना होगा।",
         ]
@@ -86,7 +86,7 @@ export function closingSentences(facts: Facts, language: Language): string {
 export function plainExplanation(facts: Facts, language: Language): string {
   const text =
     language === "hi"
-      ? `यह पत्र {bank} से आया है। बैंक चाहता है कि आप {request}।${facts.deadline ? " इसकी आख़िरी तारीख {deadline} है।" : ""}`
+      ? `यह पत्र {bank} से आया है। बैंक चाहता है कि आप {request}।${facts.deadline ? " इसकी आख़िरी तारीख़ {deadline} है।" : ""}`
       : `This letter is from {bank}. The bank asks you to {request}.${facts.deadline ? " The last date is {deadline}." : ""}`;
   return [fill(text, explanationValues(facts, language)), closingSentences(facts, language)].filter(Boolean).join(" ");
 }

@@ -170,7 +170,7 @@ export function feedback(kind: DraftKind, turns: Turn[], language: Language): [s
   const advice = missed && fill(WORDING[missed].good[language], DOCUMENTS[language]);
 
   if (language === "hi") {
-    return [said ? `आपने यह साफ़ बताया: ${said}।` : "आपने पूरा अभ्यास किया। यह अच्छी शुरुआत है।", advice ? `अगली बार: ${advice}` : "कुछ नहीं छूटा।"];
+    return [said ? `आपने ये बातें साफ़ बताईं: ${said}।` : "आपने पूरा अभ्यास किया। यह अच्छी शुरुआत है।", advice ? `अगली बार: ${advice}` : "कुछ नहीं छूटा।"];
   }
   return [said ? `You were clear about: ${said}.` : "You went through the whole practice. That is a good start.", advice ? `Next time: ${advice}` : "You didn't miss anything."];
 }

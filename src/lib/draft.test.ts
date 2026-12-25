@@ -61,6 +61,39 @@ it("only ever offers copies of an ID or PAN card, never the card itself", () => 
   }
 });
 
+describe("the Hindi letter's grammar", () => {
+  const hindi = (kind: (typeof DRAFT_KINDS)[number], details: Partial<DraftDetails>, written?: string) =>
+    draftLetter({ ...base, details: { ...empty, ...details }, kind, language: "hi" }, written).text;
+
+  it.each([
+    [undefined, "मेरी घोषणा है कि मेरी", "\n\nभवदीय,\n"],
+    ["male", "मैं घोषणा करता हूँ कि मेरी", "\n\nभवदीय,\n"],
+    ["female", "मैं घोषणा करती हूँ कि मेरी", "\n\nभवदीया,\n"],
+  ] as const)("follows the writer, or fits anyone when it's skipped: %s", (writer, declaration, closing) => {
+    // Both the saved letter and the fixed wording.
+    for (const written of [undefined, "Something else."]) {
+      const text = hindi("no_change", { writer }, written);
+      expect(text).toContain(declaration);
+      expect(text).toContain(closing);
+      expect(text.match(/घोषणा/g)).toHaveLength(2); // the subject line, and once in the letter
+    }
+  });
+
+  it("says हैं for several documents and है for one", () => {
+    for (const id of [null, 2]) {
+      for (const pan of [null, "pan", "form60"] as const) {
+        for (const kind of ["other_change", "minor_to_major"] as const) expect(hindi(kind, { id, pan })).toMatch(/ संलग्न हैं।/);
+        for (const kind of ["pan_missing", "deemed_ovd_followup"] as const) expect(hindi(kind, { id, pan })).toMatch(/ संलग्न है।/);
+      }
+    }
+  });
+
+  it("changes nothing in English", () => {
+    const english = (writer?: "male" | "female") => draftLetter({ ...base, details: { ...empty, writer }, kind: "no_change", language: "en" }).text;
+    expect(english("female")).toBe(english());
+  });
+});
+
 it("offers the same IDs as the rules, in the same order", () => {
   expect(ID_NAMES.en).toHaveLength(IDS.length);
   expect(ID_NAMES.hi).toHaveLength(IDS.length);
