@@ -29,8 +29,8 @@ let spoken: string[];
 let told: string[];
 let kept: Map<string, number | null>;
 let counts: Map<string, number>;
-/** What Sarvam makes of a photo. Only "refused" costs nothing. */
-type Reader = "a scam" | "a blank page" | "unreadable" | "refused" | "no answer" | "later steps fail";
+/** What Sarvam makes of a photo. Only "refused" is sure to cost nothing. */
+type Reader = "a scam" | "a blank page" | "unreadable" | "refused" | "a fault at Sarvam" | "no answer" | "later steps fail";
 let reader: Reader;
 /** Deletes every count while the photo is being read, as happens when 24 hours are over just then. */
 let forgetsDuringReading: boolean;
@@ -66,6 +66,7 @@ beforeEach(() => {
     if (!url.startsWith(COUNTER)) {
       if (url.endsWith("/parse") && reader === "refused") return new Response("{}", { status: 400 });
       paid.push(new URL(url).pathname);
+      if (url.endsWith("/parse") && reader === "a fault at Sarvam") return new Response("{}", { status: 500 });
       if (url.endsWith("/parse") && reader === "no answer") throw new TypeError("fetch failed");
       if (url.endsWith("/status") && reader === "unreadable") return Response.json({ status: "failed" });
       if (url.endsWith("/chat/completions") && reader === "later steps fail") return new Response("{}", { status: 500 });
@@ -258,7 +259,7 @@ describe("one phone's share", () => {
 describe("a reading that comes to nothing", () => {
   const ME = "203.0.113.7";
 
-  it.each<Reader>(["a blank page", "unreadable", "no answer", "later steps fail"])("%s: the phone gets its photo back, but what was paid still counts", async (kind) => {
+  it.each<Reader>(["a blank page", "unreadable", "a fault at Sarvam", "no answer", "later steps fail"])("%s: the phone gets its photo back, but what was paid still counts", async (kind) => {
     reader = kind;
     const phone = newPhone();
     const replies = [];
@@ -282,7 +283,7 @@ describe("a reading that comes to nothing", () => {
     expect(got(await atOnce(9, (i) => photo(100 + i, ME, phone)))).toBe(MINE.photos);
   });
 
-  it.each<Reader>(["a blank page", "unreadable", "no answer"])("%s: the same photo from many phones at the same moment, again and again, never costs more than was counted", async (kind) => {
+  it.each<Reader>(["a blank page", "unreadable", "a fault at Sarvam", "no answer"])("%s: the same photo from many phones at the same moment, again and again, never costs more than was counted", async (kind) => {
     reader = kind;
     for (let round = 0; round < 6; round++) {
       await atOnce(36, () => photo(round, undefined, newPhone()));

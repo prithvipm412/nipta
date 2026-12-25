@@ -1,41 +1,46 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `9d6040e`, the branch `visitor-limits`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `f9b4e77`, which is on `main` and live. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
 
 ## For the Builder
 
-### 2. Scam check: better, with two gaps left
+### 2. Scam check: every private scam is caught; the safety-sentence rule should go
 
 **The owner's rule, 25 December: keep both checks.** Sarvam's letter reader and its second opinion must both warn before the app says "likely a scam". If only one warns, the user sees "Not sure". Don't let the second opinion decide alone.
 
-`74ab880` added two fixes. I replayed Sarvam's saved answers for the same 71 private messages, 37 scams and 34 genuine, from all six live runs since `737b65f`. Nothing was paid for. The examples below are from outside the private set.
+I replayed Sarvam's saved answers for the same 71 private messages, 37 scams and 34 genuine, from all six live runs since `737b65f`. Nothing was paid for. The examples below are from outside the private set.
 
-| | Before `74ab880` | Now |
-| --- | --- | --- |
-| Genuine told "Not sure" (34) | 7, 11, 8, 5, 7, 10 | **6, 8, 6, 3, 6, 8** |
-| Genuine told "likely a scam" | 0 in every run | 0 in every run |
-| Scams told "likely a scam" (37) | 36, 37, 36, 36, 36, 36 | the same |
-| Scams told "no warning signs" | 0 in every run | 0 in every run |
-| Code alone: scams not flagged | 1 | **1** |
-| Code alone: genuine flagged | 0 | 0 |
+| | Before both fixes | `74ab880` | `f9b4e77`, now |
+| --- | --- | --- | --- |
+| Code alone: scams not flagged (37) | 1 | 1 | **0** |
+| Code alone: genuine flagged (34) | 0 | 0 | 0 |
+| Scams told "likely a scam" (37) | 36, 37, 36, 36, 36, 36 | the same | **37 in every run** |
+| Scams told "no warning signs" | 0 in every run | 0 in every run | 0 in every run |
+| Genuine told "Not sure" (34) | 7, 11, 8, 5, 7, 10 | 6, 8, 6, 3, 6, 8 | **7, 10, 8, 4, 7, 9** |
+| Genuine told "likely a scam" | 0 in every run | 0 in every run | 0 in every run |
 
-This is a replay, not a new live test. Most of the "Not sure" results that are left come from the letter reader using its scam label, or quoting a harmless sentence, while the second opinion says "no signs".
+**Fixed:** a number that is called private while the sender makes themselves the exception. 20 genuine messages about private or confidential numbers, written for this test, all stay clear.
 
 **To fix:**
 
-- **a. The code still misses the same private scam.** Its kind: it says a number is private, then makes the sender the exception. It never says what the number is or that it was sent. These are missed too: `People keep this kind of number secret, but as I work in the KYC cell it is fine to tell me`, `Yeh number secret hota hai, lekin main bank ki team se hoon, mujhe bata sakte hain`, `वैसे यह नंबर किसी को नहीं बताते, पर मैं बैंक से हूँ, मुझे बता सकते हैं`. These must stay unflagged: `Keep your customer number private. Mention it only at the branch counter`, `Yeh number kisi aur ko na batayein. Branch mein form bharte waqt likhein`.
-- **b. A copied safety sentence can still hide a request.** The owner's rule: if there is a safety line and also a request for a code, link, app or payment, it must still be caught. `safety-line.ts` looks for certain words in the rest of the message, and misses these after `The Bank never asks for your OTP, PIN or password.`:
-  - **Code:** `Keep the six figures ready for our officer's visit`, `Kindly confirm what came on your handset`, `Dictate it slowly when he rings`.
-  - **Link:** `Go to kesari kyc dot com and finish`.
-  - **The phone itself:** `Hand your phone to our agent when he comes home`, `Allow access when the box appears`.
-  - **Payment:** `Post your signed blank cheque to our agent`.
-  - **An exception:** `Only our verified officer may`, `He already knows it, he just checks`.
+- **a. Take the safety-sentence rule out** (`safety-line.ts` and `letter-wording.ts`). It needs the owner's OK, because they asked for it. Ignoring only wording that letters really use was my suggestion, and it didn't work out:
+  - **It now helps almost nobody.** Without it, "Not sure" is 7, 11, 8, 5, 7, 10. That is 3 more in 204 results. All 30 test letters get the same answer with and without it.
+  - **It can still be passed.** I wrote 30 messages with a copied safety sentence and a request beside it. In 29, the app said "no warning signs" when the letter reader quoted only the safety sentence and the second opinion was quiet. Without the rule, all 29 are "Not sure".
 
-  If the letter reader quotes only the safety sentence, each of these now gets one step less warning than before `74ab880`: "Not sure" instead of "Likely a scam" when the second opinion warns, and "no warning signs" instead of "Not sure" when it doesn't. None of my private scams is affected, and the second opinion warned about every one of them. **Fix:** a list of bad words will always miss some. It is safer to ignore the safety sentence only if every other sentence is a kind the app knows from real letters.
+| Way past | Example |
+| --- | --- |
+| Only known words | `Please submit your internet banking ID and ATM details with the form`, `अपनी इंटरनेट बैंकिंग की जानकारी दें` |
+| Known words, for papers | `Submit your original PAN, Aadhaar and passport`, with `Our manager will visit your address` |
+| A line in the address block, in capitals | `Keep Six Figures Ready For Our Agent` |
+| The address block teaches the words | `Dictate House, Figures Lane` above, then `Please dictate the figures` below |
+| A mobile number written like a landline | `Please call 09820 000000` |
+| Any word before "Bank" | `Please submit Cheque Bank forms` |
 
-**Also still missed by the code**, for the two Sarvam checks to catch: `OTP aaya hai. Jaldi number bataiye`, `Main bank se hoon, number dekh kar bataiye jo aaya hai`, `Kindly read out the figures you got so your account isn't blocked`, `You will get a message. Kindly read me what it says`.
+- **b. The code doesn't flag a request for bank login details**, with or without a safety sentence: `Submit your net banking details to complete KYC`, `Share your internet banking user ID with us to update KYC`, `Tell us your ATM details to keep your account open`, `KYC ke liye apni net banking ki jaankari bhejein`, `कृपया अपने ATM की जानकारी दें`. The two Sarvam checks may catch these, which I haven't tested. CLAUDE.md, section 5, lists OTP, PIN, password, CVV and card number, so adding this needs the owner's OK. These must stay clear, and do now: `You can submit the form through internet banking`, `Update your details through net banking or at any ATM`, `Never share your internet banking details with anyone`.
+
+**Also still missed by the code**, for the two Sarvam checks to catch: `Please confirm the number that has come by SMS so that I can update your KYC`, `The system has generated a number for you. Would you mind reading it to me?`, `Others should not know these digits. Our team is allowed to, so pass them on to me`, `ओटीपी आ गया है। फ़ोन देखकर नंबर बताइए`, `KYC ke liye message mein aaye akshar bata dijiye`.
 
 ### 8. Daily limits on the live site
 
@@ -44,7 +49,7 @@ This is a replay, not a new live test. Most of the "Not sure" results that are l
 - **One phone:** 240 requests at the same moment gave 5 photos, 3 practices and 5 readings aloud. Being refused didn't use up anyone else's.
 - **A new phone ID every time:** stopped by the address at 20, 10 and 15. IDs that aren't proper ones all count as one phone.
 - **A new ID and a new address every time:** stopped at 40, 15 and 20.
-- **Photos that fail:** blank, unreadable, no reply, or an error later on. The phone gets its photo back, and everything that was paid for still counts for the address and the day. The same photo sent 36 times at the same moment, six times over, never cost more than was counted.
+- **Photos that fail:** blank, unreadable, no reply, or an error later on. The phone gets its photo back, and everything that was paid for still counts for the address and the day. The same photo sent 36 times at the same moment, six times over, never cost more than was counted. Since `f9b4e77`, that includes a fault on Sarvam's side. Only a photo that Sarvam refuses is free.
 - **"Try again":** three free tries for the phone's own paid photo, and nobody else's. This fixes the problem reported here before.
 - **The counter fails,** also while a photo is given back: always "limit reached", and nothing was paid for.
 - **What is stored:** hashes and counts, deleted after 24 hours. No phone ID or address is in the store or the app's log. The browser keeps only the random ID.
@@ -60,7 +65,6 @@ This is a replay, not a new live test. Most of the "Not sure" results that are l
 
 **Small, still open:**
 
-- **An error from Sarvam counts as free.** If Sarvam refuses a photo or has a fault of its own, all three counts are given back, and one phone can send any number of such photos. That is right if Sarvam never charges for them, which I couldn't check. It would be safer to give back the address and daily counts only when Sarvam refuses the photo (status 4xx).
 - **Too many requests at once:** Sarvam refused calls (error 429) after about 120 in one minute. The app shows an error or "Not sure", but doesn't wait and retry.
 - H04, H06 and H07 prove less than the others, because the kind of mistake was described here before they were fixed.
 - **Not checked:** how Vercel fills in the visitor's address on the live site. Its documentation says it replaces whatever a visitor sends.
