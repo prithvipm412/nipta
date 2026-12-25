@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isKycType, KYC_TYPES, type KycType } from "./doc-types";
 import { needsCase, PLAN_CASES } from "./rules";
-import { followUp, inOrder, newTaskId, sameLetter, STATUSES, taskName, taskSchema, type Task } from "./tasks";
+import { followUp, inOrder, newTaskId, sameLetter, STATUSES, taskName, taskSchema, withoutOldAnswer, type Task } from "./tasks";
 
 const task: Task = { id: newTaskId(), sender: "Kesari Bank, Pune", docType: "rekyc_reminder", planCase: "no_change", deadline: "2027-01-31", isJoint: false, status: "todo", language: "en" };
 const kinds: Pick<Task, "docType" | "planCase">[] = (Object.keys(KYC_TYPES) as KycType[]).flatMap((docType): Pick<Task, "docType" | "planCase">[] => (needsCase(docType) ? PLAN_CASES.map(({ value }) => ({ docType, planCase: value })) : [{ docType, planCase: null }]));
@@ -14,6 +14,9 @@ describe("what a task keeps", () => {
   });
   it.each([{ deadline: "31 January" }, { deadline: "2027-02-30" }, { status: "sent" }, { docType: "scam_message" }, { id: "1" }, { sender: "" }])("refuses a damaged one: %j", (damage) => {
     expect(taskSchema.safeParse({ ...task, ...damage }).success).toBe(false);
+  });
+  it("forgets the answer about changes when the letter isn't a KYC update", () => {
+    for (const docType of Object.keys(KYC_TYPES) as KycType[]) for (const { value: planCase } of PLAN_CASES) expect(withoutOldAnswer({ ...task, docType, planCase }), docType).toEqual({ ...task, docType, planCase: needsCase(docType) ? planCase : null });
   });
   it("gives each task its own ID", () => expect(new Set(Array.from({ length: 50 }, newTaskId)).size).toBe(50));
 });
@@ -46,6 +49,11 @@ describe("the next step", () => {
     expect(new Set(STATUSES.map((status) => followUp({ ...task, status })[0].en)).size).toBe(4);
     expect(followUp({ ...task, planCase: "address_only", status: "given" }).some(({ en }) => en.includes("may send a letter"))).toBe(true);
     expect(followUp({ ...task, status: "given" }).some(({ en }) => en.includes("may send a letter"))).toBe(false);
+  });
+  it("ignores an old answer when the letter turns out to ask for something else", () => {
+    for (const { docType } of kinds.filter(({ planCase }) => planCase === null))
+      for (const { value: planCase } of PLAN_CASES)
+        for (const status of STATUSES) for (const isJoint of [false, true]) expect(followUp({ docType, planCase, status, isJoint }), `${docType} ${planCase} ${status}`).toEqual(followUp({ docType, planCase: null, status, isJoint }));
   });
   it("reminds every holder of a joint account until it's done", () => {
     for (const status of STATUSES) expect(followUp({ ...task, status, isJoint: true }).some(({ en }) => en.includes("Every account holder")), status).toBe(status !== "done");

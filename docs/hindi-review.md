@@ -448,8 +448,8 @@ None of these may say or suggest that a message is safe.
 | T15 | Change the date | तारीख़ बदलें |  |
 | T16 | If the old date is already in your calendar, delete it there and add this one. | अगर पुरानी तारीख़ आपके कैलेंडर में है, तो उसे वहाँ से हटाएँ और यह तारीख़ जोड़ें। |  |
 | T17 | See the steps and write the letter | कदम देखें और पत्र लिखें |  |
-| T18 | This list is kept only in this phone's browser. It has the bank's name, what it asks for, the last date and how far you've got. It doesn't have your photo, your name or the letter's own words. The browser may clear the list if you don't open Nipta for a week or more, so put the date in your calendar too. | यह सूची सिर्फ़ इसी फ़ोन के ब्राउज़र में रहती है। इसमें बैंक का नाम, बैंक क्या चाहता है, आख़िरी तारीख़ और काम कहाँ तक पहुँचा, यही रहता है। इसमें आपकी फ़ोटो, आपका नाम या पत्र के शब्द नहीं रहते। अगर आप एक हफ़्ते या उससे ज़्यादा समय तक Nipta न खोलें, तो ब्राउज़र यह सूची मिटा सकता है। इसलिए तारीख़ अपने कैलेंडर में भी जोड़ लें। |  |
-| T19 | This browser couldn't save your list. It will be gone when you close this page, so put the date in your calendar. | यह ब्राउज़र आपकी सूची सेव नहीं कर पाया। यह पेज बंद करने पर सूची मिट जाएगी, इसलिए तारीख़ अपने कैलेंडर में जोड़ लें। |  |
+| T18 | This list is kept only in this phone's browser. It has the bank's name, what it asks for, the last date, whether the account is joint, whether your details have changed and how far you've got. It doesn't have your photo, your name or the letter's own words. The browser may clear the list if you don't open Nipta for a week or more. So put the date in your calendar. | यह सूची सिर्फ़ इसी फ़ोन के ब्राउज़र में रहती है। इसमें बैंक का नाम, बैंक क्या चाहता है, आख़िरी तारीख़, खाता संयुक्त है या नहीं, आपकी जानकारी बदली है या नहीं, और काम कहाँ तक पहुँचा, यही रहता है। इसमें आपकी फ़ोटो, आपका नाम या पत्र के शब्द नहीं रहते। अगर आप एक हफ़्ते या उससे ज़्यादा समय तक Nipta न खोलें, तो ब्राउज़र यह सूची मिटा सकता है। इसलिए तारीख़ अपने कैलेंडर में जोड़ लें। |  |
+| T19 | This browser couldn't save your list. It will be gone when you close this page. So put the date in your calendar. | यह ब्राउज़र आपकी सूची सेव नहीं कर पाया। यह पेज बंद करने पर सूची मिट जाएगी। इसलिए तारीख़ अपने कैलेंडर में जोड़ लें। |  |
 | T20 | Delete this task | यह काम सूची से हटाएँ |  |
 | T21 | Delete it from this phone? | इसे इस फ़ोन से हटा दें? |  |
 | T22 | Yes, delete | हाँ, हटाएँ |  |
@@ -482,3 +482,12 @@ None of these may say or suggest that a message is safe.
 | T39 | If the file only downloads, open it and choose your calendar. | अगर फ़ाइल सिर्फ़ डाउनलोड हो, तो उसे खोलें और अपना कैलेंडर चुनें। |  |
 | T40 | Last date for KYC: Kesari Bank | KYC की आख़िरी तारीख़: Kesari Bank |  |
 | T41 | This is the date you confirmed in Nipta. The bank's own letter has the final word. | यह वही तारीख़ है जो आपने Nipta में सही बताई थी। आख़िरी फ़ैसला बैंक के पत्र का है। |  |
+
+### Changed after Claude D's review, on the task screen
+
+- **T18 and T19 have changed.** T18 now also says that the list keeps whether the account is joint and whether your details have changed. The last sentence of both, about the calendar, shows only while the task is open and its date is ahead.
+- **T42 is new.** It shows when a task is marked done or is about to be deleted, if its date is still ahead.
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| T42 | If you added the last date to your calendar, delete it there too. | अगर आपने आख़िरी तारीख़ अपने कैलेंडर में जोड़ी थी, तो उसे वहाँ से भी हटा दें। |  |

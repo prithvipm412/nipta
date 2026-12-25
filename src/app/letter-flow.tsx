@@ -6,6 +6,7 @@ import { isKycType, KYC_TYPES, type KycType } from "@/lib/doc-types";
 import type { PhotoProblem } from "@/lib/photo-check";
 import type { Reading } from "@/lib/read-letter";
 import { safeConsequence, type Facts } from "@/lib/facts";
+import { needsCase } from "@/lib/rules";
 import { newTaskId, sameLetter, type Task } from "@/lib/tasks";
 import { NextSteps, NO_PROGRESS, type NextScreen, type Progress } from "./next-steps";
 import { preparePhoto } from "./prepare-photo";
@@ -60,11 +61,26 @@ function daysLeftText(deadline: string): string {
 }
 
 export function LetterFlow() {
-  const { screen, at, next, open, swap, back, forward, home } = useScreens<Step>(START);
+  const { screen, at, next, open, swap, update, back, forward, home } = useScreens<Step>(START);
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
   const [progress, setProgress] = useState<Progress>(NO_PROGRESS);
   const { tasks, kept, save, remove } = useTasks();
   const taskWith = (id: string | null) => tasks.find((task) => task.id === id);
+  /** The task this letter was saved as, if it was. */
+  const saved = taskWith(progress.taskId);
+  /** A task whose last date has been changed. The old date may still be in the phone's calendar. */
+  const [moved, setMoved] = useState<string | null>(null);
+
+  // The date may be changed on the task's own screen, or in another tab. "Is this right?" must show it too, or "Correct" would put the old date back.
+  const [savedDate, setSavedDate] = useState(saved?.deadline);
+  if (savedDate !== saved?.deadline) {
+    setSavedDate(saved?.deadline);
+    if (saved) {
+      const deadline = saved.deadline ?? "";
+      update((step) => (step.name === "confirm" ? { ...step, fields: { ...step.fields, deadline, editing: step.fields.editing || !deadline } } : step));
+    }
+  }
+
   // A task deleted in another tab leaves only the first screen to show.
   const step = screen.name === "task" && !taskWith(screen.id) ? START : screen;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -134,13 +150,19 @@ export function LetterFlow() {
     home();
   }
 
-  /** Saves the letter as a task, unless it already is one, and shows it. */
-  function openTask({ sender, docType, deadline, isJoint }: Facts, names: string[]) {
-    const { language, planCase } = progress;
-    const known = taskWith(progress.taskId) ?? sameLetter(tasks, { sender, docType, deadline });
-    const task: Task = known ? { ...known, planCase, language } : { id: newTaskId(), status: "todo", sender, docType, deadline, isJoint, planCase, language };
+  function saveTask(task: Task) {
+    const before = taskWith(task.id)?.deadline;
+    if (before && before !== task.deadline) setMoved(task.id);
     save(task);
-    setProgress((now) => ({ ...now, taskId: task.id, names }));
+  }
+
+  /** Saves the letter as a task, unless it already is one, and shows it. */
+  function openTask({ sender, docType, deadline, isJoint }: Facts) {
+    const { language, planCase } = progress;
+    const known = saved ?? sameLetter(tasks, { sender, docType, deadline });
+    const task: Task = { id: known?.id ?? newTaskId(), status: known?.status ?? "todo", sender, docType, deadline, isJoint, planCase, language };
+    saveTask(task);
+    setProgress((now) => ({ ...now, taskId: task.id }));
     open({ name: "task", id: task.id });
   }
 
@@ -148,7 +170,8 @@ export function LetterFlow() {
   function openSteps({ id, sender, docType, deadline, isJoint, planCase, language }: Task) {
     const progressNow = progress.taskId === id ? progress : NO_PROGRESS;
     setProgress({ ...progressNow, taskId: id, planCase, language });
-    open({ name: "next", screen: "plan", facts: { sender, docType, deadline, isJoint, consequence: null }, names: progressNow.names, explanationId: null });
+    const screen = needsCase(docType) && !planCase ? "case" : "plan";
+    open({ name: "next", screen, facts: { sender, docType, deadline, isJoint, consequence: null }, names: progressNow.names, explanationId: null });
   }
 
   const title = (text: string) => (
@@ -280,8 +303,9 @@ export function LetterFlow() {
             fields={step.fields}
             onFields={(change) => swap(step, { ...step, fields: { ...step.fields, ...change } })}
             onConfirm={(facts, names) => {
-              const known = taskWith(progress.taskId);
-              if (known) save({ ...known, sender: facts.sender, docType: facts.docType, deadline: facts.deadline, isJoint: facts.isJoint });
+              const { sender, docType, deadline, isJoint } = facts;
+              if (saved) saveTask({ ...saved, sender, docType, deadline, isJoint });
+              setProgress((now) => ({ ...now, names }));
               // The ID stands for the bank's name as the app read it. If the user typed another name, the phone's own voice reads it.
               open({ name: "next", screen: "explain", facts, names, explanationId: facts.sender === step.reading.sender ? (step.reading.explanationId ?? null) : null });
             }}
@@ -291,20 +315,25 @@ export function LetterFlow() {
       );
 
     case "next": {
-      const saved = taskWith(progress.taskId);
+      // The last date may have been changed on the task's own screen.
+      const facts = saved ? { ...step.facts, deadline: saved.deadline } : step.facts;
       return (
         <NextSteps
-          // The last date may have been changed on the task's own screen.
-          facts={saved ? { ...step.facts, deadline: saved.deadline } : step.facts}
+          facts={facts}
           names={step.names}
           explanationId={step.explanationId}
           screen={step.screen}
           onOpen={(screen) => open({ ...step, screen })}
           onBack={back}
           progress={progress}
-          onProgress={(change) => setProgress((now) => ({ ...now, ...change }))}
+          onProgress={(change) => {
+            setProgress((now) => ({ ...now, ...change }));
+            // A new answer or language counts for the task at once.
+            const { planCase, language } = { ...progress, ...change };
+            if (saved && (change.planCase || change.language)) saveTask({ ...saved, planCase, language });
+          }}
           isTask={saved !== undefined}
-          onTask={() => openTask(step.facts, step.names)}
+          onTask={() => openTask(facts)}
           onStartAgain={startAgain}
         />
       );
@@ -318,9 +347,10 @@ export function LetterFlow() {
             key={task.id}
             task={task}
             kept={kept}
+            moved={moved === task.id}
             title={title}
             onChange={(change) => {
-              save({ ...task, ...change });
+              saveTask({ ...task, ...change });
               if (change.language && progress.taskId === task.id) setProgress({ ...progress, language: change.language });
             }}
             onDelete={() => {
@@ -398,7 +428,8 @@ function ConfirmFields({
       className="space-y-4"
       onSubmit={(event) => {
         event.preventDefault();
-        if (ready) onConfirm({ sender: sender.trim(), deadline: deadline || null, docType, consequence, isJoint: names.length > 1 }, names);
+        // The last date may still change, and explain() leaves the sentence out while it states another one.
+        if (ready) onConfirm({ sender: sender.trim(), deadline: deadline || null, docType, consequence: readRight ? reading.consequence : null, isJoint: names.length > 1 }, names);
       }}
     >
       {reading.needsBetterPhoto && (
@@ -446,6 +477,7 @@ function ConfirmFields({
             <dt className="text-sm font-semibold text-muted">Deadline</dt>
             <dd className="text-xl font-bold">{formatDate(deadline)}</dd>
             <dd className="font-semibold text-warn">{daysLeftText(deadline)}</dd>
+            {deadline !== reading.deadline && <dd className="mt-1 text-sm">You changed this date.</dd>}
             {reading.deadlineWords && <dd className="mt-1 text-sm text-muted">The letter says: “{reading.deadlineWords}”</dd>}
           </div>
           <div>

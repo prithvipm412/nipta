@@ -20,9 +20,11 @@ const TEXT = {
     saveDate: "Save this date",
     changeDate: "Change the date",
     dateChanged: "If the old date is already in your calendar, delete it there and add this one.",
+    calendarToo: "If you added the last date to your calendar, delete it there too.",
     steps: "See the steps and write the letter",
-    kept: "This list is kept only in this phone's browser. It has the bank's name, what it asks for, the last date and how far you've got. It doesn't have your photo, your name or the letter's own words. The browser may clear the list if you don't open Nipta for a week or more, so put the date in your calendar too.",
-    notKept: "This browser couldn't save your list. It will be gone when you close this page, so put the date in your calendar.",
+    kept: "This list is kept only in this phone's browser. It has the bank's name, what it asks for, the last date, whether the account is joint, whether your details have changed and how far you've got. It doesn't have your photo, your name or the letter's own words. The browser may clear the list if you don't open Nipta for a week or more.",
+    notKept: "This browser couldn't save your list. It will be gone when you close this page.",
+    putInCalendar: "So put the date in your calendar.",
     remove: "Delete this task",
     sure: "Delete it from this phone?",
     yes: "Yes, delete",
@@ -41,9 +43,11 @@ const TEXT = {
     saveDate: "यह तारीख़ सेव करें",
     changeDate: "तारीख़ बदलें",
     dateChanged: "अगर पुरानी तारीख़ आपके कैलेंडर में है, तो उसे वहाँ से हटाएँ और यह तारीख़ जोड़ें।",
+    calendarToo: "अगर आपने आख़िरी तारीख़ अपने कैलेंडर में जोड़ी थी, तो उसे वहाँ से भी हटा दें।",
     steps: "कदम देखें और पत्र लिखें",
-    kept: "यह सूची सिर्फ़ इसी फ़ोन के ब्राउज़र में रहती है। इसमें बैंक का नाम, बैंक क्या चाहता है, आख़िरी तारीख़ और काम कहाँ तक पहुँचा, यही रहता है। इसमें आपकी फ़ोटो, आपका नाम या पत्र के शब्द नहीं रहते। अगर आप एक हफ़्ते या उससे ज़्यादा समय तक Nipta न खोलें, तो ब्राउज़र यह सूची मिटा सकता है। इसलिए तारीख़ अपने कैलेंडर में भी जोड़ लें।",
-    notKept: "यह ब्राउज़र आपकी सूची सेव नहीं कर पाया। यह पेज बंद करने पर सूची मिट जाएगी, इसलिए तारीख़ अपने कैलेंडर में जोड़ लें।",
+    kept: "यह सूची सिर्फ़ इसी फ़ोन के ब्राउज़र में रहती है। इसमें बैंक का नाम, बैंक क्या चाहता है, आख़िरी तारीख़, खाता संयुक्त है या नहीं, आपकी जानकारी बदली है या नहीं, और काम कहाँ तक पहुँचा, यही रहता है। इसमें आपकी फ़ोटो, आपका नाम या पत्र के शब्द नहीं रहते। अगर आप एक हफ़्ते या उससे ज़्यादा समय तक Nipta न खोलें, तो ब्राउज़र यह सूची मिटा सकता है।",
+    notKept: "यह ब्राउज़र आपकी सूची सेव नहीं कर पाया। यह पेज बंद करने पर सूची मिट जाएगी।",
+    putInCalendar: "इसलिए तारीख़ अपने कैलेंडर में जोड़ लें।",
     remove: "यह काम सूची से हटाएँ",
     sure: "इसे इस फ़ोन से हटा दें?",
     yes: "हाँ, हटाएँ",
@@ -87,6 +91,7 @@ export function TaskList({ tasks, onOpen }: { tasks: Task[]; onOpen: (task: Task
 export function TaskScreen({
   task,
   kept,
+  moved,
   title,
   onChange,
   onDelete,
@@ -97,6 +102,8 @@ export function TaskScreen({
   task: Task;
   /** False when this browser couldn't save the list. */
   kept: boolean;
+  /** The last date was changed, here or on "Is this right?". */
+  moved: boolean;
   title: (text: string) => ReactNode;
   onChange: (change: Partial<Pick<Task, "status" | "deadline" | "language">>) => void;
   onDelete: () => void;
@@ -107,9 +114,10 @@ export function TaskScreen({
   const { language, status, deadline } = task;
   const t = TEXT[language];
   const [editing, setEditing] = useState(false);
-  const [changed, setChanged] = useState(false);
   const [sure, setSure] = useState(false);
   const open = status !== "done";
+  /** Only a last date that is still ahead matters in a calendar. */
+  const ahead = deadline !== null && daysBetween(todayInIndia(), deadline) > 0;
 
   return (
     <div className="space-y-4" lang={language}>
@@ -128,7 +136,6 @@ export function TaskScreen({
             event.preventDefault();
             const date = String(new FormData(event.currentTarget).get("date") ?? "");
             if (!date) return;
-            setChanged(deadline !== null && date !== deadline);
             setEditing(false);
             onChange({ deadline: date });
           }}
@@ -146,7 +153,7 @@ export function TaskScreen({
       {open && deadline && !editing && (
         <>
           <CalendarLink task={task} />
-          {changed && <p role="status">{t.dateChanged}</p>}
+          {moved && <p role="status">{t.dateChanged}</p>}
           <button type="button" className={secondary} onClick={() => setEditing(true)}>
             {t.changeDate}
           </button>
@@ -158,6 +165,7 @@ export function TaskScreen({
         {followUp(task).map((line) => (
           <p key={line.en}>{line[language]}</p>
         ))}
+        {!open && ahead && <p>{t.calendarToo}</p>}
       </section>
 
       <fieldset className="space-y-2">
@@ -183,11 +191,12 @@ export function TaskScreen({
       </button>
 
       <p className={kept ? "text-sm text-muted" : "font-semibold text-warn"} role={kept ? undefined : "alert"}>
-        {kept ? t.kept : t.notKept}
+        {kept ? t.kept : t.notKept} {open && ahead && t.putInCalendar}
       </p>
       {sure ? (
         <div className={`${card} space-y-3`}>
           <p className="font-semibold">{t.sure}</p>
+          {open && ahead && <p>{t.calendarToo}</p>}
           <button type="button" className={primary} onClick={onDelete}>
             {t.yes}
           </button>

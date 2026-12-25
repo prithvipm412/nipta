@@ -33,6 +33,9 @@ export function useScreens<Screen>(first: Screen) {
     window.history.go(-steps);
   }, [list, at]);
 
+  /** Changes screens that are already there, such as when a date on an earlier one was corrected later. */
+  const update = (change: (screen: Screen) => Screen) => setState((now) => ({ ...now, list: now.list.map(change) }));
+
   return {
     screen: list[at] ?? first,
     at,
@@ -46,9 +49,8 @@ export function useScreens<Screen>(first: Screen) {
       setState((now) => ({ list: [...now.list.slice(0, to), next], at: to }));
     },
     /** Puts another screen in the place of this one. Does nothing if it's no longer there, such as when a newer photo was chosen. */
-    swap(from: Screen, to: Screen) {
-      setState((now) => ({ ...now, list: now.list.map((screen) => (screen === from ? to : screen)) }));
-    },
+    swap: (from: Screen, to: Screen) => update((screen) => (screen === from ? to : screen)),
+    update,
     back: () => window.history.back(),
     forward: () => window.history.forward(),
     /** Forgets everything after the first screen, so Back can't show the old letter again. */

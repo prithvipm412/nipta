@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { factsSchema, REQUEST, type Facts, type Language } from "./facts";
-import { ADDRESS_CHECK, JOINT, type RuleId } from "./rules";
+import { ADDRESS_CHECK, JOINT, needsCase, type RuleId } from "./rules";
 
 export const STATUSES = ["todo", "given", "asked", "done"] as const;
 export type Status = (typeof STATUSES)[number];
@@ -18,6 +18,9 @@ export const taskSchema = factsSchema.pick({ sender: true, docType: true, deadli
 export type Task = z.infer<typeof taskSchema>;
 
 export const newTaskId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+
+/** The answer to "has anything changed" belongs only to a KYC update. It goes when the letter turns out to ask for something else. */
+export const withoutOldAnswer = (task: Task): Task => (needsCase(task.docType) ? task : { ...task, planCase: null });
 
 /** What the task is, such as "Update your KYC details". */
 export function taskName({ docType }: Pick<Task, "docType">, language: Language): string {
@@ -60,7 +63,7 @@ export function followUp({ docType, planCase, status, isJoint }: Pick<Task, "doc
   if (status === "done") return [DONE];
   const joint = isJoint ? [JOINT] : [];
   if (status === "asked") return [...ASKED, ...joint];
-  if (status === "given") return [GIVEN, ...(planCase === "address_only" ? [ADDRESS_CHECK] : []), ...joint];
   const kind = docType === "rekyc_advance_notice" || docType === "rekyc_reminder" ? planCase : docType;
+  if (status === "given") return [GIVEN, ...(kind === "address_only" ? [ADDRESS_CHECK] : []), ...joint];
   return [kind ? TO_DO[kind] : CHOOSE, ...joint];
 }

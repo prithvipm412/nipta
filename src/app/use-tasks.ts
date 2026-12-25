@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Task } from "@/lib/tasks";
+import { withoutOldAnswer, type Task } from "@/lib/tasks";
 import { deleteTask, readTasks, writeTask } from "./task-store";
 
 /** The task list. If this browser can't save, the list still works until the page closes, and `kept` says so. */
@@ -43,7 +43,10 @@ export function useTasks() {
   return {
     tasks,
     kept,
-    save: (task: Task) => change((now) => [...now.filter(({ id }) => id !== task.id), task], writeTask(task)),
+    save(changed: Task) {
+      const task = withoutOldAnswer(changed);
+      change((now) => [...now.filter(({ id }) => id !== task.id), task], writeTask(task));
+    },
     remove: (id: string) => change((now) => now.filter((task) => task.id !== id), deleteTask(id)),
   };
 }
