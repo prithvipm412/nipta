@@ -11,6 +11,7 @@ import { CALENDAR } from "../src/lib/calendar";
 import { KYC_TYPES, type KycType } from "../src/lib/doc-types";
 import { TO_TRANSLATE } from "../src/lib/explain";
 import { CLOSING } from "../src/lib/facts";
+import type { Translated } from "../src/lib/languages";
 import { PHOTO_REFUSALS, READ_PROBLEMS } from "../src/lib/read-messages";
 import { needsCase, PLAN_CASES, planFor, type PlanCase } from "../src/lib/rules";
 import { followUp, STATUSES } from "../src/lib/tasks";
@@ -77,3 +78,16 @@ export const LEFT_IN_ENGLISH: string[] = [
   "National Population Register letter with your name and address",
   "The bank must give you a notice and a fair chance to explain before it temporarily stops your account. Don't wait for that. If something is stopping you, tell your branch now.",
 ];
+
+const WHAT_ELSE = "Ask your branch what else they need, and by when. If the last date is different now, change it here.";
+const UTILITY_BILL = "A utility bill or rent agreement is only a temporary address proof, so it isn't enough this time.";
+/**
+ * Lines that came back wrong in one language, so they are shown in English there: "what else they need" became "what else you need", and a "utility
+ * bill" a "useful bill", or in Malayalam a proof of a temporary address. "Voter ID" came back partly in Tamil letters.
+ */
+export const TURNED_DOWN: Partial<Record<Translated, string[]>> = {
+  kn: [WHAT_ELSE, UTILITY_BILL],
+  ml: [UTILITY_BILL, "Voter ID"],
+  or: [UTILITY_BILL],
+  te: [WHAT_ELSE],
+};
