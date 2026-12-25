@@ -12,7 +12,7 @@ Written by the Checker, 25 December 2026. Covers the Builder's commits up to `15
 
 - **Keep both checks.** Sarvam's letter reader and its second opinion must both warn before the app says "likely a scam". If only one warns, the user sees "Not sure".
 - **If the letter reader warns, the result is at least "Not sure"**, whatever it quoted. The safety-sentence rule is gone.
-- **An indirect request counts as a request for a code**, such as "Tell our officer the number".
+- **An indirect request counts as a request for a code**, such as "Tell our officer the number". **But if the message also mentions a branch, counter, slip, form or something similar (item a), it is at least "Not sure"**, not a final "likely a scam".
 
 I replayed Sarvam's saved answers for the same 71 private messages, 37 scams and 34 genuine, from all six live runs since `737b65f`. Nothing was paid for. The examples below are from outside the private set.
 
@@ -36,7 +36,7 @@ In these runs, the reader never warned with only a made-up quote, so counting th
   - `Form ke upar ek number hai. Woh number hamare officer ko bata dijiye`
   - `फ़ॉर्म के ऊपर एक नंबर छपा है। हमारे कर्मचारी को नंबर बता दीजिए`
 
-  **Suggested fix, which needs the owner's OK because it changes their rule a little:** if an indirect request also mentions a branch, counter, slip, form, passbook, statement, letter, cheque, PAN or Aadhaar, make the result at least "Not sure" instead of a final "likely a scam". A fraud can use those words too, so it must never become "no warning signs". In a scratch copy, 3 of the 49 were still called a scam, every private and held-out scam was still caught, and so were all 944 scam examples in `scam-check.examples.json`.
+  **Fix, approved by the owner on 25 December:** if an indirect request also mentions a branch, counter, slip, form, passbook, statement, letter, cheque, PAN or Aadhaar, make the result at least "Not sure" instead of a final "likely a scam". A fraud can use those words too, so it must never become "no warning signs". In a scratch copy, 3 of the 49 were still called a scam, every private and held-out scam was still caught, and so were all 944 scam examples in `scam-check.examples.json`.
 
 - **b. The code doesn't flag a request for bank login details:** `Submit your net banking details to complete KYC`, `Share your internet banking user ID with us to update KYC`, `Tell us your ATM details to keep your account open`, `KYC ke liye apni net banking ki jaankari bhejein`, `कृपया अपने ATM की जानकारी दें`. The two Sarvam checks may catch these, which I haven't tested. CLAUDE.md, section 5, lists OTP, PIN, password, CVV and card number, so adding this needs the owner's OK. These must stay clear, and do now: `You can submit the form through internet banking`, `Update your details through net banking or at any ATM`, `Never share your internet banking details with anyone`.
 
