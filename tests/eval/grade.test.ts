@@ -80,7 +80,7 @@ describe("running the eval", () => {
   });
   it("never counts a letter as passed when there is no app", async () => {
     const results = await runEval(null, "replay", answerKey.letters);
-    expect(results).toHaveLength(25);
+    expect(results).toHaveLength(30);
     expect(results.every((r) => r.status === "not tested")).toBe(true);
   });
 });

@@ -4,13 +4,16 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Written by the Checker. Tries to get past the daily limits on the live site by sending many requests at the same moment,
-// by making the counter fail, by pretending to be many visitors, and by faking a letter's ID. Nothing real is called or paid for: the counter and Sarvam are both stand-ins.
+// by making the counter fail, by pretending to be many phones, by sending photos that can't be read, and by faking a letter's ID. Nothing real is called or paid for: the counter and Sarvam are both stand-ins.
 // The numbers come from CLAUDE.md, section 6, not from the code.
 const PHOTOS = 40;
 const PRACTICES = 15;
 const READINGS = 20;
-/** One visitor's share of those. */
+/** One phone's share of those, and the most for all phones on one internet address. */
 const MINE = { photos: 5, practices: 3, readings: 5 };
+const ONE_ADDRESS = { photos: 20, practices: 10, readings: 15 };
+/** How often a phone may try its own paid photo again without being counted. */
+const FREE_TRIES = 3;
 /** Six questions, and each may need a second try. */
 const MOST_ANSWERS = 12;
 const COUNTER = "https://counter.example";
@@ -25,7 +28,14 @@ let spoken: string[];
 /** Everything the counter store was told, and how long it keeps each count. */
 let told: string[];
 let kept: Map<string, number | null>;
+let counts: Map<string, number>;
+/** What Sarvam makes of a photo. Only "refused" costs nothing. */
+type Reader = "a scam" | "a blank page" | "unreadable" | "refused" | "no answer" | "later steps fail";
+let reader: Reader;
+/** Deletes every count while the photo is being read, as happens when 24 hours are over just then. */
+let forgetsDuringReading: boolean;
 
+const PAGES: Partial<Record<Reader, string>> = { "a blank page": "", "later steps fail": "Kesari Bank Ltd, Pune. Your KYC is due on or before 31 January 2027. Please visit any branch." };
 const pause = () => new Promise((resolve) => setImmediate(resolve));
 function badReply(kind: Failure, size: number): Response {
   if (kind === "unreachable") throw new TypeError("fetch failed");
@@ -42,7 +52,9 @@ beforeEach(() => {
   spoken = [];
   told = [];
   kept = new Map();
-  const counts = new Map<string, number>();
+  counts = new Map();
+  reader = "a scam";
+  forgetsDuringReading = false;
   const settings = { VERCEL: "1", VERCEL_ENV: "production", SARVAM_API_KEY: "not-a-real-key", SARVAM_MODE: undefined, KV_REST_API_URL: COUNTER, KV_REST_API_TOKEN: "not-a-real-token" };
   for (const [name, value] of Object.entries(settings)) vi.stubEnv(name, value);
   vi.spyOn(process, "cwd").mockReturnValue(mkdtempSync(path.join(tmpdir(), "nipta-check-")));
@@ -52,12 +64,17 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
     await pause();
     if (!url.startsWith(COUNTER)) {
+      if (url.endsWith("/parse") && reader === "refused") return new Response("{}", { status: 400 });
       paid.push(new URL(url).pathname);
+      if (url.endsWith("/parse") && reader === "no answer") throw new TypeError("fetch failed");
+      if (url.endsWith("/status") && reader === "unreadable") return Response.json({ status: "failed" });
+      if (url.endsWith("/chat/completions") && reader === "later steps fail") return new Response("{}", { status: 500 });
       if (url.endsWith("/parse")) return Response.json({ job_id: `job-${paid.length}` });
       if (url.endsWith("/status")) return Response.json({ status: "completed" });
       if (url.endsWith("/text-to-speech")) spoken.push((JSON.parse(init.body as string) as { text: string }).text);
       if (url.endsWith("/text-to-speech")) return Response.json({ audios: ["c291bmQ="] });
-      if (url.endsWith("/results")) return Response.json({ documents: [{ pages: [{ blocks: [{ text: "Share your OTP to update KYC today", reading_order: 1 }] }] }] });
+      if (url.endsWith("/results") && forgetsDuringReading) [counts, kept].forEach((list) => list.clear());
+      if (url.endsWith("/results")) return Response.json({ documents: [{ pages: [{ blocks: [{ text: PAGES[reader] ?? "Share your OTP to update KYC today", reading_order: 1 }] }] }] });
       return Response.json({ choices: [{ message: { content: JSON.stringify({ verdict: "does_it", quote: "passport" }) } }], usage: { prompt_tokens: 1, completion_tokens: 1 } });
     }
     const commands = JSON.parse(init.body as string) as [string, string, number, ...(string | number)[]][];
@@ -91,21 +108,24 @@ afterEach(() => {
 let people = 0;
 /** Every request comes from somebody new, unless the test says who it is. Vercel puts this header on itself. */
 const somebodyNew = () => `100.${64 + (++people >> 16)}.${(people >> 8) & 255}.${people & 255}`;
-const send = (fields: Record<string, string | Blob>, address: string) => {
+const headers = (address: string, phone?: string): Record<string, string> => ({ "x-forwarded-for": address, ...(phone !== undefined && { "x-nipta-phone": phone }) });
+/** A new random ID, as a phone makes for itself, or as somebody would who wants to look like many phones. */
+const newPhone = () => (++people).toString(16).padStart(32, "0");
+const send = (fields: Record<string, string | Blob>, address: string, phone?: string) => {
   const body = new FormData();
   for (const [name, value] of Object.entries(fields)) body.append(name, value);
-  return new Request("https://nipta.example/api", { method: "POST", body, headers: { "x-forwarded-for": address } });
+  return new Request("https://nipta.example/api", { method: "POST", body, headers: headers(address, phone) });
 };
 const atOnce = <T,>(times: number, run: (i: number) => Promise<T>) => Promise.all(Array.from({ length: times }, (_, i) => run(i)));
 const count = <T,>(list: T[], value: T) => list.filter((item) => item === value).length;
 
-async function photo(i: number, address = somebodyNew()): Promise<number> {
+async function photo(i: number, address = somebodyNew(), phone?: string): Promise<number> {
   const { POST } = await import("../../src/app/api/read/route");
-  return (await POST(send({ photo: new File([Uint8Array.from([0xff, 0xd8, 0xff, i, i >> 8])], "letter.jpg") }, address))).status;
+  return (await POST(send({ photo: new File([Uint8Array.from([0xff, 0xd8, 0xff, i, i >> 8])], "letter.jpg") }, address, phone))).status;
 }
-async function answer(practice?: string, address = somebodyNew()): Promise<{ status: number; practice: string | null }> {
+async function answer(practice?: string, address = somebodyNew(), phone?: string): Promise<{ status: number; practice: string | null }> {
   const { POST } = await import("../../src/app/api/practice/route");
-  const response = await POST(send({ question: "id", language: "en", text: "My passport", ...(practice !== undefined && { practice }) }, address));
+  const response = await POST(send({ question: "id", language: "en", text: "My passport", ...(practice !== undefined && { practice }) }, address, phone));
   return { status: response.status, practice: ((await response.json()) as { practice: string | null }).practice };
 }
 type Letter = { sender: string; docType: "rekyc_reminder"; consequence: string | null };
@@ -115,11 +135,11 @@ async function asked(letter = LETTER, choices: Record<string, unknown> = {}) {
   const { explanationId } = await import("../../src/lib/explanation-id");
   return { id: explanationId(letter), language: "en", docType: letter.docType, deadline: "2027-01-31", isJoint: false, ...choices };
 }
-async function speak(body: unknown, address = somebodyNew()): Promise<number> {
+async function speak(body: unknown, address = somebodyNew(), phone?: string): Promise<number> {
   const { POST } = await import("../../src/app/api/speak/route");
-  return (await POST(new Request("https://nipta.example/api/speak", { method: "POST", body: JSON.stringify(body), headers: { "x-forwarded-for": address } }))).status;
+  return (await POST(new Request("https://nipta.example/api/speak", { method: "POST", body: JSON.stringify(body), headers: headers(address, phone) }))).status;
 }
-const readAloud = async (address?: string) => speak(await asked(), address);
+const readAloud = async (address?: string, phone?: string) => speak(await asked(), address, phone);
 
 it("pays for 40 photos when 150 arrive at the same moment", async () => {
   const replies = await atOnce(150, (i) => photo(i));
@@ -158,27 +178,39 @@ it.each<Failure>(["unreachable", "status 500", "not JSON", "empty", "nothing in 
   expect(paid).toEqual([]);
 });
 
-it("the shared counter fails but the visitor's own count works, or the other way round: nothing is paid for", async () => {
+it("only one of the three counts can't be reached: nothing is paid for", async () => {
   failure = "status 500";
-  for (failsOnlyFor of [":visitor:", "EXPIRE"]) {
+  for (failsOnlyFor of [":visitor:", ":address:", "EXPIRE"]) {
     expect([await photo(1), (await answer()).status, await readAloud()]).toEqual([429, 429, 429]);
   }
   expect(paid).toEqual([]);
 });
 
-describe("one visitor's share", () => {
-  const ME = "203.0.113.7";
-  const got = (statuses: number[]) => count(statuses, 200);
+const got = (statuses: number[]) => count(statuses, 200);
+const parses = () => count(paid, "/doc-ai/v1/job/parse");
+const today = (what: string) => [...counts].filter(([key]) => new RegExp(`^nipta:${what}:\\d`).test(key)).reduce((sum, [, n]) => sum + n, 0);
 
-  it("holds when everything is sent at the same moment, and leaves the rest for everybody else", async () => {
-    const [photos, practices, readings] = await Promise.all([atOnce(70, (i) => photo(i, ME)), atOnce(70, () => answer(undefined, ME)), atOnce(70, () => readAloud(ME))]);
+describe("one phone's share", () => {
+  const ME = "203.0.113.7";
+  const PHONE = "0123456789abcdef".repeat(2);
+
+  it("holds when everything is sent at the same moment and from a new address each time, and leaves the rest for everybody else", async () => {
+    const [photos, practices, readings] = await Promise.all([
+      atOnce(70, (i) => photo(i, undefined, PHONE)),
+      atOnce(70, () => answer(undefined, undefined, PHONE)),
+      atOnce(70, () => readAloud(undefined, PHONE)),
+    ]);
     expect([got(photos), got(practices.map(({ status }) => status)), got(readings)]).toEqual([MINE.photos, MINE.practices, MINE.readings]);
     // Being refused must not use up everyone's day.
-    paid = [];
-    const others = await atOnce(60, (i) => photo(i));
+    const others = await atOnce(60, (i) => photo(100 + i));
     expect(got(others)).toBe(PHOTOS - MINE.photos);
     expect(got((await atOnce(40, () => answer())).map(({ status }) => status))).toBe(PRACTICES - MINE.practices);
     expect(got(await atOnce(40, () => readAloud()))).toBe(READINGS - MINE.readings);
+  });
+
+  it("an ID that isn't a proper one is no ID: all of them share one phone's share", async () => {
+    const odd = ["", "x", PHONE.toUpperCase(), `${PHONE}0`, PHONE.slice(1), "../../photos", `0x${PHONE.slice(2)}`, "g".repeat(32), "%30".repeat(32)];
+    expect(got(await atOnce(36, (i) => photo(i, ME, odd[i % odd.length])))).toBe(MINE.photos);
   });
 
   it("three practices are 36 answers at most, even if friends elsewhere help with the same practice numbers", async () => {
@@ -188,27 +220,107 @@ describe("one visitor's share", () => {
     expect(paid).toHaveLength(MINE.practices * MOST_ANSWERS);
   });
 
+  it("somebody who makes up a new phone ID every time is stopped by the address, and can't use up everyone's day", async () => {
+    const [photos, practices, readings] = await Promise.all([
+      atOnce(70, (i) => photo(i, ME, newPhone())),
+      atOnce(70, () => answer(undefined, ME, newPhone())),
+      atOnce(70, () => readAloud(ME, newPhone())),
+    ]);
+    expect([got(photos), got(practices.map(({ status }) => status)), got(readings)]).toEqual([ONE_ADDRESS.photos, ONE_ADDRESS.practices, ONE_ADDRESS.readings]);
+    expect(got(await atOnce(60, (i) => photo(100 + i)))).toBe(PHOTOS - ONE_ADDRESS.photos);
+  });
+
   it.each([
     ["other addresses put in front", (i: number) => `10.0.0.${i}, 172.16.0.${i}, ${ME}`],
     ["spaces and an older way of writing it", (i: number) => `${" ".repeat(i % 3)}${i % 2 ? "::ffff:" : "::FFFF:"}${ME} `],
     ["a phone that keeps changing the end of a long address", (i: number) => `2401:4900:1c2b:9f01:${(i * 977).toString(16)}:${i.toString(16)}::${(i + 1).toString(16)}`],
     ["the same long address, written in different ways", (i: number) => ["2401:4900:0:1::5", "2401:4900:0000:0001::5", "2401:4900:0:1:0:0:0:5", "2401:4900::1:0:0:0:5", "2401:4900:0:01::0005"][i % 5]],
     ["no address at all", () => ""],
-  ])("can't be stretched with %s", async (_, address) => {
+  ])("the address can't be changed with %s", async (_, address) => {
     expect(got(await atOnce(30, (i) => photo(i, address(i))))).toBe(MINE.photos);
+    expect(got(await atOnce(60, (i) => photo(100 + i, address(i), newPhone())))).toBe(ONE_ADDRESS.photos - MINE.photos);
   });
 
   it("is kept only as a hash, for 24 hours from the first use, and every count has an end", async () => {
-    for (let i = 0; i < 3; i++) await Promise.all([photo(i, ME), answer(undefined, ME), readAloud(ME)]);
-    const mine = [...kept].filter(([key]) => key.includes("visitor"));
-    expect(mine).toHaveLength(3);
+    for (let i = 0; i < 3; i++) await Promise.all([photo(i, ME, PHONE), answer(undefined, ME, PHONE), readAloud(ME, PHONE)]);
+    const mine = [...kept].filter(([key]) => /visitor|address/.test(key));
+    expect(mine).toHaveLength(6);
     for (const [key, seconds] of mine) {
-      expect(key).toMatch(/^nipta:visitor:[0-9a-f]{64}:[a-z-]+$/);
+      expect(key).toMatch(/^nipta:(?:visitor|address):[0-9a-f]{64}:[a-z-]+$/);
       expect(seconds).toBe(24 * 60 * 60);
     }
     expect([...kept.values()]).not.toContain(null);
-    // Neither the address nor anything from the letter goes to the store.
-    expect(told.join()).not.toMatch(/203\.0\.113|Ambar|passport/);
+    // Neither the ID, the address nor anything from the letter goes to the store.
+    expect(told.join()).not.toMatch(/0123456789abcdef|203\.0\.113|Ambar|passport/);
+  });
+});
+
+describe("a reading that comes to nothing", () => {
+  const ME = "203.0.113.7";
+
+  it.each<Reader>(["a blank page", "unreadable", "no answer", "later steps fail"])("%s: the phone gets its photo back, but what was paid still counts", async (kind) => {
+    reader = kind;
+    const phone = newPhone();
+    const replies = [];
+    for (let i = 0; i < 4; i++) replies.push(...(await atOnce(3, (j) => photo(i * 3 + j, ME, phone))));
+    expect(count(replies, 429)).toBe(0);
+    expect([parses(), today("photos")]).toEqual([12, 12]);
+    // The address still stops it, however many phones and photos there are.
+    for (let i = 0; i < 4; i++) await atOnce(15, (j) => photo(100 + i * 15 + j, ME, newPhone()));
+    expect(parses()).toBe(ONE_ADDRESS.photos);
+    expect(Math.min(...counts.values())).toBeGreaterThanOrEqual(0);
+  });
+
+  it("a photo Sarvam refuses costs nothing and uses nothing up", async () => {
+    reader = "refused";
+    const phone = newPhone();
+    for (let i = 0; i < 12; i++) expect(await photo(i, ME, phone)).toBe(503);
+    expect(paid).toEqual([]);
+    expect([...counts.values()].every((n) => n === 0)).toBe(true);
+    expect([...kept.values()]).not.toContain(null);
+    reader = "a scam";
+    expect(got(await atOnce(9, (i) => photo(100 + i, ME, phone)))).toBe(MINE.photos);
+  });
+
+  it.each<Reader>(["a blank page", "unreadable", "no answer"])("%s: the same photo from many phones at the same moment, again and again, never costs more than was counted", async (kind) => {
+    reader = kind;
+    for (let round = 0; round < 6; round++) {
+      await atOnce(36, () => photo(round, undefined, newPhone()));
+      expect(parses()).toBeLessThanOrEqual(today("photos"));
+    }
+    expect(parses()).toBeLessThanOrEqual(PHOTOS);
+  });
+
+  it("a phone may try its own paid photo again 3 times without being counted, and nobody else may", async () => {
+    const phone = newPhone();
+    let read = 0;
+    for (let i = 0; i < 40; i++) read += (await photo(1, ME, phone)) === 200 ? 1 : 0;
+    expect(read).toBe(MINE.photos * (1 + FREE_TRIES));
+    expect(parses()).toBe(1);
+    // Another phone sends the same photo while the first one still has free tries left.
+    expect(await photo(2, ME, newPhone())).toBe(200);
+    const before = today("photos");
+    expect(await photo(2, ME, newPhone())).toBe(200);
+    expect(today("photos")).toBe(before + 1);
+  });
+
+  it("a count that was deleted during the reading doesn't come back for good", async () => {
+    reader = "a blank page";
+    forgetsDuringReading = true;
+    expect(await photo(1, ME, newPhone())).toBe(200);
+    expect([...kept].filter(([key]) => /visitor|address/.test(key)).every(([, seconds]) => seconds !== null && seconds <= 24 * 60 * 60)).toBe(true);
+    expect(kept.size).toBeGreaterThan(0);
+  });
+
+  it("the counter fails while a photo is given back: the phone loses it, and nobody gets more", async () => {
+    reader = "a blank page";
+    failure = "status 500";
+    failsOnlyFor = '"DECR"';
+    const phone = newPhone();
+    const replies = [];
+    for (let i = 0; i < 12; i++) replies.push(await photo(i, ME, phone));
+    expect(got(replies)).toBe(MINE.photos);
+    expect(parses()).toBe(MINE.photos);
   });
 });
 
