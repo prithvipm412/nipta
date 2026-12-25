@@ -12,6 +12,8 @@ const position = () => Number((window.history.state as { screen?: number } | nul
 export function useScreens<Screen>(first: Screen) {
   const [{ list, at }, setState] = useState<{ list: Screen[]; at: number }>({ list: [first], at: 0 });
   const returning = useRef(false);
+  /** How many screens there are now. The state can be one tap behind, when a tap comes the moment a screen appears. */
+  const count = useRef(1);
 
   useEffect(() => {
     window.history.scrollRestoration = "manual";
@@ -26,7 +28,7 @@ export function useScreens<Screen>(first: Screen) {
   // After a reload or a new letter the phone may still be on a screen that is gone, so return to the first one.
   useEffect(() => {
     const steps = position();
-    if (steps < list.length || returning.current) return;
+    if (steps < count.current || returning.current) return;
     returning.current = true;
     window.history.go(-steps);
   }, [list, at]);
@@ -34,10 +36,11 @@ export function useScreens<Screen>(first: Screen) {
   return {
     screen: list[at] ?? first,
     at,
-    /** There is a later screen to go forward to. */
-    hasNext: at < list.length - 1,
+    /** The later screen to go forward to, if there is one. */
+    next: list[at + 1] as Screen | undefined,
     open(next: Screen) {
       const to = position() + 1;
+      count.current = to + 1;
       // Next.js keeps its own notes in history.state, so they are passed on.
       window.history.pushState({ ...window.history.state, screen: to }, "");
       setState((now) => ({ list: [...now.list.slice(0, to), next], at: to }));
@@ -49,6 +52,9 @@ export function useScreens<Screen>(first: Screen) {
     back: () => window.history.back(),
     forward: () => window.history.forward(),
     /** Forgets everything after the first screen, so Back can't show the old letter again. */
-    home: () => setState((now) => ({ ...now, list: [first] })),
+    home() {
+      count.current = 1;
+      setState((now) => ({ ...now, list: [first] }));
+    },
   };
 }
