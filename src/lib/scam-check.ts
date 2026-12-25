@@ -1,5 +1,6 @@
-import { SECRET, wantsTheCode } from "./asks-for-code";
+import { COUNTED_DIGITS, SECRET, wantsTheCode } from "./asks-for-code";
 import { normalise } from "./dates";
+import { handsOverLink } from "./hands-over-link";
 
 /** Undoes the spelling tricks frauds use to slip past filters: "O.T.P", "0TP", "name (at) yahoo (dot) com", "kyc-update . in". */
 function undisguise(message: string): string {
@@ -35,12 +36,18 @@ const NOT_IF = "(?<!\\b(?:if|unless|until|in case)\\b[^.!?]{0,60})";
 // A new request starts here, so the "not" before it isn't about the link: "KYC is not done yet, please check link".
 const NEW_REQUEST = "please|pls|plz|kindly|just|must|should|now|today|immediately|urgently|yet|so|then|but|opened|clicked|visited|tapped|pressed|checked|followed";
 const OWN_VERB = "click|open|tap|use|visit|press|follow|check|see|view";
+// "PAN not matched, verify through link": the "not" is about the PAN. A comma only carries it on in a list, as in "not by SMS, link or phone".
+const CHANNEL = "(?:phone|calls?|sms|texts?|messages?|e-?mails?|whatsapp|telegram|post|qr codes?|apps?|links?|websites?|social media)";
+const IN_A_LIST = `(?<=\\b${CHANNEL}),(?=\\s+(?:(?:or|nor|and|not|by|via|through|on|over|with|in|any|an?|such|even|fake|unknown)\\s+)*${CHANNEL}\\b)`;
+const LISTED = `(?:(?:or|nor|and|not|by|via|through|on|over|with|in|any|an?|such|even|fake|unknown)\\s+){0,3}${CHANNEL}(?:${IN_A_LIST})?\\s+(?=(?:(?:or|nor|and|not|by|via|through|on|over|with|in|any|an?|such|even|fake|unknown)\\s+){0,3}${CHANNEL}\\b)`;
+const NEW_VERB = "verify|update|complete|finish|submit|do|upload|confirm|correct|activate|re-?activate|retry|resubmit|renew|go|fill|get";
+const NEW_INSTRUCTION = `(?<=\\b(?:\\w+ed|done|active|valid|complete|found|ok|matching|work)\\s)(?:${NEW_VERB})\\b`;
 const UNFINISHED = `(?:done|completed?|updated?|verified|finished|submitted),?\\s+(?:(?:your|the|my)\\s+)?(?:kyc\\s+|details\\s+)?${THING}\\b`;
 const HI_IF = "(?![^।.!?]{0,30}(?:\\s|^)(?:to|toh|warna|varna|तो|वरना)(?=\\s|$))";
 const NOT_USED = [
   new RegExp(`${NOT_IF}\\b(?:no|without)\\s+(?:(?:any|an?|such|other|kind|of|need|for|to|use)\\s+){0,3}${THING}\\b(?:\\s*(?:,|/|or|and)\\s*(?:any |an? )?${THING}\\b)*`, "g"),
   new RegExp(
-    `${NOT_IF}\\b(?:not|never|cannot|stopped|\\w+n['’]t)\\s+(?:(?:(?<=\\b(?:to|not|never|n['’]t)\\s)(?:${OWN_VERB})|(?!(?:this|the|that|these|below|given|following|our|it|${OWN_VERB}|${NEW_REQUEST})\\b|${UNFINISHED})[\\w-]+),?\\s+){0,6}?${THING}\\b(?!\\s*(?::|below\\b|here\\b|given below\\b))(?:\\s*(?:,|/|or|and)\\s*${THING}\\b)*`,
+    `${NOT_IF}\\b(?:not|never|cannot|stopped|\\w+n['’]t)\\s+(?:${LISTED}|(?:(?<=\\b(?:to|not|never|n['’]t)\\s)(?:${OWN_VERB})|(?!(?:this|the|that|these|below|given|following|our|it|${OWN_VERB}|${NEW_REQUEST})\\b|${NEW_INSTRUCTION}|${UNFINISHED})[\\w-]+)(?:${IN_A_LIST})?\\s+){0,6}?(?:(?:or|nor|and|by|via|through|on|any|an?)\\s+){0,3}${THING}\\b(?!\\s*(?::|below\\b|here\\b|given below\\b))(?:\\s*(?:,|/|or|and)\\s*${THING}\\b)*`,
     "g",
   ),
   new RegExp(`${NOT_IF}\\b${THING}\\s+(?:is|are|was|were|will be)\\s+(?:not|never)\\s+(?:ever )?(?:used|sent|needed|required|included|provided|given|necessary|involved|shared|part|possible|allowed|permitted|accepted|available|valid|safe|genuine|official|offered|supported)\\b`, "g"),
@@ -49,6 +56,15 @@ const NOT_USED = [
 ];
 
 const SAFETY_ADVICE = [
+  // "Don't reply, call back, or open the link."
+  new RegExp(`\\b(?:do not|don['’]?t|never|(?:should|must)(?: not|n['’]t))\\s+(?:(?:ever|reply|respond|answer|react|call|phone|message|text|write|click|tap|open|use|scan|install|download|forward|share|back|to|on|it|them|or|nor|any|the|calls?|messages?|sms)[\\s,/]+){1,10}?(?:or|nor)\\s+(?:${OWN_VERB})\\s+(?:on\\s+|in\\s+)?(?:any|the|a|that|this|such|its|their)?\\s*links?\\b(?!\\s*(?:below|here|:))`, "g"),
+  // "Not by phone, not by link: only at the branch."
+  /\bnot (?:by|through|via|on|over|with) (?:any |an? )?links?\b(?!\s*:\s*(?:http|www|[a-z0-9-]+\.[a-z]))/g,
+  // "Enter your date of birth as password" opens a file the bank sent.
+  /\bas (?:the |your )?password\b/g,
+  // "If someone has asked for your OTP", "if you have already told it", "if it is late": what follows is about that, not about the code.
+  /[^.!?,;]*\b(?:pooch|puch|maang|mang|(?:bata|de|kar) (?:diya|di|chuk)|der|badal|badl|bhool|bhul|kho (?:ga|ja)|gum|khul|phat|lock|galat|dikkat|problem|samasya|shak|pareshani|fraud)\w*(?: \w+){0,2}? (?:ho|hai|hain|jaye|gaya|gayi|kare|kiya) toh?\b/g,
+  /[^।.!?,;]*(?:पूछ|माँग|मांग|(?:बता|दे|कर) (?:दिया|दी|चुक)|देर|बदल|भूल|खो (?:ग|ज)|गुम|खुल|फट|लॉक|गलत|दिक्कत|समस्या|शक|परेशानी|धोख)\S*(?: \S+){0,2}? (?:हो|है|हैं|जाए|गया|गई|करे|किया) तो(?=\s)/g,
   // "Tell your PIN to no one."
   /\b(?:share|tell|give|disclose|reveal|send|show)\b[^.!?,;]{0,40}\b(?:nobody|no ?one)\b(?! (?:else )?(?:but|except|other|apart))(?: else)?/g,
   // "Bank staff will not ask you to tell them your OTP."
@@ -71,14 +87,14 @@ const SAFETY_ADVICE = [
   new RegExp(`\\blinks?\\b(?:(?!${STOP}).){0,80}?\\b(?:(?:should|must|may|can|need)(?: not| never|n['’]t)(?: ever)? be|(?:is|are) (?:not|never) to be) (?:opened|clicked|used|trusted|followed|tapped|visited|pressed|answered|believed|shared|forwarded)\\b(?: on)?`, "g"),
   // Warnings about fraud: "scammers send fake links", "messages saying your account is blocked are fake".
   new RegExp(`\\b(?:scammers?|fraudsters?|cheats|criminals|fake (?:kyc|links?|messages?|calls?|sms|apps?))\\b${REST}`, "g"),
-  new RegExp(`\\b(?:messages?|calls?|links?|sms|e-?mails?)\\b(?:(?!${STOP}).){0,100}\\b(?:are|is) (?:fake|fraud|scams?|false)\\b`, "g"),
+  new RegExp(`\\b(?:messages?|calls?|links?|sms|e-?mails?)\\b(?:(?!${STOP}).){0,100}\\b(?:are|is) (?:(?:always|all|usually|often|mostly|just|only|an?) ){0,2}(?:fakes?|frauds?|scams?|false)\\b`, "g"),
   new RegExp(`\\b(?:beware|be (?:careful|alert|aware|cautious|wary)|stay alert|avoid)\\b(?:(?!${STOP}).){0,60}\\b(?:who|that|which|asking|claiming|pretending)\\b${REST}`, "g"),
   new RegExp(`\\bignore\\b(?:(?!${STOP}).){0,60}\\b(?:asking|that ask|which ask|requesting|claiming)\\b${REST}`, "g"),
   new RegExp(`\\b(?:someone|anyone|people|callers?|they) (?:may|might|can|could|will) (?:call|say|claim|pretend|message|ask|text)\\b${REST}`, "g"),
-  /कभी(?: भी)?(?:(?!भेज|बता|।|[.!?]).){0,150}? (?:नहीं|नही|न) (?:माँग|मांग|पूछ|कहत|भेजत)\S*/g,
-  /(?:otp|pin|cvv|ओटीपी|पिन|पासवर्ड|लिंक|ऐप|link|app)(?:(?!भेज|।|[.!?]).){0,80}? (?:(?:साझा|शेयर|क्लिक|इंस्टॉल|डाउनलोड) (?:न|ना|मत|नहीं) कर|(?:न|ना|मत) (?:बता|दें|दे|खोल))\S*/g,
+  /कभी(?: भी)?(?:(?!भेज|बता|।|[.!?]).){0,150}? (?:नहीं|नही|न) (?:माँग|मांग|पूछ|कहत|भेजत)[^\s.!?।,]*/g,
+  /(?:otp|pin|cvv|ओटीपी|पिन|पासवर्ड|लिंक|ऐप|link|app)(?:(?!भेज|।|[.!?]).){0,80}? (?:(?:साझा|शेयर|फॉरवर्ड|क्लिक|इंस्टॉल|डाउनलोड|भरोसा|विश्वास|यकीन|इस्तेमाल|उपयोग|प्रयोग) (?:न|ना|मत|नहीं) कर|(?:न|ना|मत) (?:बता|दें|दे|खोल))[^\s.!?।,]*/g,
   /\b(?:otp|pin|cvv|password|link|app)\b(?:(?!bhej|[.!?]).){0,60}? (?:na|mat|nahi|nahin) (?!khol[ai]\b)(?:bata|share|click|de|den|dein|khol|install|download|kar)\w*(?! (?:to|toh)\b)(?!\w)/g,
-  /\bkabhi(?: bhi)?(?:(?!bhej|bata|[.!?]).){0,100}? (?:nahi|nahin|na) (?:mang|maang|puch)\S*/g,
+  /\bkabhi(?: bhi)?(?:(?!bhej|bata|[.!?]).){0,100}? (?:nahi|nahin|na) (?:mang|maang|puch|pooch)[^\s.!?,]*/g,
   new RegExp(`${NOT_IF}${NEVER}(?:update|complete|verify|finish|submit|do)\\b[^.!?,]{0,40}\\b(?:over|by|through|via|on|using|from) (?:the |a |an |any |such )?links?\\b(?! (?:below|here))`, "g"),
   /\bif you(?:['’]ve| have| had| ever| already| accidentally| mistakenly){1,3} (?:opened|clicked|used|tapped|followed|visited|pressed)(?: on)? (?:an?|any|such(?: an?)?|these|those) (?:\w+ )?links?\b[^,.!?;]*/g,
   /\bif you (?:open|click|tap|use|follow|press|visit)\w*(?: on)? (?:(?:an?|any|such|these|those) )?(?:such |unknown |fake |suspicious |unsafe |wrong |strange )?(?:links|(?<=(?:any|such|unknown|fake|suspicious|unsafe|wrong|strange) )link)\b[^.!?]*/g,
@@ -121,7 +137,7 @@ export function withoutSafetyAdvice(message: string): string {
 
 /** "Check the link sent to you", "our link must be opened", "you haven't opened the link yet". */
 function pushesLink(text: string): boolean {
-  const link = "(?<!\\b(?:any|a|an|no|such|every|each|unknown|suspicious|fake|strange) )\\b(?:links?|url)\\b";
+  const link = "(?<!\\b(?:any|a|an|no|such|every|each|unknown|suspicious|fake|strange) |\\b(?:pan|aadhaar|aadhar)[ -])\\b(?:links?|url)\\b";
   const near = "(?:(?!\\b(?:not|never|any|if)\\b|n['’]t)[^.!?])";
   const open = "(?:open|click|use|tap|visit|check|follow|press|see|view|complete|finish)";
   const kycVerb = "(?:verif(?:y|ied)|updated?|completed?|finish(?:ed)?|submit(?:ted)?|fill(?:ed)?|do|done|possible)";
@@ -136,8 +152,8 @@ function pushesLink(text: string): boolean {
       `\\b(?:way|option|method)\\b${near}{0,30}\\bis\\s+(?:only |just )?(?:the|our|this|your)\\s+(?:\\w+\\s+)?links?\\b`,
       `${link} (?:is|are) (?:now |still |also |all )?(?:pending|incomplete|unopened|unused|enough|sufficient|ready|active|live|open|waiting|working|here|safe|official|genuine|correct|you need)\\b`,
       // Hinglish and Hindi
-      `(?<!\\b(?:koi|kisi|aisa|aise|anjaan|unknown|fake|nakli) )\\blinks?\\b(?:(?!\\b(?:nahi|nahin|nhi|na|mat|agar)\\b)[^.!?]){0,20}\\b(?:bhej\\w*|diya|mila|aaya)\\b(?:(?!\\b(?:nahi|nahin|nhi|na|mat|delete|ignore)\\b)[^!?]){0,40}\\b(?:kar(?:o|en|ein|iye|na|e|do|lo)?|kijiye|lijiye|khol\\w*|dekh\\w*)\\b`,
-      `(?<!(?:कोई|किसी|ऐसा|ऐसे|अनजान|फर्जी) )लिंक(?:(?!नहीं|नही|मत|अगर)[^।.!?]){0,20}(?:भेज|दिया|मिला|आया)(?:(?!नहीं|नही|मत|डिलीट|हटा)[^!?]){0,40}(?:कर(?:ें|ो|िए|ना)|कीजिए|लीजिए|खोल|देख)`,
+      `(?<!\\b(?:koi|kisi|aisa|aise|anjaan|unknown|fake|nakli) )\\blinks?\\b(?:(?!\\b(?:nahi|nahin|nhi|na|mat|agar)\\b)[^.!?]){0,20}\\b(?:bhej\\w*|diya|mila|aaya)\\b(?:(?!\\b(?:nahi|nahin|nhi|na|mat|delete|ignore|shikayat|report|complaint|block|sampark|branch|1930)\\b)[^!?]){0,40}\\b(?:kar(?:o|en|ein|iye|na|e|do|lo)?|kijiye|lijiye|khol\\w*|dekh\\w*)\\b`,
+      `(?<!(?:कोई|किसी|ऐसा|ऐसे|अनजान|फर्जी) )लिंक(?:(?!नहीं|नही|मत|अगर)[^।.!?]){0,20}(?:भेज|दिया|मिला|आया)(?:(?!नहीं|नही|मत|डिलीट|हटा|शिकायत|रिपोर्ट|ब्लॉक|संपर्क|शाखा|1930)[^!?]){0,40}(?:कर(?:ें|ो|िए|ना)|कीजिए|लीजिए|खोल|देख)`,
       `\\blinks?\\b[^.!?]{0,30}(?:\\b(?:check|open|click)\\b[^.!?]{0,30}\\bk(?:ar|ijiye|aro)|\\bdekh(?:o|iye|ein|en|kar|ke|na| kar| ke| l\\w+)\\b|\\bkhol)|\\blinks?\\b[^!]{0,60}\\b(?:kholiye|kholo|khol (?:do|dijiye|lijiye))\\b`,
       `लिंक[^।.!?]{0,30}(?:देख|चेक|खोल[ािोे])(?![^।.!?]{0,12}(?:नहीं|मत))`,
     ].join("|"),
@@ -173,7 +189,7 @@ function blamesForLink(everything: string): boolean {
 }
 
 function hasRiskyLink(text: string, sentences: string[], everything: string): boolean {
-  if (pushesLink(text) || blamesForLink(everything)) return true;
+  if (pushesLink(text) || blamesForLink(everything) || handsOverLink(sentences)) return true;
   // "A link has been sent to your phone. Finish it today."
   if (has(`(?<!\\bif\\b[^.!?]{0,40})(?:\\blinks?\\b(?:(?!\\b(?:not|never)\\b)[^.!?]){0,30}\\b(?:sent|shared|texted|mailed|in your (?:sms|inbox|messages?|phone|whatsapp))\\b|\\b(?:sent|shared|texted|mailed|sending) (?:(?!\\bnot?\\b)[^.!?]){0,20}\\blinks?\\b|\\b(?:get|got|received?|see|seen) (?:our|the|this|that) (?:\\w+ )?links?\\b)[^.!?]*[.!?]\\s+(?:(?:please|kindly|just|now|so|then) )*(?:open|click|tap|press|use|follow|finish|complete|do|check|see|fill|respond|reply|act|update|verify)\\b(?! not)`).test(text)) return true;
   // Being pointed to a link, not just told that one exists.
@@ -198,7 +214,7 @@ function hasRiskyLink(text: string, sentences: string[], everything: string): bo
 /** Spoken Hinglish: "jo code aaya hai woh bol do", "OTP aaya kya? Jaldi bolo", "password kya hai aapka?" */
 function asksInHinglish(text: string): boolean {
   // A form that asks for your own phone or account number isn't asking for a code.
-  const code = "(?:\\botp\\b|\\bpin\\b(?! ?code)|\\bpassword\\b|\\bcvv\\b|(?<!pin |ifsc |branch |postal )\\bcode\\b|\\b(?:message|msg|sms|phone|mobile)\\b(?! (?:number|no)\\b)[^.!?]{0,25}(?<!\\b(?:account|customer|phone|mobile|reference|khata|pan|aadhaar) )\\bnumber\\b|\\bnumber\\b[^.!?]{0,15}\\b(?:aa?y[aei]\\w*|mil[aei])\\b|\\bcard number\\b|\\b(?:teen|char|chaar|chhe|che|\\d) (?:ank|digit|number)\\b)";
+  const code = `(?:\\botp\\b|\\bpin\\b(?! ?code)|\\bpassword\\b|\\bcvv\\b|(?<!pin |ifsc |branch |postal )\\bcode\\b|\\b(?:message|msg|sms|phone|mobile)\\b(?! (?:number|no)\\b)[^.!?]{0,25}(?<!\\b(?:account|customer|phone|mobile|reference|khata|pan|aadhaar) )\\bnumber\\b|\\bnumber\\b[^.!?]{0,15}\\b(?:aa?y[aei]\\w*|mil[aei])\\b|\\bcard number\\b|\\bteen (?:ank|digit|number)\\b|\\b${COUNTED_DIGITS}\\b|\\b\\d (?:digit|number)\\b)`;
   const say = "\\b(?:bol(?:o|na|iye|iyega|en|ein|do)?|bata(?:o|na|iye|iyega|yen|yein|do|den|dein)?|suna(?:o|na|iye|do)?|padh(?:o|na|iye|do)?|likh(?:o|na|iye|do)?|bhej(?:o|na|iye|do)?|de ?do|de ?dijiye|dijiye|dedo|(?:share|forward|type) (?:kar|karo|kijiye|karna))\\b";
   const plain = "(?:(?!\\b(?:na|mat|nahi|nahin|nhi|kabhi|koi|kisi|agar|form|patra)\\b)[^.!?।])";
   return has(`${code}${plain}{0,60}?${say}(?! (?:kar |ke )?(?:mat|nahi)\\b)|${say}(?:(?!,)${plain}){0,25}?${code}|(?:\\botp|\\bpin|\\bpassword|\\bcvv|\\bcode)\\b (?:kya|kitna) (?:hai|tha|aaya|aya)\\b`).test(text);

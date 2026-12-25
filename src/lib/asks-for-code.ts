@@ -17,6 +17,12 @@ export const SECRET = [
 /** Any other code that isn't a postal or branch code. */
 export const PLAIN_CODE = "(?<!\\b(?:pin|postal|area|ifsc|micr|swift|branch|bank|qr|bar|error|reference|customer) )\\bcode\\b|(?<!पिन |शाखा )कोड";
 
+/** "Phone par 6 ank aaye hain", but not "the last 4 digits of your PAN" or "the 6 digits of your PIN code". */
+export const COUNTED_DIGITS = "(?<!\\b(?:last|first|aakhri|akhri|antim|pehle|(?:pin code|aadhaar|pan|customer id)(?: number)? k[aei]) |(?:आखिरी|अंतिम|पहले|पिन कोड के|आधार के) )(?:[4-8]|char|chaar|paa?nch|chh?eh?|aath|चार|पाँच|पांच|छह|छः|छे|आठ) (?:ank(?:on|o)?|अंक(?:ों)?)(?: (?:ka|का) (?:number|code|नंबर|कोड))?";
+/** "A number has come on your phone", "the number in that SMS", "a 6 digit message". */
+const OTHER_NUMBER = "(?:reference|request|complaint|ticket|token|account|customer|application|tracking|docket|mobile|phone|free|helpline|registered|branch|card)";
+const NUMBER_THAT_CAME = `(?<!${OTHER_NUMBER} )numbers? (?:(?:has|have|just|will) )*(?:come|came|reached|arrived|appeared|popped up)|(?<!${OTHER_NUMBER} )numbers? (?:in|inside|on) (?:the|your|that|this) (?:sms|text|message|inbox|screen)|(?:four|five|six|eight|[4-8])[- ]digit (?:message|sms|text)|(?:sent|sending|texted) (?:you )?(?:a|an|the|one) number(?! of)|(?:message|msg|sms)(?: \\S+){0,3}? (?<!${OTHER_NUMBER} )number(?! (?:badal|badl|band|par|pe)|\\w)|(?:message|sms|text) with (?:a |the )?(?:(?:four|five|six|eight|[4-8]) )?(?:numbers?|digits)`;
+
 const LETTER = "[\\p{L}\\p{M}\\p{N}]";
 const words = (list: string) => new RegExp(`(?<!${LETTER})(?:${list})(?!${LETTER})`, "gu");
 
@@ -32,8 +38,13 @@ const LABELS: [label: string, pattern: RegExp][] = (
     ["", "(?:ghabra\\w*|dar(?:o|iye|na|en|ein)|chinta|fikr|der|deri|घबरा\\S*|डर\\S*|चिंता|फिक्र|देर|देरी) (?:mat|na|nahi|मत|न|ना|नहीं)(?: (?:kar\\w*|kij\\w*|कर\\S*|कीजिए))?|(?:mat|na|मत|न|ना) (?:ghabra\\w*|dar(?:o|iye|na)|घबरा\\S*|डर\\S*)"],
     ["", "(?:there is |there['’]s )?no (?:harm|problem|risk|danger) in|nothing wrong in|not (?:wrong|risky|dangerous|unsafe|illegal) to|koi (?:dikkat|khatra|problem|nuksan) nahi|कोई (?:दिक्कत|खतरा|नुकसान) (?:नहीं|नही)"],
     ["", "(?<=(?:do|dijiye|iye|ao|hai|hain|दो|दीजिए|इए|ओ|है|हैं) )(?:na|न|ना)(?=\\s*(?:[,.!?।]|$))"],
+    // "Padh kar sunaiye", "dekhkar bataiye", "ek ek karke boliye": how to say it, not what.
+    ["", "(?:padh|dekh|sun|khol|nikal|check|open|likh|note|copy|पढ|देख|सुन|खोल|निकाल|चेक|लिख) ?(?:kar ?ke|kar|ke|कर ?के|कर|के)(?= )|ek[- ]ek (?:kar ?ke|kar)|एक[- ]एक (?:कर ?के|कर)"],
     ["now", "at once|right away|straight away|only once|just once|once only|(?:on|over|in) (?:this|the|a) (?:call|phone|line)"],
-    ["CODE", `${SECRET}|${PLAIN_CODE}|(?<!last |first )(?:four|five|six|eight|[4-8])[- ](?:digits|numbers)(?! of)|(?:received|got|get) (?:a|the|one) number|\\bnumber (?:aa?y[aei]|mil[aei])\\w*|नंबर (?:आया|आएगा|मिला)`],
+    ["CODE", `${SECRET}|${PLAIN_CODE}|(?<!last |first )(?:four|five|six|eight|[4-8])[- ](?:digits|numbers)(?! of)|(?:received|got|get) (?:a|the|one) number|\\bnumber (?:aa?y[aei]|mil[aei])\\w*|नंबर (?:आया|आएगा|मिला)|${COUNTED_DIGITS}|${NUMBER_THAT_CAME}`],
+    // Whether these mean the code depends on what was named last, so they are settled in resolve().
+    ["NUMBER", "(?<!\\b(?:to|on|at) )(?:woh|wo|vo|us|usi|wahi|yahi|yeh|ye|is|isi|that|this|the|the same|these|those|वह|वो|उस|उसी|वही|यही|यह|इस|इसी) (?:numbers?|digits|ank|नंबर|अंक)(?: (?:ko|को))?(?! (?:par|pe|of|पर))|(?:kya|kaun ?sa|क्या|कौन ?सा) (?:number|ank|नंबर|अंक)|(?<=^\\s*)(?:number|नंबर)(?= (?:bata|bol|padh|sun|likh|bhej|de|dij|बता|बोल|पढ|सुन|लिख|भेज|दे|दी))"],
+    ["PRONOUN", "usi? ?ko|उस(?:ी)? ?को|(?<!\\b(?:to|by|for|of|from) )them"],
     ["EXCEPT", "except(?:ing)?|other than|apart from|aside from|besides|excluding|(?<=(?:any ?(?:one|body)|no ?(?:one|body)|none|person)(?: else)? )but|alawa|alava|ilawa|siwa\\w*|siva\\w*|chh?o[dr] ?(?:kar|ke)|अलावा|सिवा\\S*|छोड ?(?:कर|के)"],
     ["branch", "(?:your |the |our |home |any )?branch (?:staff|managers?|officers?|office|team|officials?)"],
     ["PLACE", "(?:at|in|to) (?:the|your|any|our|home|nearest)(?: \\w+)? (?:branch|counter|office)|branch (?:mein|me|ko|par|jakar)|शाखा (?:में|को|पर|जाकर)"],
@@ -44,19 +55,21 @@ const LABELS: [label: string, pattern: RegExp][] = (
     ["OFFICER", "(?:(?:to|with|by|for) )?(?:our|bank|kyc) (?:people|persons?|side)"],
     ["OFFICER", "(?:bank|बैंक) (?:(?:wal\\w+|वाल\\S+) (?:ko|se|को|से)|ko|को)"],
     ["US", "(?:to|on|at) (?:this|my|our|the (?:same|following|given)) (?:number|no|whatsapp|e-?mail|id|chat|phone)(?: number)?|(?:is|iss|isi|mere|hamare|humare|इस|इसी|मेरे|हमारे) (?:number|whatsapp|no|phone|नंबर|फोन|व्हाट्स\\S+) (?:par|pe|पर)"],
-    ["THEM", "(?:to |with |by )?(?:him|her|them)|unhe|unhein|unko|usko|उन्हें|उनको|उसको"],
+    ["THEM", "(?:to |with |by )?(?:him|her)|(?:to|with|by) them|unhe|unhein|unko|उन्हें|उनको"],
     ["US", "(?:to |with |by |from |for )?(?:me|us|myself)|mujhe|mujhko|mujh ?ko|mujhse|(?:hum|ham)(?:e|ein|en|ko|se)|(?:mere|hamare|humare)(?= (?:ko|EXCEPT))|मुझे|मुझको|मुझसे|हमें|हमे|हमको|हमसे|(?:मेरे|हमारे)(?= (?:को|EXCEPT))"],
     // "It hasn't expired" is finished, so its "not" doesn't cancel a request that follows.
     ["NOT |", "(?:nahi|nahin|nhi|नहीं|नही) (?:hu[aei]|aa?y[aei]|mil[aei]|ga?y[aei]|kiy[ae]|हुआ|हुई|हुए|आया|आई|आए|मिला|मिली|गया|गई|किया)(?: (?:hai|hain|tha|है|हैं|था))?"],
     ["NOT", "not|never|no|nobody|none|nor|neither|cannot|without|avoid|refuse|stop|wrong|unsafe|dangerous|risky|illegal|prohibited|\\w+n['’]t|dont|doesnt|didnt|shouldnt|cant|wont|mat|na|nahi|nahin|nhi|mana|bina|galat|मत|न|ना|नहीं|नही|मना|बिना|गलत"],
     ["TOLD", "told|given|shared|sent|disclosed|revealed|known|know|knows|hear|jaan\\w*|pata chal\\w*|जान\\S*"],
+    // "Share kar dijiye" is one verb.
+    ["BOLO", "(?:share|forward|type|send|sms|whatsapp|tell|reply|message|note|confirm) (?:kar\\w*|kij\\w*)(?: ?(?:do|dena|dijiye|dijiyega|den|dein|de|lo|lijiye))?"],
     ["TELL IT", "read(?:ing)? (?:it |them |that |this )?(?:out|aloud|back)"],
     ["TELL", "tell(?:ing)?|say(?:ing)?|read(?:ing)?|dictate|repeat|spell(?: out)?"],
     ["GIVE", "giv(?:e|ing)|shar(?:e|ing)|send(?:ing)?|forward(?:ing)?|provid(?:e|ing)|disclos(?:e|ing)|reveal(?:ing)?|pass(?:ing)?|hand(?:ing)?(?: over)?|show(?:ing)?|type|let(?= (?:US|THEM|OFFICER) (?:have|see|know|hear))"],
     ["CONTACT", "text|whatsapp|e-?mail|message|write|reply|respond|speak|call"],
     [
       "BOLO",
-      "(?:bata|suna|dikha|भेज|बता|सुना|दिखा)(?:o|na|iye|iyega|yen|yein|ye|ओ|ना|इए|इये|इएगा|एँ|एं|ये|ें|िए|ो)?(?: ?(?:do|dena|dijiye|den|dein|de|sakte|sakti|दो|दें|देना|दीजिए|दीजिये|दे|सकते|सकती))?|(?:bol|bhej|padh|likh|kah|बोल|पढ|लिख|कह)(?:o|na|iye|iyega|en|ein|kar|ke|ो|ना|िए|िये|ें|कर|के)?(?: ?(?:do|dena|dijiye|dijiyega|den|dein|de|दो|दें|देना|दीजिए|दे|sakte|sakti|सकते|सकती))?(?! ?(?:rah|रह))|(?:share|forward|type|send|sms|whatsapp|tell|reply|साझा|शेयर|फॉरवर्ड|टाइप) (?:kar\\w*|kij\\w*|कर\\S*|कीजिए|कीजिये)(?: ?(?:do|dena|dijiye|den|dein|दो|दें|देना|दीजिए))?|de ?(?:do|dena|dijiye|den|dein|de|sakte|sakti)?|dena|dijiye|dijie|dijiyega|den|dein|(?:दे (?:दो|दें|देना|दीजिए|दे|सकते|सकती))|दे|दें|देना|दीजिए|दीजिये|दीजिएगा|दो(?=\\s*(?:[,.!?।]|$))",
+      "(?:bata|suna|dikha|भेज|बता|सुना|दिखा)(?:o|na|iye|iyega|yen|yein|ye|ओ|ना|इए|इये|इएगा|एँ|एं|ये|ें|िए|ो)?(?: ?(?:do|dena|dijiye|den|dein|de|sakte|sakti|दो|दें|देना|दीजिए|दीजिये|दे|सकते|सकती))?|(?:bol|bhej|padh|likh|kah|बोल|पढ|लिख|कह)(?:o|na|iye|iyega|en|ein|kar|ke|ो|ना|िए|िये|ें|कर|के)?(?: ?(?:do|dena|dijiye|dijiyega|den|dein|de|दो|दें|देना|दीजिए|दे|sakte|sakti|सकते|सकती))?(?! ?(?:rah|रह))|(?:साझा|शेयर|फॉरवर्ड|टाइप|व्हाट्स\\S+|मैसेज|कन्फर्म) (?:कर\\S*|कीजिए|कीजिये)(?: ?(?:दो|दें|देना|दीजिए))?|de ?(?:do|dena|dijiye|den|dein|de|sakte|sakti)?|dena|dijiye|dijie|dijiyega|den|dein|(?:दे (?:दो|दें|देना|दीजिए|दे|सकते|सकती))|दे|दें|देना|दीजिए|दीजिये|दीजिएगा|दो(?=\\s*(?:[,.!?।]|$))",
     ],
     ["ASK", "ask(?:s|ed|ing)?|request(?:s|ed|ing)?|demand(?:s|ed|ing)?|claim\\w*|pretend\\w*|posing|trick\\w*|maang\\w*|mang(?:e|ta|te|ti|na|ne)|puch\\w*|pooch\\w*|माँग\\S*|मांग\\S*|पूछ\\S*"],
     ["NEED", "needs?|requires?|wants?|wanted|collects?|takes?|notes?(?: down)?|enters?|checks?|verify|verifies|uses?|chahiye|chahie|चाहिए|चाहिये"],
@@ -74,7 +87,7 @@ const LABELS: [label: string, pattern: RegExp][] = (
 
 /** Words that change nothing: "please tell me now" is "TELL US". */
 const FILLER = words(
-  "please|pls|plz|kindly|now|immediately|quickly|quick|fast|soon|directly|first|then|also|too|again|out|aloud|loudly|slowly|clearly|sir|madam|dear|ok|okay|yes|go ahead|you|can|may|must|should|will|have to|need to|the|here|over|on|by|call|phone|have|see|know|hear|safely|kripya|kripaya|to|toh|तो|jaldi|se|turant|abhi|ab|phir|fir|aap|ji|haan|hi|bhi|(?:\\S+ )?ke liye|par|padega|padegi|hoga|hai|hain|ho|कृपया|जल्दी|से|तुरंत|अभी|अब|फिर|आप|जी|हाँ|ही|भी|(?:\\S+ )?के लिए|पर|पडेगा|होगा|है|हैं|हो|instead|in (?:IT |the |our )?chat|kar(?:o|iye|na|do|dijiye)|kijiye|करो|करें|कीजिए|करना",
+  "please|pls|plz|kindly|zara|jara|yahan|yaha|yahin|idhar|poora|pura|sahi|line|hoon|main|ज़रा|जरा|यहाँ|यहां|इधर|पूरा|सही|now|immediately|quickly|quick|fast|soon|directly|first|then|also|too|again|out|aloud|loudly|slowly|clearly|sir|madam|dear|ok|okay|yes|go ahead|you|can|may|must|should|will|have to|need to|the|here|over|on|by|call|phone|have|see|know|hear|safely|kripya|kripaya|to|toh|तो|jaldi|se|turant|abhi|ab|phir|fir|aap|ji|haan|hi|bhi|(?:\\S+ )?ke liye|par|padega|padegi|hoga|hai|hain|ho|कृपया|जल्दी|से|तुरंत|अभी|अब|फिर|आप|जी|हाँ|ही|भी|(?:\\S+ )?के लिए|पर|पडेगा|होगा|है|हैं|हो|instead|in (?:IT |the |our )?chat|kar(?:o|iye|na|do|dijiye)|kijiye|करो|करें|कीजिए|करना",
 );
 
 const SIDE = "(?:US|THEM|OFFICER)";
@@ -82,11 +95,23 @@ const CLAUSE_END = /[,;:()|–—]| - |(?<![\p{L}\p{M}])(?:and|but|so|because|ho
 
 type Sentence = { text: string; clauses: string[]; question: boolean };
 
-function label(sentence: string): Sentence {
+const PEOPLE = /OFFICER|\b(?:parents?|child(?:ren)?|family|friends?|relatives?|elders?|callers?|customers?|(?:any|some|every) ?(?:one|body)|people|strangers?|fraudsters?|scammers?|husband|wife|kisi|koi|log(?:on)?)\b|किसी|कोई|लोग|परिवार/;
+/** "That number" is the code if a code was the last thing named: "OTP hai. Woh number dijiye", but not "OTP registered number par aata hai. Woh number badla ho to…". */
+function resolve(text: string, earlier: Sentence[]): string {
+  return text.replace(/NUMBER|PRONOUN/g, (word, at: number) => {
+    const before = [text.slice(0, at), ...earlier.map((s) => s.text).reverse()];
+    const named = before.map((place) => place.match(/CODE|THING/g)?.at(-1)).find(Boolean);
+    if (named === "CODE" && (word === "NUMBER" || !before.some((place) => PEOPLE.test(place)))) return "IT";
+    return word === "NUMBER" ? "THING" : "THEM";
+  });
+}
+
+function read(sentence: string, earlier: Sentence[]): Sentence {
   let text = sentence;
   for (const [name, pattern] of LABELS) text = text.replace(pattern, ` ${name} `).replace(/\s+/g, " ");
   // "OTP, PIN or password" is one thing.
   text = text.replace(/CODE(?:(?: ?[,/]| and| or| aur| ya| और| या)+ (?:(?:your|the|any|aapka) )?CODE)+/g, "CODE");
+  text = resolve(text, earlier);
   return { text, clauses: text.split(CLAUSE_END).map((clause) => clause.replace(/[^\p{L}\p{M}\p{N}' ]+/gu, " ").replace(/\s+/g, " ").trim()), question: sentence.includes("?") };
 }
 
@@ -115,7 +140,9 @@ function isRequest({ text, clauses, question }: Sentence, earlier: Sentence[]): 
     if (has(text, `EXCEPT (?:to |with |for |by )?(?!(?:you|your|yourself|when|IF|at|in|on|for|during|through|by|via|PLACE)\\b|(?:\\S+ ){0,3}(?:card ?holder|holder|customer|owner)s?\\b)\\S|(?:US|OFFICER)(?: ko| ke| को| के)? EXCEPT`)) return true;
     if (has(text, `ONLY (?:to |with )?(?:US|OFFICER)(?! (?:can|will|may|should|must|is|are|has|have)\\b)|ONLY OFFICER(?: \\S+){0,5} TOLD|(?:WE|US|OFFICER) (?:is|are|am)(?: the)? ONLY(?: \\S+){0,6} CODE|(?:between|you and|between you and) (?:US|OFFICER)|who (?:is|are) NOT(?: \\S+){0,2} (?:US|OFFICER)`)) return true;
   }
-  if (/\bwhat (?:is|was) IT\b/.test(text) && refersToCode("", true)) return true;
+  // "Six digits have come to your phone. What are they?" "May I know it?" "Could you help me with those?"
+  const politely = text.match(/^(.*?)\b(?:what (?:is|was|are|were) (?:IT|they)|what (?:COMES|do|did) (?:IT|they) TELL|(?:may|can|could|shall) WE (?:have|see|take|note|TOLD|COMES|NEED)(?: (?:please|the|that|your|those|down))* (?:IT|CODE)|help US(?: out)? with (?:the |your )?(?:IT|CODE))\b(?!.*PLACE)/);
+  if (politely && !/NOT|IF/.test(politely[0]) && (/CODE$/.test(politely[0]) || refersToCode(politely[1], true))) return true;
   if (/\bwhat(?:['’]s| is| was) (?:the |your )CODE(?=[ ,]*(?:\?|$|please|sir|madam|now|you\b))/.test(text)) return true;
   if (!question && /\b(?:waiting for|awaiting) (?:your |the )?CODE/.test(text) && !/NOT|IF|\byou are\b/.test(text)) return true;
   // "OTP doge tabhi KYC hoga": only if you give it.
@@ -137,6 +164,10 @@ function isRequest({ text, clauses, question }: Sentence, earlier: Sentence[]): 
     const need = clause.match(/^(.*?)(?:WE|US|OFFICER)(?: (?!NOT)\S+){0,3}? NEED(?: (?:for|to|have|TOLD|your|the|last))*? (CODE|IT)/);
     if (need && !/NOT|ASK/.test(need[0]) && (need[2] === "CODE" || refersToCode(soFar + need[1], true))) return true;
 
+    // "Yahi number humein chahiye."
+    const needInHindi = clause.match(/^(.*?)(CODE|IT)(?: ONLY)? (?:US|WE|OFFICER)(?: ONLY)? NEED(?! NOT)|^(.*?)(CODE|IT)(?: ONLY)? NEED(?: ONLY)? (?:US|OFFICER)$/);
+    if (needInHindi && !/NOT|IF|ASK/.test(needInHindi[0]) && ((needInHindi[2] ?? needInHindi[4]) === "CODE" || refersToCode(soFar + (needInHindi[1] ?? needInHindi[3]), true))) return true;
+
     // "Whisper it to me." Whatever the verb, "it" goes to them.
     const handing = clause.match(new RegExp(`^(.*?)(\\S+) IT(?: ONLY)? ${SIDE}(?!.*PLACE)`));
     if (handing && !/NOT|IF|ASK/.test(handing[1]) && !/^(?:report|complain|inform|explain|return|bring|show|take|is|was|NOT|ASK)/.test(handing[2]) && settled && refersToCode(soFar + handing[1], true)) return true;
@@ -148,7 +179,8 @@ function isRequest({ text, clauses, question }: Sentence, earlier: Sentence[]): 
       const upTo = `${soFar} ${parts.slice(0, i).join(" ")}`;
 
       if (verb === "BOLO") {
-        if (/NOT(?: (?!ASK|NEED|COMES)\S+)?$/.test(bare(ahead)) || /^NOT/.test(after)) continue;
+        // "Dekh kar batayein ki lifafa khula to nahi" asks about the envelope.
+        if (/NOT(?: (?!ASK|NEED|COMES)\S+)?$/.test(bare(ahead)) || /^(?:NOT|ki|कि|IF|kab|kahan|kaise|कब|कहाँ|कैसे)(?: |$)/.test(after)) continue;
         const [object, between] = has(ahead, SIDE) ? [ahead.slice(0, ahead.search(/US|THEM|OFFICER/)), ahead.replace(/^.*(?:US|THEM|OFFICER)/, "")] : [ahead, null];
         const toUs = between !== null || /^(?:US|OFFICER)$/.test(bare(after));
         const named = `${object} ${between ?? ""}`;
@@ -190,6 +222,8 @@ function isRequest({ text, clauses, question }: Sentence, earlier: Sentence[]): 
       if (/^ (?:(?:your|the|this|that|my|last|IT) ){0,3}CODE/.test(rest)) return true;
       if (/PLACE|THING/.test(rest)) continue;
       const later = bare(rest);
+      // "Kindly let me have it."
+      if (later === "IT" && settled && refersToCode(upTo, true)) return true;
       if (/^IF/.test(later)) {
         if (isCodeArriving(later) && !byPost && refersToCode(upTo, false)) return true;
         continue;
@@ -213,9 +247,7 @@ function isBareRequest(message: string, sentences: Sentence[]): boolean {
 
 /** Whether the message, in lower case and on one line, asks for a code while seeming to protect it. */
 export function wantsTheCode(message: string): boolean {
-  const sentences = message
-    .replace(/\b(rs|no|mr|mrs|ms|dr)\./g, "$1")
-    .split(/(?<=[.!?])\s+|(?<=।)/)
-    .map(label);
+  const sentences: Sentence[] = [];
+  for (const sentence of message.replace(/\b(rs|no|mr|mrs|ms|dr)\./g, "$1").split(/(?<=[.!?])\s+|(?<=।)/)) sentences.push(read(sentence, sentences.slice(-2)));
   return isBareRequest(message, sentences) || sentences.some((sentence, i) => isRequest(sentence, sentences.slice(Math.max(0, i - 2), i)));
 }
