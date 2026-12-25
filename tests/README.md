@@ -57,6 +57,10 @@ Acts as the live site with a stand-in counter and a stand-in Sarvam, so nothing 
 
 Lists every line the clerk and the feedback can say, for every possible set of answers. The check fails if one states a date, fee or consequence, or names a document that isn't in `docs/kyc-rules.md`. If a rule changes, update the allowed names in this file.
 
+## The task list and calendar file: `tests/eval/tasks.test.ts`
+
+Makes a calendar file for every last date in two years and checks the day and the reminders. The check also fails if a next step states a date, fee, consequence, extra time or unknown document, if a task keeps anything beyond its eight fields, or if the files that save, list or export tasks could talk to a server.
+
 ## Held-out messages
 
 The eval also runs 15 text messages through the app's own scam check, as if the model had noticed nothing. They show whether the check works on wording it wasn't built around.

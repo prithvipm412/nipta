@@ -1,0 +1,68 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { calendarFile } from "../../src/lib/calendar";
+import { isKycType, KYC_TYPES } from "../../src/lib/doc-types";
+import { needsCase, PLAN_CASES } from "../../src/lib/rules";
+import { followUp, newTaskId, STATUSES, taskSchema, type Task } from "../../src/lib/tasks";
+
+/** Step 7: the task list and the calendar file. A wrong date or an invented step here would reach the user days later, with nobody to check it. */
+const DAY = 86_400_000;
+const iso = (time: number) => new Date(time).toISOString().slice(0, 10);
+const task: Task = { id: newTaskId(), sender: "Kesari Bank, Pune", docType: "rekyc_reminder", planCase: "no_change", deadline: "2027-01-31", isJoint: false, status: "todo", language: "en" };
+
+describe("the calendar file", () => {
+  it("has the right day and the right reminders, for every last date in two years", () => {
+    for (let day = Date.parse("2026-12-26"); day < Date.parse("2028-12-31"); day += DAY) {
+      for (const before of [0, 1, 2, 7, 8, 40]) {
+        const file = calendarFile({ ...task, deadline: iso(day) }, "en", iso(day - before * DAY), new Date());
+        if (before === 0) {
+          expect(file, iso(day)).toBeNull();
+          continue;
+        }
+        const text = (file ?? "").replace(/\r\n /g, "");
+        expect(text).toContain(`DTSTART;VALUE=DATE:${iso(day).replaceAll("-", "")}\r\n`);
+        expect(text).toContain(`DTEND;VALUE=DATE:${iso(day + DAY).replaceAll("-", "")}\r\n`);
+        // An all-day event starts at midnight, so count back from there. Each reminder must ring at 9 in the morning, and never in the past.
+        const rings = [...text.matchAll(/TRIGGER:-P(?:(\d+)D)?T(\d+)H/g)].map(([, days = "0", hours]) => new Date(day - (+days * 24 + +hours) * 3_600_000).toISOString().slice(0, 16));
+        expect(rings, `${iso(day)}, ${before} days before`).toEqual([7, 1].filter((days) => before > days).map((days) => `${iso(day - days * DAY)}T09:00`));
+      }
+    }
+  });
+});
+
+/** Nothing a follow-up line may state: it comes from docs/kyc-rules.md or it's plain advice. */
+const ALLOWED = ["form 60", "फॉर्म 60", "last date", "आखिरी तारीख", "self-declaration", "bank's letter", "send a letter there", "receipt", "message from the bank"];
+const NEVER: [string, RegExp][] = [
+  ["a number or date", /\d|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(?:today|tomorrow|tonight|days?|weeks?|months?|years?|hours?|fortnight)\b|आज |कल |दिन|हफ्त|महीन|साल|घंट/],
+  ["a fee", /\b(?:fees?|charges?|penalt\w*|fine|rupees?|rs|pay|paid|payment|cost)\b|₹|शुल्क|फीस|जुर्मान|रुपय|भुगतान|पैसे/],
+  ["a consequence", /\b(?:block\w*|frozen|freeze|close[sd]?|stop\w*|restrict\w*|suspend\w*|otherwise|lose|legal)\b|वरना|अन्यथा|बंद |रोक|कार्रवाई|ब्लॉक/],
+  ["more time", /\b(?:extra|more) time\b|\bextend\w*|\bno (?:hurry|rush)\b|और समय|जल्दी नहीं/],
+  ["another document", /\b(?:cards?|bills?|certificate|passbook|statement|cheque|agreement|licen[cs]e|photocop\w*|letter)\b|कार्ड|बिल|प्रमाण पत्र|पासबुक|चेक|राशन/],
+  ["a secret", /\b(?:otp|pin|cvv|password)\b|ओटीपी|पासवर्ड/],
+];
+function problems(line: string): string[] {
+  let rest = line.normalize("NFC").replace(/\u093C/g, "").toLowerCase();
+  for (const words of ALLOWED) rest = rest.replaceAll(words, " ");
+  return NEVER.filter(([, pattern]) => pattern.test(rest)).map(([name]) => name);
+}
+
+describe("the next step", () => {
+  const types = Object.keys(KYC_TYPES).filter(isKycType);
+  const all = types.flatMap((docType) => (needsCase(docType) ? PLAN_CASES.map(({ value }) => value) : [null]).flatMap((planCase) => STATUSES.flatMap((status) => [true, false].map((isJoint) => ({ docType, planCase, status, isJoint })))));
+  it("states no date, fee, consequence, extra time or unknown document", () => {
+    expect(all.length).toBeGreaterThan(50);
+    for (const one of all) for (const { en, hi } of followUp(one)) for (const line of [en, hi]) expect(problems(line), line).toEqual([]);
+  });
+  it.each(["Your account may be blocked.", "You have two more months.", "There is no hurry.", "Take your ration card too.", "Pay the fee at the branch.", "वरना खाता बंद हो जाएगा।", "राशन कार्ड भी ले जाएँ।"])("this test notices: %s", (line) => expect(problems(line)).not.toEqual([]));
+});
+
+describe("privacy", () => {
+  it("a task keeps only these eight things", () => {
+    expect(Object.keys(taskSchema.shape).sort()).toEqual(["deadline", "docType", "id", "isJoint", "language", "planCase", "sender", "status"]);
+  });
+  it("nothing that saves, lists or exports a task can talk to a server", () => {
+    for (const file of ["src/app/task-store.ts", "src/app/use-tasks.ts", "src/app/tasks.tsx", "src/app/calendar-link.tsx", "src/app/due-date.tsx", "src/lib/tasks.ts", "src/lib/calendar.ts"]) {
+      expect(readFileSync(file, "utf8"), file).not.toMatch(/\bfetch\b|XMLHttpRequest|sendBeacon|WebSocket|EventSource|https?:\/\/|\/api\/|phoneHeader|use server/);
+    }
+  });
+});
