@@ -29,13 +29,20 @@ Retested live on the same 71 private messages, 37 scams and 34 genuine, three ru
 
 **The new rule also weakened one scam.** The code misses one: a code that is only called a "number", with a polite reason for asking. The second opinion says "likely scam" with the right words every time, but the letter reader doesn't, so the user now sees only "Not sure". Last time it was "Likely a scam".
 
-**Suggested fix, which needs the owner's OK because it changes their rule:** after the code rules, let the second opinion decide alone. The reader's warnings are then used only if the second opinion is missing. Worked out from the saved Sarvam answers of all six live runs since `737b65f`:
+**Decided by the owner, 25 December: keep both checks.** Sarvam's letter reader and its second opinion must both warn before the app says "likely a scam". If only one warns, the user sees "Not sure". I had suggested letting the second opinion decide alone. Don't build that.
 
-| Rule | Genuine "likely" | Genuine "Not sure" | Scams "likely" (37) |
+**Two fixes that keep both checks:**
+
+- **Ignore the bank's own safety advice in the letter reader's quotes**, as the app did before `053d3da` with `withoutSafetyAdvice`. The second opinion must still be quiet before the app says "no warning signs", so a scam dressed up as advice needs to fool both. Worked out from the saved Sarvam answers of all six live runs since `737b65f`:
+
+| | Genuine "Not sure" (34) | Genuine "likely" | Scams "likely" (37) |
 | --- | --- | --- | --- |
-| As now: both must agree | 0 in every run | 7, 11, 8, 5, 7, 10 | 36, 37, 36, 36, 36, 36 |
-| As now, but ignore the bank's own advice | 0 in every run | 4, 7, 4, 2, 4, 6 | the same |
-| Second opinion decides | 0 in every run | **1, 1, 1, 0, 1, 2** | **37 in every run** |
+| Now | 7, 11, 8, 5, 7, 10 | 0 in every run | 36, 37, 36, 36, 36, 36 |
+| With this fix | 4, 7, 4, 2, 4, 6 | 0 in every run | the same |
+
+- **Teach the code rules the scam they miss**, described above. A code flag is final, so it would be "Likely a scam" again.
+
+Some genuine messages will still get "Not sure". That comes with the rule.
 
 **Fixed:** all the examples listed last time under "a" and "d". A close relative is still missed by the code: `OTP mil gaya hoga. Dhyan se dekh kar bata dijiye`.
 
