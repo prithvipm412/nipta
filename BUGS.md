@@ -1,6 +1,6 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `9b137bc`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `41183d9`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
 
@@ -131,17 +131,19 @@ In letter 24, 040-0000-1175 was read as `040-0001-1175`. The app no longer repea
 - **Turning 18, practice:** the clerk never mentions the signature, though the plan lists it.
 - **Hindi screens:** the "not legal or financial advice" line stays in English, and the confirm screen has no Hindi version.
 
-### 11. Step 7, the task list and calendar file: works, with two faults to fix
+### 11. Step 7, the task list and calendar file: works, both faults fixed
 
-**To fix:**
+**Fixed in `41183d9`.** I repeated the exact steps that failed:
 
-- **a. Medium: a changed last date is silently put back.** Save letter 08 as a task and change its date from 5 January to 10 February 2027. Press the phone's Back button until "Is this right?", which still shows 5 January, and tap "Correct". The task goes back to 5 January, and nothing says so. If the bank had moved the date earlier, the later date would come back, and the calendar would no longer match. Suggested fix: the confirm screen shows the task's date, or confirming leaves a date alone that was changed on the task.
-- **b. Medium, but rare: a wrong next step after the letter type is corrected.** With letter 08, choose "Only my address has changed" and save the task. Go back to "Is this right?", change what the letter asks to the PAN choice, and mark the task "I gave it to the bank". It then says "The bank will then confirm the new address. It may send a letter there". That isn't true for a PAN letter. Suggested fix: use `planCase` only for re-KYC letters, and clear it when the letter type changes.
+- **a. A changed last date is no longer put back.** "Is this right?" now shows the task's date, with "You changed this date", and tapping "Correct" keeps it. The same is true when the date was changed in another tab. A date typed on "Is this right?" still updates the task. The explanation, in English and Hindi, gives only the new date.
+- **b. The wrong next step after a corrected letter type is gone.** The old answer is cleared, and a task saved before the fix reads correctly too. If the letter type is changed back, the app asks again.
 
-**Small:**
+**Also checked in `41183d9`:** a new answer or language reaches the task. "See the steps" asks what has changed instead of showing an empty page. The line about the calendar appears when a task is done or about to be deleted, and only if its date is still ahead. Two letters never got each other's date. A task deleted in another tab doesn't come back.
 
-- **The same letter can be listed twice.** If the date was changed on the task and the letter is photographed again, a second task appears with the old date.
-- **The calendar still reminds after the work is done.** When a task is marked done or deleted, nothing says to remove the date from the calendar too.
+**Open:**
+
+- **Fault a has no automatic test.** It only shows when someone taps through the screens, and `npm run check` doesn't do that. Fault b is in the lasting test. CLAUDE.md, section 3, plans one browser test of the full flow, which would cover it.
+- **Left as it is, on purpose:** the same letter is listed twice if its date was changed and it is photographed again. Merging by bank and type alone could mix up two people's letters. The user can delete the extra one.
 
 **Checked and fine**, in a phone-sized window on this computer, with saved answers:
 
@@ -149,11 +151,11 @@ In letter 24, 040-0000-1175 was read as `040-0001-1175`. The app no longer repea
 - **Nothing is sent:** no requests while saving, opening, changing or deleting a task.
 - **Dates:** I checked 6,600 calendar files, every last date for three years. The day was right in all of them, and the reminders are at 9 in the morning, 7 days and 1 day before, never in the past. There is no file on or after the last date, without a date, or for a finished task.
 - **Which letters can become a task:** a scam and an electricity bill offer no task. The cropped letter 25 becomes a task without a date, asks for one, and offers no calendar file.
-- **Next steps:** all of them match `docs/kyc-rules.md` or are plain advice, apart from item b. None states a date, fee, consequence or extra time.
+- **Next steps:** all of them match `docs/kyc-rules.md` or are plain advice. None states a date, fee, consequence or extra time.
 - **Surviving:** a reload, 42 fast taps on the status, a change made in another tab, and deleting followed by Back.
 - **If the browser won't save,** the app says so and suggests the calendar.
 - **`3d6d1cd`, a tap the moment a screen appears:** eight out of eight fast runs reached the right screen.
-- **Lasting test:** `tests/eval/tasks.test.ts`. I broke the calendar, the storage and the wording in ten ways in copies, and it failed each time.
+- **Lasting test:** `tests/eval/tasks.test.ts`. I broke the calendar, the storage, the wording and the fix for b in twelve ways in copies, and it failed each time.
 
 **Not checked:** adding the file on a real iPhone or Android phone. The owner should try that on both. The new Hindi, Part 10 of `docs/hindi-review.md`, still needs the owner's check.
 

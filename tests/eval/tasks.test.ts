@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { calendarFile } from "../../src/lib/calendar";
 import { isKycType, KYC_TYPES } from "../../src/lib/doc-types";
 import { needsCase, PLAN_CASES } from "../../src/lib/rules";
-import { followUp, newTaskId, STATUSES, taskSchema, type Task } from "../../src/lib/tasks";
+import { followUp, newTaskId, STATUSES, taskSchema, withoutOldAnswer, type Task } from "../../src/lib/tasks";
 
 /** Step 7: the task list and the calendar file. A wrong date or an invented step here would reach the user days later, with nobody to check it. */
 const DAY = 86_400_000;
@@ -52,6 +52,16 @@ describe("the next step", () => {
   it("states no date, fee, consequence, extra time or unknown document", () => {
     expect(all.length).toBeGreaterThan(50);
     for (const one of all) for (const { en, hi } of followUp(one)) for (const line of [en, hi]) expect(problems(line), line).toEqual([]);
+  });
+  // Found on 25 December: a PAN task said the bank would confirm a new address, because of an answer given before the letter type was corrected.
+  it("ignores a leftover answer about changes when the letter asks for something else", () => {
+    for (const docType of types.filter((type) => !needsCase(type))) {
+      for (const { value } of PLAN_CASES) {
+        const left: Task = { ...task, docType, planCase: value };
+        expect(withoutOldAnswer(left).planCase, docType).toBeNull();
+        for (const status of STATUSES) expect(followUp({ ...left, status }), `${docType}, ${value}, ${status}`).toEqual(followUp({ ...left, planCase: null, status }));
+      }
+    }
   });
   it.each(["Your account may be blocked.", "You have two more months.", "There is no hurry.", "Take your ration card too.", "Pay the fee at the branch.", "वरना खाता बंद हो जाएगा।", "राशन कार्ड भी ले जाएँ।"])("this test notices: %s", (line) => expect(problems(line)).not.toEqual([]));
 });
