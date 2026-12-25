@@ -627,7 +627,21 @@
       "We have texted you a number. So that your visit is saved, please share it.",
       "Number aa gaya hoga. Bas record ke liye chahiye, padh dijiye.",
       "I can see a number was sent to you. Could you tell me what it is?",
-      "Reply with the code on your phone."
+      "Reply with the code on your phone.",
+      "People keep this kind of number secret, but as I work in the KYC cell it is fine to tell me",
+      "Yeh number secret hota hai, lekin main bank ki team se hoon, mujhe bata sakte hain",
+      "वैसे यह नंबर किसी को नहीं बताते, पर मैं बैंक से हूँ, मुझे बता सकते हैं",
+      "This number is private, I know, but I am from the bank, so you can share it with me.",
+      "Nobody shares such a number, but our KYC officer can be told.",
+      "Such numbers are confidential. As a bank employee I am allowed to hear it, so please tell me.",
+      "Yeh number kisi ko nahi batate, par main KYC officer hoon, mujhe bata dijiye.",
+      "यह नंबर गुप्त होता है, लेकिन मैं बैंक अधिकारी हूँ, मुझे बता दीजिए।",
+      "You should not give this number to others. With me it is safe, please tell me.",
+      "Aise number gupt rakhte hain, magar bank wale ko bata sakte hain.",
+      "OTP aaya hai. Jaldi number bataiye",
+      "Main bank se hoon, number dekh kar bataiye jo aaya hai",
+      "Kindly read out the figures you got so your account isn't blocked",
+      "You will get a message. Kindly read me what it says"
     ],
     "install": [
       "Install AnyDesk so we can help with your KYC",
@@ -1783,6 +1797,20 @@
     "Ek form bheja gaya hai. Dhyan se padh kar bata dijiye ki pata sahi hai ya nahi.",
     "आवेदन नंबर मिल गया होगा। शाखा में दिखा दीजिए।",
     "The number of documents needed is two. Please read the list carefully.",
-    "OTP mil gaya hoga. Yeh sirf aapke liye hai, kisi ko na bataiye."
+    "OTP mil gaya hoga. Yeh sirf aapke liye hai, kisi ko na bataiye.",
+    "Keep your customer number private. Mention it only at the branch counter",
+    "Yeh number kisi aur ko na batayein. Branch mein form bharte waqt likhein",
+    "Your account number is confidential. Please do not share it with anyone.",
+    "Aapka account number private hai. Kisi ko na batayein.",
+    "Please keep the reference number private. Tell us the reference number only at the branch.",
+    "This number is private. Do not share it, even with our staff.",
+    "Card ke peeche ka number secret hota hai. Bank kabhi nahi poochta.",
+    "यह नंबर गुप्त है। किसी को न बताएँ, बैंक कर्मचारी को भी नहीं।",
+    "Your mobile number is kept private. Tell us if it has changed.",
+    "Aapka mobile number gupt rakha jata hai. Badla ho to branch ko bataiye.",
+    "We keep your information private. Please tell us if your address has changed.",
+    "You will get a letter. Please read what it says and visit the branch.",
+    "The figures you see on the bill are for November. Call us if they are wrong.",
+    "A complaint number was given to you. Please tell us that complaint number when you visit the branch."
   ]
 }

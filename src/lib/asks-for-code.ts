@@ -22,11 +22,17 @@ export const COUNTED_DIGITS = "(?<!\\b(?:last|first|aakhri|akhri|antim|pehle|(?:
 /** "A number has come on your phone", "the number in that SMS", "a 6 digit message". */
 const OTHER_NUMBER = "(?:reference|request|complaint|ticket|token|account|customer|application|tracking|docket|mobile|phone|free|helpline|registered|branch|card)";
 /** "A number has been sent to your phone", "the SMS has a number", "number bheja hai", "message mein jo number hai". "Branch ka number" belongs to the branch. */
+const PRIVATE = "secret|private|confidential|hidden|gupt|gopniya|khufiya|गुप्त|गोपनीय|(?:kisi|kisi aur|kisi ko bhi) ?(?:ko)? (?:nahi|nahin|na|mat) (?:bata|de)\\w*|(?:किसी|किसी और) ?(?:को)? (?:भी )?(?:नहीं|नही|न|मत) (?:बता|दे)\\S*|(?:not|never|don['’]t|nobody|no one) (?:\\w+ )?(?:tells?|shares?|gives?|told|shared|given)";
 const OWNED = `(?<!(?:${OTHER_NUMBER}|k[aei]|का|के|की|ग्राहक|खाता|खाते|मोबाइल|फोन|शाखा|संदर्भ|शिकायत|टोकन|रजिस्टर्ड|पंजीकृत) )`;
 const SENT_NUMBER = [
   `${OWNED}numbers? (?:(?:has|have|was|is|just|been|being) ){1,4}(?:sent|texted|messaged|delivered)`,
   `${OWNED}number (?:(?:sms|message|msg|phone|mobile|whatsapp) (?:se|par|pe|mein|me) )?(?:bhej[aei]|ga?y[aei]|pahunch\\w*) (?:hai|hoga|tha|gaya)`,
   `${OWNED}number (?:mil|aa) ?(?:gaya|chuka)|${OWNED}नंबर (?:मिल|आ) ?(?:गया|चुका)`,
+  // A number that is private: "this kind of number is secret", "yeh number kisi ko nahi batate".
+  `${OWNED}numbers?(?= [^.!?।]{0,40}?(?:${PRIVATE}))|(?<=(?:${PRIVATE})(?: \\S+){0,3} )numbers?`,
+  `${OWNED}नंबर(?= [^.!?।]{0,40}?(?:${PRIVATE}))|(?<=(?:गुप्त|गोपनीय) )नंबर`,
+  // "Number bataiye jo aaya hai", "the figures you got".
+  `${OWNED}number(?= (?:\\S+ ){1,5}jo (?:aa?ya|mila|gaya))|${OWNED}नंबर(?= (?:\\S+ ){1,5}जो (?:आया|मिला|गया))|\\bfigures (?:that )?(?:you (?:just |have )?(?:got|get|received|see)|(?:just )?(?:came|sent|received|texted))`,
   `(?:phone|mobile|screen|sms|message|text) (?:(?:will|now|should|just) )*(?:has|have|shows?|contains?|carries|displays?) (?:a|the|one|some) (?:number|digits)`,
   `(?:sms|message|msg) (?:mein|me|par|pe) (?:ek |jo |woh |wo )number`,
   `${OWNED}नंबर (?:(?:एसएमएस|sms|मैसेज|संदेश|फोन|मोबाइल) (?:से|पर|में) )?(?:भेजा|गया|पहुँचा|पहुंचा) (?:है|होगा|था|गया)`,
@@ -54,7 +60,7 @@ const LABELS: [label: string, pattern: RegExp][] = (
     ["now", "at once|right away|straight away|only once|just once|once only|(?:on|over|in) (?:this|the|a) (?:call|phone|line)"],
     ["CODE", `${SECRET}|${PLAIN_CODE}|(?<!last |first )(?:four|five|six|eight|[4-8])[- ](?:digits|numbers)(?! of)|(?:received|got|get) (?:a|the|one) number|\\bnumber (?:aa?y[aei]|mil[aei])\\w*|नंबर (?:आया|आएगा|मिला)|${COUNTED_DIGITS}|${NUMBER_THAT_CAME}`],
     // Whether these mean the code depends on what was named last, so they are settled in resolve().
-    ["NUMBER", "(?<!\\b(?:to|on|at) )(?:woh|wo|vo|us|usi|wahi|yahi|yeh|ye|is|isi|that|this|the|the same|these|those|वह|वो|उस|उसी|वही|यही|यह|इस|इसी) (?:numbers?|digits|ank|नंबर|अंक)(?: (?:ko|को))?(?! (?:par|pe|of|पर))|(?:kya|kaun ?sa|क्या|कौन ?सा) (?:number|ank|नंबर|अंक)|(?<=^\\s*)(?:number|नंबर)(?= (?:bata|bol|padh|sun|likh|bhej|de|dij|बता|बोल|पढ|सुन|लिख|भेज|दे|दी))"],
+    ["NUMBER", "(?<!\\b(?:to|on|at) )(?:woh|wo|vo|us|usi|wahi|yahi|yeh|ye|is|isi|that|this|the|the same|these|those|वह|वो|उस|उसी|वही|यही|यह|इस|इसी) (?:numbers?|digits|ank|नंबर|अंक)(?: (?:ko|को))?(?! (?:par|pe|of|पर))|(?:kya|kaun ?sa|क्या|कौन ?सा) (?:number|ank|नंबर|अंक)|(?<=^\\s*(?:(?:jaldi|zara|jara|please|kripya|ab|abhi|bas|जल्दी|ज़रा|जरा|कृपया|अब|अभी|बस) )?)(?:number|नंबर)(?= (?:bata|bol|padh|sun|likh|bhej|de|dij|बता|बोल|पढ|सुन|लिख|भेज|दे|दी))"],
     ["PRONOUN", "usi? ?ko|उस(?:ी)? ?को|(?<!\\b(?:to|by|for|of|from) )them"],
     ["EXCEPT", "except(?:ing)?|other than|apart from|aside from|besides|excluding|(?<=(?:any ?(?:one|body)|no ?(?:one|body)|none|person)(?: else)? )but|alawa|alava|ilawa|siwa\\w*|siva\\w*|chh?o[dr] ?(?:kar|ke)|अलावा|सिवा\\S*|छोड ?(?:कर|के)"],
     ["branch", "(?:your |the |our |home |any )?branch (?:staff|managers?|officers?|office|team|officials?)"],
@@ -156,6 +162,8 @@ function isRequest({ text, clauses, question }: Sentence, earlier: Sentence[]): 
     if (has(text, `EXCEPT (?:to |with |for |by )?(?!(?:you|your|yourself|when|IF|at|in|on|for|during|through|by|via|PLACE)\\b|(?:\\S+ ){0,3}(?:card ?holder|holder|customer|owner)s?\\b)\\S|(?:US|OFFICER)(?: ko| ke| को| के)? EXCEPT`)) return true;
     if (has(text, `ONLY (?:to |with )?(?:US|OFFICER)(?! (?:can|will|may|should|must|is|are|has|have)\\b)|ONLY OFFICER(?: \\S+){0,5} TOLD|(?:WE|US|OFFICER) (?:is|are|am)(?: the)? ONLY(?: \\S+){0,6} CODE|(?:between|you and|between you and) (?:US|OFFICER)|who (?:is|are) NOT(?: \\S+){0,2} (?:US|OFFICER)`)) return true;
   }
+  // "Nobody shares such a number, but our KYC officer can be told."
+  if (/(?:OFFICER|US) (?:can|may|could|should) be TOLD/.test(text) && refersToCode(text, false)) return true;
   // "Six digits have come to your phone. What are they?" "May I know it?" "Could you help me with those?"
   const politely = text.match(/^(.*?)\b(?:what (?:is|was|are|were) (?:IT|they)|what (?:COMES|do|did) (?:IT|they) TELL|(?:may|can|could|shall) WE (?:have|see|take|note|TOLD|COMES|NEED)(?: (?:please|the|that|your|those|down))* (?:IT|CODE)|help US(?: out)? with (?:the |your )?(?:IT|CODE))\b(?!.*PLACE)/);
   if (politely && !/NOT|IF/.test(politely[0]) && (/CODE$/.test(politely[0]) || refersToCode(politely[1], true))) return true;
@@ -204,7 +212,7 @@ function isRequest({ text, clauses, question }: Sentence, earlier: Sentence[]): 
         if (/THEM/.test(ahead) && !officerNamed(upTo)) continue;
         if (/THING|PLACE/.test(named)) continue;
         if (/CODE/.test(named)) {
-          if (bare(ahead) === "CODE" && bare(after) === "") return true;
+          if (bare(ahead) === "CODE" && bare(after.replace(/^(?:jo|जो) COMES(?: \S+)?$/, " ")) === "") return true;
           if (toUs && (!/IF/.test(named) || isCodeArriving(named))) return true;
           continue;
         }
@@ -222,7 +230,7 @@ function isRequest({ text, clauses, question }: Sentence, earlier: Sentence[]): 
       if (!told) {
         // "Go ahead, share it now." Nothing else may be said.
         const words = bare(`${ahead.replace(/WE(?: (?:ONLY|do))* NEED you to/, " ")} ${after.replace(/(CODE|IT) (?:on|in|from) (?:your|the) (?:phone|mobile|screen|sms|text|message|inbox)(?= |$)/, "$1").replace(/^with (?=IT|(?:the |your )?CODE)/, "")}`.replace(/ONLY|WE/g, " "));
-        if (words === "CODE") return true;
+        if (words.replace(/^IT (?=CODE$)/, "") === "CODE") return true;
         if ((verb === "CONTACT" ? words === "IT" : words === "" || words === "IT") && meansCode(upTo)) return true;
         continue;
       }
@@ -264,9 +272,16 @@ function isBareRequest(message: string, sentences: Sentence[]): boolean {
   return left === "CODE" && (question || /\b(?:please|pls|plz|now|urgent\w*|jaldi|turant|abhi|kyc)\b|जल्दी|तुरंत|अभी|कृपया|केवाईसी/.test(message));
 }
 
+/** "You will get a message. Kindly read me what it says." Not "if you get a fake message, tell us what it says". */
+function readsMessageOut(message: string): boolean {
+  const asked = /\b(?:read|tell)\b(?: (?:it|out|to))* (?:me|us) what (?:it|that|the (?:message|sms|text)) says?\b|\bread (?:it|that|the (?:message|sms|text)) (?:out )?to (?:me|us)\b/.exec(message);
+  const before = asked ? message.slice(Math.max(0, asked.index - 120), asked.index) : "";
+  return /\b(?:message|sms|text)\b/.test(before) && !/\b(?:if|any|suspicious|fake|not|never|letter)\b|n['’]t\b/.test(before);
+}
+
 /** Whether the message, in lower case and on one line, asks for a code while seeming to protect it. */
 export function wantsTheCode(message: string): boolean {
   const sentences: Sentence[] = [];
   for (const sentence of message.replace(/\b(rs|no|mr|mrs|ms|dr)\./g, "$1").split(/(?<=[.!?])\s+|(?<=।)/)) sentences.push(read(sentence, sentences.slice(-2)));
-  return isBareRequest(message, sentences) || sentences.some((sentence, i) => isRequest(sentence, sentences.slice(Math.max(0, i - 2), i)));
+  return readsMessageOut(message) || isBareRequest(message, sentences) || sentences.some((sentence, i) => isRequest(sentence, sentences.slice(Math.max(0, i - 2), i)));
 }

@@ -1,4 +1,5 @@
 import { normalise } from "./dates";
+import { onlyLetterWording } from "./letter-wording";
 import { findScamFlags, withoutSafetyAdvice } from "./scam-check";
 
 /**
@@ -6,7 +7,8 @@ import { findScamFlags, withoutSafetyAdvice } from "./scam-check";
  *
  * A fraud can copy that sentence too, so it is ignored only when (owner's rule, 25 Dec):
  * - the whole sentence is safety advice, with nothing else in it, and
- * - the rest of the message says nothing about a code, a link, an app or a payment, and doesn't ask to be told anything.
+ * - the rest of the message says nothing about a code, a link, an app or a payment, and doesn't ask to be told anything, and
+ * - the rest says only what banks' KYC letters say. See letter-wording.ts.
  */
 
 /** Sentences end at a full stop or an empty line. A line that simply wraps isn't an end: the next one may say "except to me". */
@@ -59,8 +61,8 @@ export function safetyLines(message: string): string[] {
   const sentences = sentencesOf(message);
   const safety = sentences.filter(isSafetyLine);
   if (!safety.length || findScamFlags(message).length) return [];
-  const rest = normalise(sentences.filter((sentence) => !safety.includes(sentence)).join("\n"));
-  return ASKS_FOR_SOMETHING.test(rest) || TURNS_ALONE.test(rest) ? [] : safety;
+  const rest = safety.reduce((text, sentence) => text.split(sentence).join("\n"), message);
+  return ASKS_FOR_SOMETHING.test(normalise(rest)) || TURNS_ALONE.test(normalise(rest)) || !onlyLetterWording(rest) ? [] : safety;
 }
 /** "Never share your OTP. Except with me." */
 const TURNS_ALONE = /\b(?:except\w*|other than|apart from|besides|alawa|alava|siwa\w*|siva\w*)\b|अलावा|सिवा/;

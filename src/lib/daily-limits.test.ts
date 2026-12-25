@@ -12,7 +12,7 @@ const newPhoto = () => Uint8Array.from([0xff, 0xd8, 0xff, ++photos & 255, photos
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
 /** A stand-in for Upstash, and for Sarvam. Every paid call is written down. */
-function fakeServices({ counter = "works" as "works" | "down" | "refuses" | "nonsense" | "error", latestVoice = "works" as "works" | "fails", reading = "works" as "works" | "refused" | "no reply" | "stuck" | "unreadable" | "blank" } = {}) {
+function fakeServices({ counter = "works" as "works" | "down" | "refuses" | "nonsense" | "error", latestVoice = "works" as "works" | "fails", reading = "works" as "works" | "refused" | "faulty" | "no reply" | "stuck" | "unreadable" | "blank" } = {}) {
   const now = { reading };
   const data = new Map<string, number>();
   const expiry = new Map<string, number>();
@@ -35,7 +35,7 @@ function fakeServices({ counter = "works" as "works" | "down" | "refuses" | "non
     }
     paid.push(new URL(url).pathname);
     if (url.endsWith("/parse") && now.reading === "no reply") throw new TypeError("fetch failed");
-    if (url.endsWith("/parse")) return now.reading === "refused" ? reply({}, 503) : reply({ job_id: "job" });
+    if (url.endsWith("/parse")) return now.reading === "refused" ? reply({}, 400) : now.reading === "faulty" ? reply({}, 503) : reply({ job_id: "job" });
     if (url.endsWith("/status")) return now.reading === "stuck" ? reply({}, 500) : reply({ status: now.reading === "unreadable" ? "failed" : "completed" });
     if (url.endsWith("/results") && now.reading === "blank") return reply({ documents: [] });
     if (url.endsWith("/results")) return reply({ documents: [{ pages: [{ blocks: [{ text: "Share your OTP to update KYC today", reading_order: 1 }] }] }] });
@@ -447,6 +447,13 @@ describe("a reading that fails doesn't use up the phone's photo", () => {
     expect(counts(data)).toEqual([0, 0, 0]);
     now.reading = "works";
     for (let i = 0; i < 5; i++) expect((await readPhoto(newPhoto(), ME)).status).toBe(200);
+    expect((await readPhoto(newPhoto(), ME)).status).toBe(429);
+  });
+  it("Sarvam has a fault of its own: the phone gets its photo back, but it may have been paid, so the other two still count", async () => {
+    const { data } = fakeServices({ reading: "faulty" });
+    for (let i = 0; i < 3; i++) expect((await readPhoto(newPhoto(), ME)).status).toBe(503);
+    expect(counts(data)).toEqual([0, 3, 3]);
+    for (let i = 3; i < 20; i++) expect((await readPhoto(newPhoto(), ME)).status).toBe(503);
     expect((await readPhoto(newPhoto(), ME)).status).toBe(429);
   });
   it("Sarvam is paid, then gets stuck: trying the same photo again pays once and is counted once", async () => {

@@ -180,8 +180,8 @@ export async function readText(image: Uint8Array, mimeType: string): Promise<str
         });
         job.paid = true;
       } catch (error) {
-        // An error from Sarvam means it did no work. With no reply at all we can't be sure, so it counts as paid.
-        job.paid ||= !(error instanceof ReadProblem && error.message.includes("status "));
+        // When Sarvam refuses a photo (status 4xx) it did no work. After a fault of its own, or no reply, we can't be sure, so it counts as paid.
+        job.paid ||= !(error instanceof ReadProblem && error.refused);
         throw error;
       }
     }

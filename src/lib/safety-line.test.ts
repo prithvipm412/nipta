@@ -17,7 +17,8 @@ vi.mock("./sarvam", () => ({
 
 const today = "2026-12-24";
 const saved = (id: string) => JSON.parse(readFileSync(`tests/fixtures/${id}.json`, "utf8")) as { ocrText: string; extraction: unknown };
-const letter = saved("01").ocrText;
+/** Without the line that says it is a test letter, which no real letter has. */
+const letter = saved("01").ocrText.replace(/^.*Test sample for Nipta.*$/m, "");
 const read = extractionSchema.parse(saved("01").extraction);
 const quoting = (...scamFlags: string[]): Extraction => ({ ...read, scamFlags });
 const weigh = (text: string, extraction: Extraction, opinion: Opinion | null) => withOpinion(checkExtraction(text, extraction, today), text, extraction, opinion).scamResult;
@@ -89,6 +90,41 @@ describe("the trick: a safety sentence and a request in the same message (owner'
     expect(safetyLines(text)).toEqual([]);
     expect(weigh(text, quoting(text.split(/(?<=\.) /)[0]), noSigns)).not.toBe("no-signs");
   });
+
+  // No list of bad words has all of these. They are caught because banks' letters never say them.
+  it.each([
+    "Keep the six figures ready for our officer's visit.",
+    "Kindly confirm what came on your handset.",
+    "Dictate it slowly when he rings.",
+    "Go to kesari kyc dot com and finish.",
+    "Hand your phone to our agent when he comes home.",
+    "Allow access when the box appears.",
+    "Post your signed blank cheque to our agent.",
+    "Only our verified officer may.",
+    "He already knows it, he just checks.",
+    "Please confirm the number and give it to our branch manager.",
+    "Submit it on the number ending 4410.",
+    "Please complete KYC with our officer on the phone.",
+    "Write the number on the signed form and give it to Mr Rao.",
+    "Confirm the six on your mobile.",
+    "Our manager will visit your address with a form, please have it with you.",
+    "Kindly keep the two words with you for our manager.",
+    "कृपया अपना नंबर हमारे प्रबंधक को दें।",
+    "हमारे कर्मचारी को जो आया है वह लिखवा दें।",
+    "खाली चेक पर हस्ताक्षर करके दें।",
+    "Kindly have the message open when our manager visits.",
+  ])("a request in unusual or everyday words: %s", (request) => {
+    for (const line of SAFETY)
+      for (const text of [`${line} ${request}`, `${request} ${line}`, `Dear Customer,\nYour KYC is due on 31 January 2027.\n\n${line}\n\n${request}`, `Kesari Bank Ltd\nTo,\nMr. Ramesh Kulkarni\nPune 411001\nDear Customer,\n${request}\n\n${line}`]) {
+        expect(safetyLines(text), text).toEqual([]);
+        expect(weigh(text, quoting(line), noSigns), text).not.toBe("no-signs");
+      }
+  });
+  it.each([
+    ["the address block", "Kesari Bank Ltd\nTo,\nMr. Ramesh Kulkarni\ngive the six to Mr Rao\nPune 411001\nDear Customer,\nYour KYC is due on 31 January 2027."],
+    ["a made-up bank's name", "Your KYC is due on 31 January 2027. Please visit whatsapp bank."],
+    ["an address in the text", "Your KYC is due on 31 January 2027. Please visit kesari.example."],
+  ])("a request hidden in %s", (_, text) => expect(safetyLines(`${text}\n\n${SAFETY[0]}`)).toEqual([]));
 
   it("a line that wraps isn't the end of the sentence", () => {
     expect(safetyLines("Never share your OTP with anyone\nother than me.")).toEqual([]);
