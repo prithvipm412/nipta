@@ -1,6 +1,6 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `41183d9`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `8895a10`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
 
@@ -158,7 +158,71 @@ In letter 24, 040-0000-1175 was read as `040-0001-1175`. The app no longer repea
 - **`3d6d1cd`, a tap the moment a screen appears:** eight out of eight fast runs reached the right screen.
 - **Lasting test:** `tests/eval/tasks.test.ts`. I broke the calendar, the storage, the wording and the fix for b in twelve ways in copies, and it failed each time.
 
-**Not checked:** adding the file on a real iPhone or Android phone. The owner should try that on both. The new Hindi, Part 10 of `docs/hindi-review.md`, still needs the owner's check.
+**Not checked:** adding the file on a real iPhone or Android phone. The owner should try that on both. The Hindi, Part 10 of `docs/hindi-review.md`, was approved by the owner on 25 December (`43bbccf`).
+
+### 12. The nine new languages: safe to use, but some lines need fixing
+
+Reviewed at `8895a10`. **No translated line I checked lost a "not", and no date or number is wrong.** Three lines say the wrong thing, and several scam warnings came out weaker than the English. The scam result and the last date always have the English underneath.
+
+No person who speaks these languages has read the lines. "My reading" below means mine, and I'm a machine too.
+
+**Fix now, at no cost.** Set these to `null` in `src/data/translations/`, so the app shows the English:
+
+- **a. Kannada and Telugu, "Ask your branch what else they need, and by when..."** Both say "ask your branch what else **you** need". This is the next step when the bank wants something more. My reading; not sent for back-translation.
+- **b. Malayalam, "A utility bill or rent agreement is only a temporary address proof..."** It says these can only be used to prove a **temporary address**. My reading; not sent for back-translation. In Bengali, Gujarati, Tamil and Telugu the line can be read that way too, as the English can.
+
+**Fix with a new translation (costs money, so the owner decides).** English alone would be worse here, because someone who can't read it would lose the warning:
+
+- **c. "Likely a scam" became "may be" or "could be".** Result line: Kannada, Malayalam, Odia, Tamil, Telugu. Title: Gujarati, Malayalam, Tamil, Telugu.
+- **d. "Never" became "not".** "A real bank never does": Tamil, in both the OTP line and the net banking line. "Never through this message": Bengali and Odia. Each is still a clear no.
+
+**Small, no cost:**
+
+- **e. The two dropdowns shave the bottoms off some letters,** most clearly in Kannada (even in its own name, ಕನ್ನಡ), then Telugu, Marathi and Odia. They need a taller line. Buttons and normal text are fine.
+- **f. On "Fix something", the closed "What the letter asks" dropdown cuts off its sentence** in all nine languages. English has the same problem (391 pixels of text in 275).
+- **g. Odd wording, by my reading:** "pushes you to contact" is a physical push in Bengali and Punjabi. "Utility bill" is "usage fee" in Tamil. The Odia lines switch between the polite and the familiar "you", and the Telugu title uses the familiar "Stop". Kannada says a signed copy "is needed", where the English says "may". Bengali spells "Nipta" in two ways on the first screen.
+
+**Raw back-translations that differ from the English** (Sarvam Translate, exactly as they came back):
+
+| English line | Language | Came back as |
+| --- | --- | --- |
+| Stop. Likely a scam | Gujarati | Hold on. This may be a scam. |
+| | Malayalam | Stop. This could be a scam. |
+| | Tamil | Hold on, this may be a scam. |
+| | Telugu | Stop. This may be a scam. |
+| Likely a scam. Contact your bank only through its official number or branch, never through this message. | Bengali | This is likely a scam. Contact your bank through its official number or branch, not through this message. |
+| | Gujarati | This is likely a scam. Contact your bank through their official number or branch, never through this message. |
+| | Kannada | This may be a scam. Contact your bank only through its official number or branch, never through this message. |
+| | Malayalam | This could be a scam. Contact your bank only through their official number or branch, never contact through this message. |
+| | Odia | This could possibly be a scam. Contact your bank through its official number or branch, and not through this message. |
+| | Tamil | This could be a scam. Contact your bank's official number or branch only, never contact through this message. |
+| | Telugu | This may be a scam. Contact your bank only through its official number or branch, never through this message. |
+| It asks for an OTP, PIN, password or card details. A real bank never does. | Tamil | This asks for an OTP, PIN, password, or card details. A genuine bank would not ask for this. |
+| Not sure. Check with your bank's official number before doing anything. | Tamil | I don't know. Before doing anything, call your bank's official number and ask. |
+| | Punjabi | It's not certain. Before doing anything, call your bank on its official number and ask. |
+| We couldn't find a deadline we're sure of in this photo. | Bengali | We can't find any legitimate expiration date on this picture. |
+| | Gujarati | We did not receive any specific time frame in the photo. |
+| | Kannada | We did not receive a valid deadline in this photo. |
+| | Malayalam | I could not find an accurate end date in this photo. |
+| | Marathi | We did not receive a valid deadline for this photo. |
+| | Odia | We didn't receive a confirmation email with the photo. Sent again alone: We could not find the exact time period in this photograph. |
+| | Tamil | We could not find any legitimate expiration date on this photo. |
+| | Telugu | We could not find an accurate date on this photo. |
+| No warning signs found. | Marathi | No danger signs were found. |
+
+By my reading, the "only" missing in Bengali, Gujarati and Odia is in the lines themselves, the Odia deadline line is right, and the other deadline lines are close enough.
+
+**What was sent, and what wasn't.** All the safety lines would have cost about ₹41, and the cap was ₹15. I spent ₹14.28. Sent, in all nine languages: the scam title, "Don't click any link...", the OTP line, "likely" and "not sure", the first sentence of "no warning signs", the last date, "no deadline", "we don't know the last date", "the last date has passed", "today is the last day" and "38 days left". **Not sent, only read by me:** the net banking line (its "never" sentence is the same as in the OTP line), the other scam reasons, the 1930 line, "Not sure about this one", where to find the official number, "1 day left", and everything outside the safety lines.
+
+**Checked and fine:**
+
+- **The guard:** all 1,437 translated lines keep their placeholders, numbers, ₹ amounts and web addresses. I damaged lines in about 14,000 ways, and every damaged or missing line showed in English instead. Three lines were already turned down (Kannada and Odia "utility bill", Malayalam "Voter ID"). The guard can't notice a changed meaning, such as a and b.
+- **English underneath:** the scam title, all nine reasons, "Don't click...", the 1930 line, all three results, the last date, "no deadline", "the last date has passed" and the task list.
+- **The machine-translated note** shows in the new language and in English on every screen, except the letter and the practice. Those show "This part is only in English and Hindi" in both.
+- **Script and layout:** 32 screens in each of nine languages, at 375 and 320 pixels wide. Every letter has a real shape, with no empty boxes, and no button text overflows. I planted nine faults to test this check, and it caught all nine.
+- **Unchanged:** 30 of 30 letters, 15 of 15 held-out messages, the clerk's voice, and the code for scam rules, reading letters, the steps, the letter to the bank and the practice.
+
+**Not checked:** a real phone (this was Chrome on a Mac, which has its own fonts, so please open Odia, Malayalam and Punjabi on an iPhone and an Android phone), and how the nine saved recordings sound.
 
 ## Step 6: checked and fine
 
