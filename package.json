@@ -9,8 +9,9 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run eval",
-    "eval": "tsx scripts/eval.ts"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run eval && npm run test:browser",
+    "eval": "tsx scripts/eval.ts",
+    "test:browser": "tsx tests/browser/full-flow.ts"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -25,6 +26,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "playwright-core": "1.66.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5",

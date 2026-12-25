@@ -140,9 +140,10 @@ In letter 24, 040-0000-1175 was read as `040-0001-1175`. The app no longer repea
 
 **Also checked in `41183d9`:** a new answer or language reaches the task. "See the steps" asks what has changed instead of showing an empty page. The line about the calendar appears when a task is done or about to be deleted, and only if its date is still ahead. Two letters never got each other's date. A task deleted in another tab doesn't come back.
 
+**Both faults now have an automatic test.** `npm run check` ends with a browser test of the whole flow, planned in CLAUDE.md, section 3. In copies of the app I put both faults back and broke seven other things, such as letting a scam through or guessing a cut-off date. It failed each time, and an unbroken copy passed.
+
 **Open:**
 
-- **Fault a has no automatic test.** It only shows when someone taps through the screens, and `npm run check` doesn't do that. Fault b is in the lasting test. CLAUDE.md, section 3, plans one browser test of the full flow, which would cover it.
 - **Left as it is, on purpose:** the same letter is listed twice if its date was changed and it is photographed again. Merging by bank and type alone could mix up two people's letters. The user can delete the extra one.
 
 **Checked and fine**, in a phone-sized window on this computer, with saved answers:
