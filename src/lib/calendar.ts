@@ -4,7 +4,7 @@ import { taskName, type Task } from "./tasks";
 
 const TEXT = {
   en: { title: (bank: string) => `Last date for KYC: ${bank}`, note: "This is the date you confirmed in Nipta. The bank's own letter has the final word." },
-  hi: { title: (bank: string) => `KYC की आख़िरी तारीख़: ${bank}`, note: "यह वही तारीख़ है जो आपने Nipta में सही बताई थी। आख़िरी फ़ैसला बैंक के पत्र का है।" },
+  hi: { title: (bank: string) => `KYC की आख़िरी तारीख़: ${bank}`, note: "यह वही तारीख़ है जो आपने Nipta में सही बताई थी। बैंक के पत्र में लिखी तारीख़ ही आख़िरी मानी जाएगी।" },
 };
 
 /** The reminders that still lie ahead: 7 days and 1 day before. */

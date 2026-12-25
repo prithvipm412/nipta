@@ -54,7 +54,7 @@ const GIVEN: FollowUp = {
 };
 const ASKED: FollowUp[] = [
   { en: "Ask your branch what else they need, and by when. If the last date is different now, change it here.", hi: "अपनी शाखा से पूछ लें कि और क्या देना है और कब तक। अगर आख़िरी तारीख़ बदल गई है, तो उसे यहाँ बदलें।" },
-  { en: "Give it only at your branch, or in a way the bank's letter lists.", hi: "इसे सिर्फ़ अपनी शाखा में दें, या बैंक के पत्र में बताए तरीके से।" },
+  { en: "Give it only at your branch, or in a way the bank's letter lists.", hi: "इसे सिर्फ़ अपनी शाखा में दें, या बैंक के पत्र में बताए तरीक़े से।" },
 ];
 const DONE: FollowUp = { en: "This is finished. Keep any receipt or message from the bank.", hi: "यह काम पूरा हो गया। बैंक की रसीद या संदेश हो, तो संभालकर रखें।" };
 
