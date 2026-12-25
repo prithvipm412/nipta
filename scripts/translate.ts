@@ -11,7 +11,7 @@ import { translateLine } from "../src/lib/sarvam";
 import type { SavedLines } from "../src/lib/translate";
 import { MACHINE_NOTE } from "../src/app/language-picker";
 import { SCREENS } from "../src/app/screen-text";
-import { englishLines, LEFT_IN_ENGLISH } from "./english-lines";
+import { englishLines, LEFT_IN_ENGLISH, TURNED_DOWN } from "./english-lines";
 
 const UNCHANGED = "Give a self-declaration that your KYC details have not changed. That is enough. You don't need new documents.";
 const FINAL_WORD = "The bank's own letter and branch have the final word.";
@@ -115,15 +115,11 @@ const REWORDED: Partial<Record<Translated, Record<string, string>>> = {
   },
 };
 
-/** Lines whose meaning came back wrong, and that aren't worth paying for again: a "utility bill" became a "useful bill". They stay in English there. */
-const UTILITY_BILL = "A utility bill or rent agreement is only a temporary address proof, so it isn't enough this time.";
-const TURNED_DOWN: Partial<Record<Translated, string[]>> = { kn: [UTILITY_BILL], or: [UTILITY_BILL] };
-
 /** The words for {bank} and the like would be translated too, so they are sent as {X}. {n} and {deadline} come back whole. */
 const STAND_IN = "{X}";
 const NAMED = /\{(?!n\}|deadline\})[^{}]*\}|\bcybercrime\.gov\.in\b/;
-const sent = (piece: string, language?: Translated) =>
-  (language && REWORDED[language]?.[piece]) ?? (CLEARER[piece] ?? piece).replace(/\{(?!n\}|deadline\})[^{}]*\}/, STAND_IN);
+const sent = (piece: string, language: Translated) =>
+  REWORDED[language]?.[piece] ?? (CLEARER[piece] ?? piece).replace(/\{(?!n\}|deadline\})[^{}]*\}/, STAND_IN);
 
 /** Puts the name back. Tidies only punctuation: a "|" for a "।", spaces inside quotation marks, and a full stop on a label that has none. */
 function received(piece: string, translated: string): string {
@@ -137,13 +133,15 @@ function received(piece: string, translated: string): string {
 const places = Object.values(englishLines()).map((lines) => lines.filter((line) => !LEFT_IN_ENGLISH.includes(line)));
 const lines = places.flat();
 const piecesOf = (line: string) => PIECES[line] ?? [line];
+/** Not worth paying for again. */
+const turnedDown = (line: string, language: Translated) => TURNED_DOWN[language]?.includes(line) ?? false;
 
 /** Lines from the same screen travel together, which tells the translator what they are about and needs far fewer requests. */
-function groups(language?: Translated, known: Record<string, string> = {}): string[][] {
+function groups(language: Translated, known: Record<string, string>): string[][] {
   const seen = new Set<string>();
   return places.flatMap((place) => {
     const made: string[][] = [];
-    for (const piece of place.flatMap(piecesOf)) {
+    for (const piece of place.filter((line) => !turnedDown(line, language)).flatMap(piecesOf)) {
       const text = sent(piece, language);
       if (seen.has(text) || known[text]) continue;
       seen.add(text);
@@ -198,7 +196,7 @@ async function translateInto(language: Translated) {
   for (const line of lines) {
     const parts = piecesOf(line).map((piece) => known[sent(piece, language)] && received(piece, known[sent(piece, language)]));
     const translated = parts.join(" ");
-    saved[line] = parts.every(Boolean) && !lostFact(line, translated, language) && !TURNED_DOWN[language]?.includes(line) ? translated : null;
+    saved[line] = parts.every(Boolean) && !lostFact(line, translated, language) && !turnedDown(line, language) ? translated : null;
   }
   writeFileSync(`src/data/translations/${language}.json`, JSON.stringify(saved, null, 2) + "\n");
   console.log(`${language}: ${Object.values(saved).filter(Boolean).length} of ${lines.length} lines`);

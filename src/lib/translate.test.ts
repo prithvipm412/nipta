@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { englishLines, LEFT_IN_ENGLISH, scamReasons } from "../../scripts/english-lines";
+import { englishLines, LEFT_IN_ENGLISH, scamReasons, TURNED_DOWN } from "../../scripts/english-lines";
 import { DUE_DATE } from "../app/due-date";
 import { SCAM_RESULT } from "../app/scam-result";
 import { SCREENS } from "../app/screen-text";
@@ -72,11 +72,12 @@ describe.each(TRANSLATED_LANGUAGES)("the saved %s lines", (language) => {
     const wrong = Object.entries(SAVED[language]).flatMap(([english, translated]) => (translated ? [[english, lostFact(english, translated, language)]] : [])).filter(([, lost]) => lost);
     expect(wrong).toEqual([]);
   });
-  it("have every warning, scam reason and deadline line, and at most one other line is missing", () => {
+  it("are all there except the ones turned down, which are never a warning, a scam reason or about the last date", () => {
     const { scam, dont, report, notSure, noDeadline, deadline } = SCREENS;
     const vital = [scam, dont, report, notSure, noDeadline, deadline, ...scamReasons(), ...Object.values(SCAM_RESULT).map(({ en }) => en), ...Object.values(DUE_DATE.en), CLOSING.en.noDate, TO_TRANSLATE.lastDate];
     expect(vital.filter((line) => !translation(line, language))).toEqual([]);
-    expect(Object.values(SAVED[language]).filter((line) => line === null).length).toBeLessThanOrEqual(1);
+    const missing = Object.keys(SAVED[language]).filter((line) => !SAVED[language][line]);
+    expect(missing.sort()).toEqual([...(TURNED_DOWN[language] ?? [])].sort());
   });
   it("use Unicode's own month names", () => {
     const name = new Intl.DateTimeFormat(`${language}-IN-u-nu-latn`, { month: "long", timeZone: "UTC" });
