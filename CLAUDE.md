@@ -44,7 +44,7 @@ Before writing any Sarvam code, read https://docs.sarvam.ai/llms.txt and write t
 | Read the letter | Document AI (Parse) or Sarvam Vision | Keep the raw text; extraction works from it |
 | Extract fields, explain, draft, role-play | Sarvam-105B (chat) | Structured JSON output for extraction |
 | User speaks | Speech to text (Saaras) | Hindi, English, Hinglish |
-| Read aloud and the clerk's voice | Sarvam's latest TTS model (beta), falling back to Bulbul v4 Flash | Cache every audio clip |
+| Read aloud and the clerk's voice | Sarvam's latest TTS model (beta), falling back to Bulbul v4 Flash | Save only fixed audio: the clerk's lines and the sample letters |
 | Optional | Translate | Only if the chat model's Hindi isn't good enough |
 
 Using several products earns hackathon points, but **only add one when it works fully**.
@@ -87,7 +87,8 @@ Scam screen: say it's very likely a fraud and why (the flags found), what not to
 | Real people trying it (28 Dec) | ₹100 |
 | Kept for the judges and demo | ₹300 |
 
-- Every Sarvam call goes through one wrapper, `src/lib/sarvam.ts`, which logs the estimated cost, caches by input hash, and refuses live calls past a limit.
+- Every Sarvam call goes through one wrapper, `src/lib/sarvam.ts`, which logs the estimated cost and refuses live calls past a limit.
+- **Nothing from the voice practice or a real letter is saved** (owner's rule, 25 Dec): not the recording, the words, the photo or the letter's text, and not in the cache or the logs. Only fixed content is cached: the clerk's audio, and our own fictional sample and test letters. The task list in step 7 stays on the user's phone.
 - **Local development** (`nipta-dev` key): log to `logs/spend.csv`; stop live calls at `SARVAM_BUDGET_INR=600`.
 - **Live site** (`nipta-demo` key): Vercel can't keep files, so daily limits use a tiny counter store (for example Upstash Redis, free tier) that holds only counts, never user data. Limits: 40 live uploads and 15 voice practices a day. Past the limit, offer the sample letters.
 - `SARVAM_MODE=replay` (the default for tests and development) answers from saved responses in `tests/fixtures/`. `SARVAM_MODE=live` only when deliberately recording or checking.
