@@ -3,7 +3,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, write
 import path from "node:path";
 import { z } from "zod";
 import sample01 from "../data/samples/01.json";
-import { takeOne } from "./daily-limits";
+import { NOBODY, takeOne } from "./daily-limits";
 import { ReadProblem } from "./errors";
 import { normalise } from "./dates";
 import { isKycType } from "./doc-types";
@@ -54,8 +54,9 @@ function savedAnswers(): Saved[] {
 
 /** Counts one use on the public site, or stops here when there are none left. */
 async function count(...use: Parameters<typeof takeOne>) {
-  const answer = await takeOne(...use);
+  const { answer, giveBack } = await takeOne(...use);
   if (answer !== "ok") throw new ReadProblem(answer);
+  return giveBack;
 }
 
 /** One of our 25 made-up test letters, by its photo or its text. */
@@ -136,29 +137,55 @@ const resultsSchema = z.object({
   ),
 });
 
+type Job = { id: string | null; paid: boolean; phone: string; freeTries: number };
 /** Photos already sent, so "Try again" picks up the same paid job. In memory only: gone when the app stops. */
-const jobs = new Map<string, string>();
+const jobs = new Map<string, Job>();
+/** How often a phone can try its own paid photo again without being counted. Each try can still cost a few paise for the later steps. */
+const FREE_TRIES = 3;
 
-/** The letter's text, from Document AI. */
-export async function readText(image: Uint8Array, mimeType: string, visitor = "unknown"): Promise<string> {
+/** Counts a photo on the public site. Call it before reading. It returns what to do if the reading fails: the phone gets its photo back. */
+export async function countPhoto(image: Uint8Array, visitor = NOBODY): Promise<() => Promise<void>> {
+  const hash = sha256(image);
+  if (!onVercel() || !isLive() || savedAnswer("imageSha256", hash)) return async () => {};
+  const known = jobs.get(hash);
+  if (known?.id && known.phone === visitor.phone && known.freeTries > 0) {
+    known.freeTries--;
+    return async () => {};
+  }
+  const giveBack = await count("photos", visitor);
+  const job = { id: known?.id ?? null, paid: Boolean(known?.id), phone: visitor.phone, freeTries: FREE_TRIES };
+  jobs.set(hash, job);
+  return () => giveBack(job.paid);
+}
+
+/** The letter's text, from Document AI. On the public site, countPhoto must come first. */
+export async function readText(image: Uint8Array, mimeType: string): Promise<string> {
   const hash = sha256(image);
   const saved = savedAnswer("imageSha256", hash);
   if (saved) return saved.ocrText;
   if (!isLive()) throw new ReadProblem("no-saved-answer");
-  if (onVercel()) await count("photos", visitor);
 
   const raw = await cached(isTestLetter("imageSha256", hash), `parse-${hash}`, async () => {
-    const jobId =
-      jobs.get(hash) ??
-      (await paid("parse", PARSE_PRICE, async () => {
-        const form = new FormData();
-        form.append("file", new Blob([new Uint8Array(image)], { type: mimeType }), mimeType === "image/png" ? "letter.png" : "letter.jpg");
-        form.append("output_format", "md");
-        form.append("auto_orient", "true");
-        const { job_id } = jobSchema.parse(await call("/doc-ai/v1/job/parse", { method: "POST", body: form }));
-        return { value: job_id, cost: PARSE_PRICE };
-      }));
-    jobs.set(hash, jobId);
+    const job = jobs.get(hash) ?? { id: null, paid: false, phone: "", freeTries: 0 };
+    jobs.set(hash, job);
+    if (!job.id) {
+      try {
+        job.id = await paid("parse", PARSE_PRICE, async () => {
+          const form = new FormData();
+          form.append("file", new Blob([new Uint8Array(image)], { type: mimeType }), mimeType === "image/png" ? "letter.png" : "letter.jpg");
+          form.append("output_format", "md");
+          form.append("auto_orient", "true");
+          const { job_id } = jobSchema.parse(await call("/doc-ai/v1/job/parse", { method: "POST", body: form }));
+          return { value: job_id, cost: PARSE_PRICE };
+        });
+        job.paid = true;
+      } catch (error) {
+        // An error from Sarvam means it did no work. With no reply at all we can't be sure, so it counts as paid.
+        job.paid ||= !(error instanceof ReadProblem && error.message.includes("status "));
+        throw error;
+      }
+    }
+    const jobId = job.id;
 
     const giveUpAt = Date.now() + 60_000;
     for (;;) {
@@ -166,7 +193,7 @@ export async function readText(image: Uint8Array, mimeType: string, visitor = "u
       const { status } = statusSchema.parse(await call(`/doc-ai/v1/job/${jobId}/status`));
       if (status === "completed" || status === "partially_completed") break;
       if (status === "failed" || status === "rejected") {
-        jobs.delete(hash);
+        job.id = null;
         throw new ReadProblem("unreadable", status);
       }
       if (Date.now() > giveUpAt) throw new ReadProblem("slow", "parse");
@@ -318,7 +345,7 @@ async function speakWith(job: string, model: string, price: number, text: string
  * Save only our own fixed lines, such as the clerk's. The text read aloud on the site comes from someone's letter.
  * The public site does this a set number of times a day. After that the phone's own voice reads aloud.
  */
-export async function speak(text: string, language: "en" | "hi", { latestTimeout = 4000, voice = "reader" as Voice, save = false, visitor = "unknown" } = {}): Promise<string> {
+export async function speak(text: string, language: "en" | "hi", { latestTimeout = 4000, voice = "reader" as Voice, save = false, visitor = NOBODY } = {}): Promise<string> {
   if (!isLive()) throw new ReadProblem("no-saved-answer");
   if (onVercel()) await count("readAloud", visitor);
   const latest = process.env.SARVAM_TTS_BETA_MODEL;

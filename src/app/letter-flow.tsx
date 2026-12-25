@@ -8,6 +8,7 @@ import type { Reading } from "@/lib/read-letter";
 import { safeConsequence, type Facts } from "@/lib/facts";
 import { NextSteps, NO_PROGRESS, type NextScreen, type Progress } from "./next-steps";
 import { preparePhoto } from "./prepare-photo";
+import { phoneHeader } from "./phone-id";
 import { COUNT_NOTE } from "./privacy";
 import { ScamResultNote } from "./scam-result";
 import { card, input, primary, secondary } from "./styles";
@@ -78,7 +79,7 @@ export function LetterFlow() {
     try {
       const body = new FormData();
       body.append("photo", file);
-      const response = await fetch("/api/read", { method: "POST", body });
+      const response = await fetch("/api/read", { method: "POST", headers: phoneHeader(), body });
       const answer = (await response.json()) as { reading?: Reading; message?: string };
       // Today's limit is reached, so the sample letter is the way on, not "Try again".
       if (response.status === 429 && answer.message) return swap(waiting, { name: "error", message: answer.message, tryAgain: false });

@@ -5,8 +5,10 @@ import { stamp } from "./stamp";
 
 /** How often a day the live site may use paid services (CLAUDE.md, section 6). After that it offers the sample letters, self-check or the phone's own voice. */
 export const DAILY_LIMITS = { photos: 40, practices: 15, readAloud: 20 };
-/** One visitor's share of those, so that nobody can use up everyone's day. */
-export const VISITOR_LIMITS = { photos: 5, practices: 3, readAloud: 5 };
+/** One phone's share of those, so that nobody can use up everyone's day. */
+export const PHONE_LIMITS = { photos: 5, practices: 3, readAloud: 5 };
+/** All phones on one internet address together, such as a home or office Wi-Fi. This stops someone who keeps changing the phone's ID. */
+export const ADDRESS_LIMITS = { photos: 20, practices: 10, readAloud: 15 };
 type Kind = keyof typeof DAILY_LIMITS;
 /** The counters' names in the store. Giving one a new name starts it again from zero, for everyone. */
 const COUNTERS = { photos: "photos", practices: "voice-practices", readAloud: "read-aloud" };
@@ -26,15 +28,22 @@ function network(address: string): string {
   return groups.slice(0, 4).map((group) => parseInt(group, 16).toString(16)).join(":");
 }
 
+/** Who is asking, as two salted hashes. */
+export type Visitor = { phone: string; address: string };
+
 /**
- * Who is asking, as a salted hash of the internet address. The address itself is never stored or logged. The date is part of the hash,
- * so one day can't be matched with another. Vercel sets this header itself, so a visitor can't change it.
+ * The phone's random ID and its internet address are never stored or logged, only these hashes of them. The date is part of a hash, so one
+ * day can't be matched with another. Vercel sets the address itself, so a visitor can't change it. They can change the ID, which is why
+ * the address has a limit too. Requests without a proper ID share one phone's share for each address.
  */
-export function visitorOf(request: Request): string {
-  const address = request.headers.get("x-forwarded-for")?.split(",").pop()?.trim().toLowerCase() || "unknown";
-  return stamp("visitor", `${todayInIndia()}|${network(address)}`);
+export function visitorOf(request: Request): Visitor {
+  const address = network(request.headers.get("x-forwarded-for")?.split(",").pop()?.trim().toLowerCase() || "unknown");
+  const id = request.headers.get("x-nipta-phone") ?? "";
+  const phone = /^[0-9a-f]{32}$/.test(id) ? id : `no ID, ${address}`;
+  return { phone: stamp("phone", `${todayInIndia()}|${phone}`), address: stamp("address", `${todayInIndia()}|${address}`) };
 }
-const share = (kind: Kind, visitor: string) => `nipta:visitor:${visitor}:${COUNTERS[kind]}`;
+export const NOBODY: Visitor = { phone: "unknown", address: "unknown" };
+const share = (kind: Kind, who: keyof Visitor, visitor: Visitor) => `nipta:${who === "phone" ? "visitor" : "address"}:${visitor[who]}:${COUNTERS[kind]}`;
 
 const repliesSchema = z.array(z.object({ result: z.union([z.number(), z.string(), z.null()]) }));
 
@@ -62,27 +71,46 @@ async function store(...commands: (string | number)[][]): Promise<(number | stri
   }
 }
 
-const within = (count: unknown, limit: number) => typeof count === "number" && count >= 1 && count <= limit;
+export type Use = {
+  answer: "ok" | "phone-limit" | "address-limit" | "daily-limit";
+  /** For a use that came to nothing. The phone always gets it back. The other two limit what is spent, so they only do when nothing was paid. */
+  giveBack: (paid: boolean) => Promise<void>;
+};
 
-/** Counts one use before anything is paid for. Anything but "ok" means no, also when the counter can't be reached. */
-export async function takeOne(kind: Kind, visitor: string): Promise<"ok" | "visitor-limit" | "daily-limit"> {
-  // Their own share comes first, so that someone who is past it no longer uses up everyone's. It is deleted 24 hours after the first use.
-  const own = (await store(["SET", share(kind, visitor), 0, "EX", KEEP_VISITOR, "NX"], ["INCR", share(kind, visitor)]))?.[1];
-  if (!within(own, VISITOR_LIMITS[kind])) return typeof own === "number" ? "visitor-limit" : "daily-limit";
-  const everyone = (await store(["INCR", today(kind)], ["EXPIRE", today(kind), KEEP_COUNT]))?.[0];
-  return within(everyone, DAILY_LIMITS[kind]) ? "ok" : "daily-limit";
+/** Counts one use before anything is paid for. Any answer but "ok" means no, also when the counter can't be reached. */
+export async function takeOne(kind: Kind, visitor: Visitor): Promise<Use> {
+  // The smallest share comes first, so that someone who is past it no longer uses up the others'.
+  const limits = [
+    { key: share(kind, "phone", visitor), limit: PHONE_LIMITS[kind], full: "phone-limit" },
+    { key: share(kind, "address", visitor), limit: ADDRESS_LIMITS[kind], full: "address-limit" },
+    { key: today(kind), limit: DAILY_LIMITS[kind], full: "daily-limit" },
+  ] as const;
+  const giveBack = async (paid: boolean) => {
+    // The first command keeps a counter that has just been deleted from coming back for good.
+    const keys = limits.slice(0, paid ? 1 : 3).map(({ key }) => key);
+    await store(...keys.flatMap((key) => [["SET", key, 0, "EX", KEEP_VISITOR, "NX"], ["DECR", key]]));
+  };
+  for (const { key, limit, full } of limits) {
+    // A visitor's counters are deleted 24 hours after the first use. Later uses don't make that longer.
+    const reply = full === "daily-limit" ? (await store(["INCR", key], ["EXPIRE", key, KEEP_COUNT]))?.slice(0, 1) : (await store(["SET", key, 0, "EX", KEEP_VISITOR, "NX"], ["INCR", key]))?.slice(1);
+    const count = reply?.[0];
+    if (typeof count !== "number") return { answer: "daily-limit", giveBack };
+    if (count > limit) return { answer: full, giveBack };
+  }
+  return { answer: "ok", giveBack };
 }
 
 /** Whether this visitor can start another practice today, without using one up. */
-export async function practicesLeft(visitor: string): Promise<boolean> {
-  const reply = await store(["GET", today("practices")], ["GET", share("practices", visitor)]);
-  return reply !== null && Number(reply[0] ?? 0) < DAILY_LIMITS.practices && Number(reply[1] ?? 0) < VISITOR_LIMITS.practices;
+export async function practicesLeft(visitor: Visitor): Promise<boolean> {
+  const reply = await store(["GET", share("practices", "phone", visitor)], ["GET", share("practices", "address", visitor)], ["GET", today("practices")]);
+  const limits = [PHONE_LIMITS.practices, ADDRESS_LIMITS.practices, DAILY_LIMITS.practices];
+  return reply !== null && limits.every((limit, i) => Number(reply[i] ?? 0) < limit);
 }
 
 /** Allows one answer in a practice. Without an ID it starts a new practice, which counts for today. Null means no. */
-export async function takeTurn(practice: string | null, visitor: string): Promise<string | null> {
+export async function takeTurn(practice: string | null, visitor: Visitor): Promise<string | null> {
   if (practice === null) {
-    if ((await takeOne("practices", visitor)) !== "ok") return null;
+    if ((await takeOne("practices", visitor)).answer !== "ok") return null;
     const id = randomUUID();
     const reply = await store(["SET", `nipta:practice:${id}`, TRIES_PER_PRACTICE - 1, "EX", KEEP_PRACTICE]);
     return reply?.[0] === "OK" ? id : null;

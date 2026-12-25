@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { DraftKind } from "@/lib/draft";
 import type { Language } from "@/lib/facts";
 import { clipName, CLOSING, feedback, MAX_TURNS, nextQuestion, QUESTIONS, type Turn } from "@/lib/practice";
+import { phoneHeader } from "./phone-id";
 import { COUNT_NOTE } from "./privacy";
 import { card, input, primary, secondary } from "./styles";
 
@@ -117,7 +118,7 @@ export function Practice({
   useEffect(() => {
     alive.current = true;
     const stop = new AbortController();
-    fetch("/api/practice", { signal: stop.signal })
+    fetch("/api/practice", { headers: phoneHeader(), signal: stop.signal })
       .then((response) => response.json())
       .then((answer: { listening?: boolean }) => setListening(answer.listening === true))
       .catch(() => !stop.signal.aborted && setListening(false));
@@ -178,7 +179,7 @@ export function Practice({
     if ("audio" in answer) body.append("audio", answer.audio);
     else body.append("text", answer.text);
     try {
-      const response = await fetch("/api/practice", { method: "POST", body });
+      const response = await fetch("/api/practice", { method: "POST", headers: phoneHeader(), body });
       const result = (await response.json()) as { heard?: string; covered?: boolean; named?: number; problem?: string; practice?: string | null };
       if (!alive.current) return;
       const practice = result.practice ?? id;

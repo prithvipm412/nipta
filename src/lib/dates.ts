@@ -30,12 +30,15 @@ function toCount(words: string): number {
 }
 
 const NUKTA = /\u093C/g;
+/** Marks that can't be seen, which phones and OCR put inside words. */
+const INVISIBLE = /[\u00AD\u200B-\u200F\u2060\uFEFF]/g;
 
 /** One spelling for comparing text: OCR varies in spacing, case, Hindi nukta dots and digit script. */
 export function normalise(text: string): string {
   return text
     .normalize("NFC")
     .replace(NUKTA, "")
+    .replace(INVISIBLE, "")
     .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966))
     .replace(/\s+/g, " ")
     .trim()

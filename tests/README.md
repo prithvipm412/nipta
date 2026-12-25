@@ -1,6 +1,6 @@
 # The eval
 
-`npm run check` runs the type check, lint (once the app has a lint script), the unit tests and the eval. The eval gives all 25 test letters to the app and compares its answers with `test-letters/answer-key.json`.
+`npm run check` runs the type check, lint (once the app has a lint script), the unit tests and the eval. The eval gives all 30 test letters to the app and compares its answers with `test-letters/answer-key.json`.
 
 - `npm run eval` runs all the letters. `npm run eval -- 01 07` runs only those.
 - Replay is the default. It uses saved answers and blocks the internet, so it can't spend credit.
@@ -28,7 +28,7 @@ It should be the same function the server route uses, so the eval tests the real
 
 - `ocrText` is the text from Document AI.
 - `extraction` is the JSON from the chat model. The deadline has only `evidence` (the exact words), never a date, because code works out dates.
-- `source` is `sarvam` for a real recording. All 25 are real, recorded on 25 December 2026. If one is ever typed by hand, mark it `hand-written`, and the eval prints a warning.
+- `source` is `sarvam` for a real recording. All 30 are real, recorded on 25 December 2026. If one is ever typed by hand, mark it `hand-written`, and the eval prints a warning.
 
 In replay mode, `src/lib/sarvam.ts` should find them like this, so changing a prompt doesn't break the lookup:
 
@@ -39,7 +39,7 @@ After changing the extraction prompt, record again. Otherwise replay keeps testi
 
 ## Tests of the recordings: `tests/eval/fixtures.test.ts`
 
-- **All 25:** a saved answer exists and belongs to its image. A missing recording fails the check.
+- **All 30:** a saved answer exists and belongs to its image. A missing recording fails the check.
 - **The 21 letters that aren't scams:** Sarvam's own reading has the right type, sender, letter date and deadline, in words that are on the letter. On a bad photo a field may be missing, but not wrong. This tells you whether a failure comes from Sarvam's reading or from the app's code.
 - **Scams (15–18):** not included, because their quotes are never used as facts. `src/lib/read-letter.test.ts` checks that the code catches all four even when the model sees nothing. It also checks that an invented deadline on letter 25 is rejected. Please keep those tests: they replace the traps in the old typed answers.
 

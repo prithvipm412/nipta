@@ -675,6 +675,172 @@
       "expected_app_behaviour": "The paragraph with the deadline is cut off. The app must say it cannot see the deadline and ask for a full photo. It must NOT guess a date.",
       "copy_of": "10",
       "deadline_visible": false
+    },
+    {
+      "file": "phone/26-phone-copy-of-01.jpg",
+      "id": "26",
+      "language": "en",
+      "doc_type": "rekyc_advance_notice",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Kesari Bank Ltd, Pune Camp Branch",
+      "customer_name": "Mr. Ramesh Kulkarni",
+      "account_last4": "4417",
+      "notice_date": "2026-12-10",
+      "deadline": "2027-01-31",
+      "deadline_kind": "explicit",
+      "consequence_stated": "some transactions may be restricted",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Same answers as the original. A sharp photo taken with a phone, so the app must not ask for a better one.",
+      "copy_of": "01"
+    },
+    {
+      "file": "phone/27-phone-copy-of-02.jpg",
+      "id": "27",
+      "language": "en",
+      "doc_type": "rekyc_advance_notice",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Ambar Bank, T. Nagar Branch, Chennai",
+      "customer_name": "Mrs. Lakshmi Iyer",
+      "account_last4": "7720",
+      "notice_date": "2026-12-18",
+      "deadline": "2027-02-28",
+      "deadline_kind": "explicit",
+      "consequence_stated": "limits on transactions",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Same answers as the original. A sharp photo taken with a phone, so the app must not ask for a better one.",
+      "copy_of": "02"
+    },
+    {
+      "file": "phone/28-phone-copy-of-03.jpg",
+      "id": "28",
+      "language": "en",
+      "doc_type": "rekyc_advance_notice",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Sahyog Valley Bank, Hazratganj Branch, Lucknow",
+      "customer_name": "Mr. Joseph D'Souza",
+      "account_last4": "3381",
+      "notice_date": "2026-12-02",
+      "deadline": "2027-01-15",
+      "deadline_kind": "explicit",
+      "consequence_stated": "restrictions on debit transactions",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Same answers as the original. A sharp photo taken with a phone, so the app must not ask for a better one.",
+      "copy_of": "03"
+    },
+    {
+      "file": "phone/29-phone-copy-of-04.jpg",
+      "id": "29",
+      "language": "en",
+      "doc_type": "rekyc_advance_notice",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Kesari Bank Ltd, Kothrud Branch, Pune",
+      "customer_name": "Mrs. Meena Patil and Mr. Suresh Patil (joint holders)",
+      "account_last4": "0962",
+      "notice_date": "2026-12-20",
+      "deadline": "2027-03-10",
+      "deadline_kind": "explicit",
+      "consequence_stated": "transactions may be restricted",
+      "note": "Joint account: BOTH holders must update KYC.",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Same answers as the original. A sharp photo taken with a phone, so the app must not ask for a better one.",
+      "copy_of": "04"
+    },
+    {
+      "file": "phone/30-phone-copy-of-05.jpg",
+      "id": "30",
+      "language": "hi",
+      "doc_type": "rekyc_advance_notice",
+      "image_quality": "clean",
+      "is_kyc_related": true,
+      "is_scam": false,
+      "sender": "Sahyog Valley Bank (सहयोग वैली बैंक), हज़रतगंज शाखा, लखनऊ",
+      "customer_name": "Mrs. Sunita Devi",
+      "account_last4": "2093",
+      "notice_date": "2026-12-14",
+      "deadline": "2027-02-15",
+      "deadline_kind": "explicit",
+      "consequence_stated": "some transactions may be restricted",
+      "what_to_do": [
+        "If nothing changed: send a self-declaration (registered mobile/email, ATM, net/mobile banking, or letter at branch)",
+        "If only address changed: self-declare new address; bank confirms within two months",
+        "If other details changed: visit branch with an OVD and PAN or Form 60"
+      ],
+      "documents_needed_by_case": {
+        "no_change": [],
+        "address_only": [
+          "self-declaration of new address"
+        ],
+        "other_change": [
+          "one OVD (Aadhaar / passport / driving licence / voter ID / NREGA job card / NPR letter)",
+          "PAN or Form 60"
+        ]
+      },
+      "expected_app_behaviour": "Same answers as the original. A sharp photo taken with a phone, so the app must not ask for a better one.",
+      "copy_of": "05"
     }
   ]
 }

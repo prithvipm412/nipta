@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   } catch (error) {
     // The page then uses the phone's own voice.
     console.error("speak failed:", error instanceof ReadProblem ? error.message : "unknown");
-    const limit = error instanceof ReadProblem && (error.code === "daily-limit" || error.code === "visitor-limit");
+    const limit = error instanceof ReadProblem && error.code.endsWith("-limit");
     return Response.json({ message: "No voice available" }, { status: limit ? 429 : 503 });
   }
 }

@@ -1,0 +1,31 @@
+{
+  "letter": "phone/28-phone-copy-of-03.jpg",
+  "imageSha256": "1e01b80c301e6bad18d398dc522041660eaabdedd271b71e346a566c780f73f8",
+  "source": "sarvam",
+  "recordedAt": "2026-12-25T05:30:00.000Z",
+  "ocrText": "SV Sahyog Valley Bank\nHazratganj Branch, Lucknow · www.sahyogvalley.example\nRef: SVB/HZ/RK/3381\nDate: 2 Dec 2026\nTo,\nMr. Joseph D'Souza\nC-14, Mahanagar Extension, Lucknow 226006\nThird and final intimation: KYC updation due\nThis is our third intimation. KYC for account XXXXXXXXX3381 is due on 15 Jan 2027.\nIf your name, address and other details are unchanged, a self-declaration is enough. Reply KYC NOCHANGE from your registered mobile number to 0000-555-3381, or use net banking under Services > KYC.\nIf your address has changed, submit a self-declaration of the new address. If other details have\nchanged, please visit any branch with an OVD and your PAN or Form 60.\nAccounts without updated KYC may face restrictions on debit transactions after the due date.\nHelp desk: 0522-000-4410 (10 am to 4 pm, Monday to Saturday).\nThe Bank never asks for your OTP, PIN, password or card details by call, SMS, email or link.\nYours faithfully,\nBranch Manager\nSahyog Valley Bank\nTest sample for Nipta - fictional bank and person - not a real notice Customer care 0522-000-4410",
+  "extraction": {
+    "docType": {
+      "value": "rekyc_advance_notice",
+      "evidence": "Third and final intimation: KYC updation due"
+    },
+    "sender": {
+      "value": "SV Sahyog Valley Bank, Hazratganj Branch, Lucknow",
+      "evidence": "SV Sahyog Valley Bank\nHazratganj Branch, Lucknow · www.sahyogvalley.example"
+    },
+    "noticeDate": {
+      "evidence": "2 Dec 2026"
+    },
+    "deadline": {
+      "evidence": "on 15 Jan 2027"
+    },
+    "scamFlags": [],
+    "consequence": {
+      "evidence": "Accounts without updated KYC may face restrictions on debit transactions after the due date."
+    }
+  },
+  "opinion": {
+    "verdict": "no_signs",
+    "quotes": []
+  }
+}

@@ -8,6 +8,7 @@ import { needsCase, PLAN_CASES, planFor, type Line, type PlanCase } from "@/lib/
 import { draftKind, type DraftDetails } from "@/lib/draft";
 import { DraftLetter } from "./draft-letter";
 import { NEW_PRACTICE, Practice, type PracticeState } from "./practice";
+import { phoneHeader } from "./phone-id";
 import { card, primary, secondary } from "./styles";
 
 const TEXT = {
@@ -308,7 +309,7 @@ function ReadAloud({
         if (!id) throw new Error("no ID");
         const response = await fetch("/api/speak", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...phoneHeader() },
           body: JSON.stringify({ id, language, docType, deadline, isJoint }),
         });
         const answer = (await response.json()) as { audio?: string };

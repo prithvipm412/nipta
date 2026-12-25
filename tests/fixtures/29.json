@@ -1,0 +1,31 @@
+{
+  "letter": "phone/29-phone-copy-of-04.jpg",
+  "imageSha256": "d8dc9a3259e81b2f2a450a48f0fd9d01778b00f79ffecda6fb76ffb5cf12516d",
+  "source": "sarvam",
+  "recordedAt": "2026-12-25T05:30:00.000Z",
+  "ocrText": "KB Kesari Bank Ltd\nKothrud Branch, Pune · www.kesaribank.example\n\nRef: KB/KT/KYC/2026/2210 Date: 20 December 2\nTo,\nMrs. Meena Patil and Mr. Suresh Patil (joint holders)\n22, Ganesh Colony, Kothrud, Pune 411038\nKYC updation for your joint savings account\nKYC for joint savings account XXXX XXXX 0962 is due on or before 10 March 2027.\nEach joint account holder must complete KYC updation separately. Please choose the option that applies to each holder:\n1. No change in your KYC details: give a self-declaration through your registered mobile number, registered email, ATM, internet or mobile banking, or a signed letter at any branch.\n\n2. Only your address has changed: self-declare the new address through the same channels. The Bank will confirm it within two months.\n\n3. Other details have changed: visit any branch with an Officially Valid Document (OVD) such as Aadhaar, passport, driving licence or voter ID, and your PAN or Form 60.\nIf KYC is not updated for all holders by the due date, transactions may be restricted.\nContact: Kothrud Branch, 020-0000-0962.\nThe Bank never asks for your OTP, PIN, password or card details by call, SMS, email or link.\nYours faithfully,\nBranch Manager\nKesari Bank Ltd\nTest sample for Federal bank and persons - not a real notice Customer care 1800 4417",
+  "extraction": {
+    "docType": {
+      "value": "rekyc_advance_notice",
+      "evidence": "KYC for joint savings account XXXX XXXX 0962 is due on or before 10 March 2027."
+    },
+    "sender": {
+      "value": "Kesari Bank Ltd, Kothrud Branch, Pune",
+      "evidence": "KB Kesari Bank Ltd\nKothrud Branch, Pune · www.kesaribank.example"
+    },
+    "noticeDate": {
+      "evidence": "20 December 2"
+    },
+    "deadline": {
+      "evidence": "on or before 10 March 2027"
+    },
+    "scamFlags": [],
+    "consequence": {
+      "evidence": "If KYC is not updated for all holders by the due date, transactions may be restricted."
+    }
+  },
+  "opinion": {
+    "verdict": "no_signs",
+    "quotes": []
+  }
+}

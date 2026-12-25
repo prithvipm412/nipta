@@ -90,7 +90,7 @@ Scam screen: say it's very likely a fraud and why (the flags found), what not to
 - Every Sarvam call goes through one wrapper, `src/lib/sarvam.ts`, which logs the estimated cost and refuses live calls past a limit.
 - **Nothing from the voice practice or a real letter is saved** (owner's rule, 25 Dec): not the recording, the words, the photo or the letter's text, and not in the cache or the logs. Only fixed content is cached: the clerk's audio, and our own fictional sample and test letters. The task list in step 7 stays on the user's phone.
 - **Local development** (`nipta-dev` key): log to `logs/spend.csv`; stop live calls at `SARVAM_BUDGET_INR=600`.
-- **Live site** (`nipta-demo` key): Vercel can't keep files, so daily limits use a tiny counter store (for example Upstash Redis, free tier) that holds only counts. Limits: 40 live uploads, 15 voice practices and 20 real letters read aloud a day. Each visitor gets at most 5 uploads, 3 practices and 5 readings aloud of those a day, counted with a salted hash of the IP address that is deleted after 24 hours (owner's rule, 25 Dec). Nothing else about a visitor is stored. Past the limit, offer the sample letters, self-check practice and the phone's own voice. **Tests never use these public limits** (owner's rule, 25 Dec): anything paid is tested on a computer with the `nipta-dev` key.
+- **Live site** (`nipta-demo` key): Vercel can't keep files, so daily limits use a tiny counter store (for example Upstash Redis, free tier) that holds only counts. Limits: 40 live uploads, 15 voice practices and 20 real letters read aloud a day. Owner's rule, 25 Dec: each phone gets at most 5 uploads, 3 practices and 5 readings aloud of those a day, counted with a random anonymous ID kept in its browser. All phones on one IP address together get at most 20, 10 and 15. The store holds only salted hashes of the ID and the address, deleted after 24 hours, and nothing else about a visitor. A failed reading doesn't use up a phone's photo. Past the limit, offer the sample letters, self-check practice and the phone's own voice. **Tests never use these public limits** (owner's rule, 25 Dec): anything paid is tested on a computer with the `nipta-dev` key.
 - `SARVAM_MODE=replay` (the default for tests and development) answers from saved responses in `tests/fixtures/`. `SARVAM_MODE=live` only when deliberately recording or checking.
 - **Demo mode:** the live site always offers the sample letters with saved responses, so it works even if credit runs out.
 - The owner checks the balance on the Sarvam dashboard each evening. Don't create extra accounts to get more free credit.
@@ -112,13 +112,14 @@ Scam screen: say it's very likely a fraud and why (the flags found), what not to
 
 `npm run check` runs: type check, lint, unit tests, and the eval in replay mode.
 
-The eval runs all 25 letters and compares with `test-letters/answer-key.json`. To pass:
+The eval runs all 30 letters and compares with `test-letters/answer-key.json`. To pass:
 
 - Deadline, sender and document type correct on **every** clean letter (01–20).
 - **Every** scam (15–18) flagged, and no genuine letter flagged as a scam.
 - Not-KYC letters (19, 20) identified.
 - Degraded copies (21–24): correct, or the app asks for a better photo. **Never a wrong date.**
 - Cropped letter (25): deadline reported as not visible.
+- The owner's phone photos of 01–05 (26–30, in `test-letters/phone/`): same standard as the clean letters.
 
 **Held-out scam messages** (owner's rule, 25 Dec): they don't block pushes while the live site only reads sample letters. All 15 must pass before the site accepts real photos. Everything else in the check must still pass before every push.
 

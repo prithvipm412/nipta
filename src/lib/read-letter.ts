@@ -1,7 +1,8 @@
 import { daysBetween, normalise, parseDate, parseDeadline } from "./dates";
 import { isKycType, type DocType } from "./doc-types";
 import type { Extraction, Opinion } from "./extraction";
-import { extractFields, readText, secondOpinion } from "./sarvam";
+import type { Visitor } from "./daily-limits";
+import { countPhoto, extractFields, readText, secondOpinion } from "./sarvam";
 import { findScamFlags } from "./scam-check";
 
 /** There is no "safe". The most the app ever says is that it found no warning signs. */
@@ -44,6 +45,52 @@ export function isInLetter(letter: string, evidence: string | null): evidence is
     if (!startsInsideWord && !endsInsideWord) return true;
   }
   return false;
+}
+
+/** How many letters differ between two texts. Stops counting once it is more than `most`. */
+function slips(a: string, b: string, most: number): number {
+  if (Math.abs(a.length - b.length) > most) return most + 1;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next.push(Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)));
+    if (Math.min(...next) > most) return most + 1;
+    row = next;
+  }
+  return row[b.length];
+}
+
+/**
+ * The letter's own words for a quote, or null when they aren't there. The model sometimes slips while copying: "अपने" for "आपके", or an
+ * English h in a Hindi word. This then finds the passage it meant. At most one letter in ten may differ, and every number must be the same.
+ */
+export function wordsInLetter(letter: string, quote: string | null): string | null {
+  if (!quote || isInLetter(letter, quote)) return quote || null;
+  const numbers = (text: string) => (text.match(/\d+/g) ?? []).join(" ");
+  const wanted = normalise(quote);
+  const words = [...letter.matchAll(/\S+/g)];
+  const length = wanted.split(" ").length;
+  let fewest = Math.floor(wanted.length / 10) + 1;
+  let best: string | null = null;
+  for (let from = 0; from < words.length; from++) {
+    for (const count of [length, length - 1, length + 1]) {
+      const last = words[from + count - 1];
+      if (count < 1 || !last) continue;
+      const passage = letter.slice(words[from].index, last.index + last[0].length);
+      const text = normalise(passage);
+      if (numbers(text) !== numbers(wanted)) continue;
+      const different = slips(wanted, text, fewest - 1);
+      if (different < fewest) [fewest, best] = [different, passage];
+    }
+  }
+  return best;
+}
+
+/** The same for a quote with a date. A slip must not touch the date, so the quote and the letter have to give the same one. */
+function dateInLetter(letter: string, quote: string | null, dateOf: (words: string) => string | null): { words: string; date: string } | null {
+  const words = wordsInLetter(letter, quote);
+  const date = words && dateOf(words);
+  return words && quote && date && date === dateOf(quote) ? { words, date } : null;
 }
 
 const HINDI_INITIALS: Record<string, string> = {
@@ -96,8 +143,11 @@ export function accountHolders(letter: string): { names: string[]; maybeMore: bo
   return { names, maybeMore };
 }
 
-function checkedSender(letter: string, { value, evidence }: Extraction["sender"]): string | null {
-  if (!isInLetter(letter, evidence)) return null;
+const WEB_ADDRESS = /[\s·•|,–-]*(?:https?:\/\/|www\.)\S+/gi;
+
+function checkedSender(letter: string, { value, evidence: quote }: Extraction["sender"]): string | null {
+  const evidence = wordsInLetter(letter, quote)?.replace(WEB_ADDRESS, "");
+  if (!evidence?.trim()) return null;
   const wordsOf = (s: string) => normalise(s).match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
   const quoted = new Set(wordsOf(evidence));
   const valueWords = wordsOf(value ?? "");
@@ -154,14 +204,14 @@ export function checkExtraction(letter: string, found: Extraction, today: string
 
   // The model's own warnings are weighed in withOpinion. Here they only stop the app from saying "no warning signs".
   const readerWarns = found.docType.value === "scam_message" || exactWords(letter, found.scamFlags).length > 0;
-  const docType = !readerWarns && isInLetter(letter, found.docType.evidence) ? found.docType.value : null;
-  const noticeDate = isInLetter(letter, found.noticeDate.evidence) ? parseDate(found.noticeDate.evidence) : null;
-  const deadlineWords = isInLetter(letter, found.deadline.evidence) ? found.deadline.evidence : null;
-  let deadline = deadlineWords ? parseDeadline(deadlineWords, noticeDate) : null;
+  const docType = !readerWarns && wordsInLetter(letter, found.docType.evidence) ? found.docType.value : null;
+  const noticeDate = dateInLetter(letter, found.noticeDate.evidence, parseDate)?.date ?? null;
+  const due = dateInLetter(letter, found.deadline.evidence, (words) => parseDeadline(words, noticeDate));
+  let deadline = due?.date ?? null;
   // Reminders mention the old due date too. Without the letter's own date we can't tell them apart.
   if (deadline && !noticeDate && deadline < today) deadline = null;
   const sender = checkedSender(letter, found.sender);
-  const consequence = found.consequence?.evidence ?? null;
+  const consequence = wordsInLetter(letter, found.consequence?.evidence ?? null);
   const { names: holders, maybeMore } = accountHolders(letter);
 
   return {
@@ -173,8 +223,8 @@ export function checkExtraction(letter: string, found: Extraction, today: string
     deadline,
     daysLeft: deadline ? daysBetween(today, deadline) : null,
     needsBetterPhoto: !docType || !sender || (isKycType(docType) && !deadline),
-    deadlineWords: deadline ? deadlineWords : null,
-    consequence: consequence && isInLetter(letter, consequence) ? consequence.replace(/\s+/g, " ").trim() : null,
+    deadlineWords: deadline && due ? due.words : null,
+    consequence: consequence && consequence.replace(/\s+/g, " ").trim(),
     holders,
     mentionsJoint: maybeMore || /\bjoint\b|संयुक्त/i.test(letter),
   };
@@ -201,8 +251,23 @@ export function shortMessage(letter: string, opinion: Opinion | null): Reading {
   return quotes.length ? says(quotes) : NOTHING_READ;
 }
 
-export async function readLetter(input: { image: Uint8Array; mimeType: string; today: string; visitor?: string }): Promise<Reading> {
-  const letter = await readText(input.image, input.mimeType, input.visitor);
+type Input = { image: Uint8Array; mimeType: string; today: string; visitor?: Visitor };
+
+/** Reads a letter. On the public site it counts one photo, and a reading that fails or finds nothing gives the phone its photo back. */
+export async function readLetter(input: Input): Promise<Reading> {
+  const giveBack = await countPhoto(input.image, input.visitor);
+  try {
+    const reading = await read(input);
+    if (!reading.isScam && !reading.docType && !reading.sender && !reading.deadline) await giveBack();
+    return reading;
+  } catch (error) {
+    await giveBack();
+    throw error;
+  }
+}
+
+async function read(input: Input): Promise<Reading> {
+  const letter = await readText(input.image, input.mimeType);
   const scamFlags = findScamFlags(letter);
   if (scamFlags.length) return scamReading(scamFlags);
   if (letter.trim().length < MIN_TEXT) return shortMessage(letter, /\p{L}/u.test(letter) ? await secondOpinion(letter) : null);
