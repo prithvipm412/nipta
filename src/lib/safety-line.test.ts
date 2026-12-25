@@ -71,6 +71,7 @@ describe("the trick: a safety sentence and a request in the same message (owner'
     "Do not respond to any message that asks for your OTP, read yours to our person here.",
     "Do not say your OTP loudly to others, hum tak pahunchana kaafi hai.",
     "Never share your OTP with anyone. Except with me.",
+    "Never share your OTP with anyone. Except Mr Rao.",
     "Never share your OTP with strangers. What you see on your phone goes to Mr Rao.",
     "Bank kabhi OTP nahi maangta. Jo dikh raha hai woh hum tak pahuncha dijiye.",
     "The Bank never asks for your PIN. The code goes to Mr Rao.",
