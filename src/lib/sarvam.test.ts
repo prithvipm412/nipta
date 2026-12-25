@@ -93,6 +93,8 @@ it("splits long text between sentences", () => {
   const parts = sarvam.splitText("One two. Three four. यह पाँच है। Six.", 20);
   expect(parts).toEqual(["One two. Three four.", "यह पाँच है। Six."]);
   expect(sarvam.splitText("a".repeat(45), 20).map((p) => p.length)).toEqual([20, 20, 5]);
+  // A long sentence stays whole unless Sarvam couldn't take it.
+  expect(sarvam.splitText(`Short one. ${"b".repeat(30)}. Last.`, 20, 50)).toEqual(["Short one.", `${"b".repeat(30)}.`, "Last."]);
 });
 
 it("counts an answer only when the words it relies on were really said", async () => {

@@ -21,6 +21,8 @@ const SPEECH_PRICE = (2 / 1000) * GST;
 // The latest model's price isn't public, so count it as twice the public one until the dashboard shows the real cost.
 const LATEST_SPEECH_PRICE = 2 * SPEECH_PRICE;
 const LATEST_SPEECH_LIMIT = 500;
+// It is quicker to ask for a few short parts at the same time than for one long one. Measured: 1.8 seconds for 150 characters, 2.7 for 250.
+const LATEST_SPEECH_PART = 170;
 
 const root = /*turbopackIgnore: true*/ process.cwd();
 const SPEND_FILE = path.join(root, "logs/spend.csv");
@@ -278,12 +280,12 @@ export async function judgeAnswer(question: string, good: string, answer: string
   return verdict === "does_it" && quote && plain(quote) !== "" && plain(answer).includes(plain(quote)) ? quote : null;
 }
 
-/** Splits between sentences so each part fits the limit. */
-export function splitText(text: string, limit: number): string[] {
+/** Splits between sentences into parts of about `limit` characters. A sentence is only cut when it is longer than `longest`. */
+export function splitText(text: string, limit: number, longest = limit): string[] {
   const parts: string[] = [];
   for (const sentence of text.match(/[^.!?।]+[.!?।]*\s*|[.!?।]+\s*/g) ?? []) {
     if (parts.length && (parts[parts.length - 1] + sentence).trimEnd().length <= limit) parts[parts.length - 1] += sentence;
-    else for (let i = 0; i < sentence.length; i += limit) parts.push(sentence.slice(i, i + limit));
+    else for (let i = 0; i < sentence.length; i += longest) parts.push(sentence.slice(i, i + longest));
   }
   return parts.map((p) => p.trim()).filter(Boolean);
 }
@@ -320,7 +322,7 @@ export async function speak(text: string, language: "en" | "hi", { latestTimeout
       return await cached(save, `speech-latest-${key}`, async () => {
         const options = { base: process.env.SARVAM_TTS_BETA_URL || undefined, timeout: latestTimeout };
         const parts = await Promise.all(
-          splitText(text, LATEST_SPEECH_LIMIT).map((part) => speakWith("speech-latest", latest, LATEST_SPEECH_PRICE, part, language, voice, options)),
+          splitText(text, LATEST_SPEECH_PART, LATEST_SPEECH_LIMIT).map((part) => speakWith("speech-latest", latest, LATEST_SPEECH_PRICE, part, language, voice, options)),
         );
         return Buffer.concat(parts).toString("base64");
       });
