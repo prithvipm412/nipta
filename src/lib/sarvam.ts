@@ -308,10 +308,11 @@ async function speakWith(job: string, model: string, price: number, text: string
 /**
  * An MP3 of the text as base64. Uses Sarvam's latest TTS model when it's set up and quick enough, otherwise Bulbul v4 Flash.
  * Save only our own fixed lines, such as the clerk's. The text read aloud on the site comes from someone's letter.
- * The public site has no daily limit for this yet, so there it is off and the phone's own voice reads aloud.
+ * The public site does this a set number of times a day. After that the phone's own voice reads aloud.
  */
 export async function speak(text: string, language: "en" | "hi", { latestTimeout = 4000, voice = "reader" as Voice, save = false } = {}): Promise<string> {
-  if (!isLive() || onVercel()) throw new ReadProblem("no-saved-answer");
+  if (!isLive()) throw new ReadProblem("no-saved-answer");
+  if (onVercel() && !(await takeOne("readAloud"))) throw new ReadProblem("daily-limit");
   const latest = process.env.SARVAM_TTS_BETA_MODEL;
   const key = sha256(`${voice === "reader" ? "" : `${voice}|`}${language}|${text}`);
   if (latest) {

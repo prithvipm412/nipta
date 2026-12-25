@@ -2,15 +2,17 @@ import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import sample from "../data/samples/01.json";
 import { DAILY_LIMITS, TRIES_PER_PRACTICE } from "./daily-limits";
 
+const sampleConsequence = sample.extraction.consequence.evidence.replace(/\s+/g, " ").trim();
 const STORE = "https://counter.example";
 const SAMPLE = readFileSync("public/samples/01-rekyc-advance-en.png");
 const PHOTO = Uint8Array.from([0xff, 0xd8, 0xff, 1, 2, 3]);
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
 /** A stand-in for Upstash, and for Sarvam. Every paid call is written down. */
-function fakeServices({ counter = "works" as "works" | "down" | "refuses" | "nonsense" | "error" } = {}) {
+function fakeServices({ counter = "works" as "works" | "down" | "refuses" | "nonsense" | "error", latestVoice = "works" as "works" | "fails" } = {}) {
   const data = new Map<string, number>();
   const expiry = new Map<string, number>();
   const paid: string[] = [];
@@ -33,6 +35,7 @@ function fakeServices({ counter = "works" as "works" | "down" | "refuses" | "non
     if (url.endsWith("/parse")) return reply({ job_id: "job" });
     if (url.endsWith("/status")) return reply({ status: "completed" });
     if (url.endsWith("/results")) return reply({ documents: [{ pages: [{ blocks: [{ text: "Share your OTP to update KYC today", reading_order: 1 }] }] }] });
+    if (url.endsWith("/text-to-speech")) return JSON.parse(init.body as string).model === "latest-model" && latestVoice === "fails" ? reply({}, 503) : reply({ audios: [Buffer.from("sound").toString("base64")] });
     if (url.endsWith("/speech-to-text")) return reply({ transcript: "My passport" });
     return reply({ choices: [{ message: { content: JSON.stringify({ verdict: "does_it", quote: "passport" }) } }], usage: { prompt_tokens: 10, completion_tokens: 10 } });
   });
@@ -77,7 +80,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it("uses the limits from the plan", () => expect(DAILY_LIMITS).toEqual({ photos: 40, practices: 15 }));
+it("uses the limits from the plan", () => expect(DAILY_LIMITS).toEqual({ photos: 40, practices: 15, readAloud: 20 }));
 
 describe("photos on the live site", () => {
   it("reads 40 a day, then pays for nothing more", async () => {
@@ -123,7 +126,7 @@ describe("voice practice on the live site", () => {
     const { data, paid } = fakeServices();
     const { practice } = await answer();
     for (let i = 1; i < TRIES_PER_PRACTICE; i++) expect((await answer(practice!)).status).toBe(200);
-    expect([...data.entries()].find(([key]) => key.startsWith("nipta:practices:"))?.[1]).toBe(1);
+    expect([...data.entries()].find(([key]) => key.startsWith("nipta:voice-practices:"))?.[1]).toBe(1);
     const before = paid.length;
     expect((await answer(practice!)).status).toBe(429);
     expect(paid).toHaveLength(before);
@@ -156,11 +159,39 @@ describe("when the counter can't be reached", () => {
   });
 });
 
-it("doesn't pay for reading aloud on the live site, which has no limit for it", async () => {
-  const { paid } = fakeServices();
-  const { speak } = await import("./sarvam");
-  await expect(speak("Hello", "en")).rejects.toThrow("no-saved-answer");
-  expect(paid).toEqual([]);
+describe("reading a real letter aloud on the live site", () => {
+  const readAloud = async (text = "This letter is from Ambar Bank.") => {
+    const { POST } = await import("../app/api/speak/route");
+    const response = await POST(new Request("https://nipta.example/api/speak", { method: "POST", body: JSON.stringify({ text, language: "en" }) }));
+    return { status: response.status, ...((await response.json()) as { audio?: string }) };
+  };
+  it("does it 20 times a day, then pays for nothing and leaves it to the phone", async () => {
+    const { paid } = fakeServices();
+    for (let i = 0; i < 20; i++) expect((await readAloud()).audio).toMatch(/^data:audio/);
+    expect(paid).toHaveLength(20);
+    expect(await readAloud()).toMatchObject({ status: 429, message: "No voice available" });
+    expect(paid).toHaveLength(20);
+    expect((await readPhoto()).status).toBe(200);
+  });
+  it("plays the sample letter's saved voice without counting", async () => {
+    const { data, paid } = fakeServices({ counter: "down" });
+    const { explain } = await import("./explain");
+    const { text } = explain({ sender: "Kesari Bank Ltd, Pune Camp Branch", deadline: "2027-01-31", docType: "rekyc_advance_notice", consequence: sampleConsequence, isJoint: false }, "en");
+    expect((await readAloud(text)).audio).toBe("/audio/01-explanation-en.mp3");
+    expect([...data, ...paid]).toEqual([]);
+  });
+  it("counts once when the latest voice fails and the other one takes over", async () => {
+    vi.stubEnv("SARVAM_TTS_BETA_MODEL", "latest-model");
+    const { data, paid } = fakeServices({ latestVoice: "fails" });
+    expect((await readAloud()).audio).toMatch(/^data:audio/);
+    expect(paid).toEqual(["/text-to-speech", "/text-to-speech"]);
+    expect([...data.values()]).toEqual([1]);
+  });
+  it.each(["down", "refuses", "nonsense"] as const)("counter %s: leaves it to the phone", async (counter) => {
+    const { paid } = fakeServices({ counter });
+    expect((await readAloud()).status).toBe(429);
+    expect(paid).toEqual([]);
+  });
 });
 
 it("keeps nothing on disk, and logs only the kind of job and its cost", async () => {
@@ -171,7 +202,7 @@ it("keeps nothing on disk, and logs only the kind of job and its cost", async ()
   const logged = JSON.stringify(vi.mocked(console.log).mock.calls);
   expect(logged).toContain("sarvam parse: about ₹0.59");
   expect(logged).not.toMatch(/otp|passport/i);
-  for (const key of data.keys()) expect(key).toMatch(/^nipta:(?:(?:photos|practices):\d{4}-\d{2}-\d{2}|practice:[0-9a-f-]{36})$/);
+  for (const key of data.keys()) expect(key).toMatch(/^nipta:(?:(?:photos|voice-practices|read-aloud):\d{4}-\d{2}-\d{2}|practice:[0-9a-f-]{36})$/);
 });
 
 it.each([{ VERCEL_ENV: "preview" }, { SARVAM_API_KEY: "" }, { SARVAM_MODE: "replay" }])("a test copy of the site pays for nothing: %o", async (settings) => {

@@ -2,14 +2,16 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { todayInIndia } from "./dates";
 
-/** How often a day the live site may use paid services (CLAUDE.md, section 6). After that it offers the sample letters. */
-export const DAILY_LIMITS = { photos: 40, practices: 15 };
+/** How often a day the live site may use paid services (CLAUDE.md, section 6). After that it offers the sample letters, self-check or the phone's own voice. */
+export const DAILY_LIMITS = { photos: 40, practices: 15, readAloud: 20 };
+/** The counters' names in the store. Giving one a new name starts it again from zero, for everyone. */
+const COUNTERS = { photos: "photos", practices: "voice-practices", readAloud: "read-aloud" };
 /** One practice has at most 6 questions. This leaves room for answers that weren't heard the first time. */
 export const TRIES_PER_PRACTICE = 12;
 
 const KEEP_COUNT = 2 * 24 * 60 * 60;
 const KEEP_PRACTICE = 60 * 60;
-const today = (kind: keyof typeof DAILY_LIMITS) => `nipta:${kind}:${todayInIndia()}`;
+const today = (kind: keyof typeof DAILY_LIMITS) => `nipta:${COUNTERS[kind]}:${todayInIndia()}`;
 
 const repliesSchema = z.array(z.object({ result: z.union([z.number(), z.string(), z.null()]) }));
 

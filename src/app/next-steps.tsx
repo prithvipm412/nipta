@@ -64,8 +64,8 @@ const TEXT = {
 export type NextScreen = "explain" | "case" | "plan" | "draft" | "practice";
 
 /** What the user has chosen, typed and practised for this letter. Only in memory: it goes when the page closes or another letter is started. */
-export type Progress = { language: Language; planCase: PlanCase | null; typed: Partial<DraftDetails>; practice: PracticeState };
-export const NO_PROGRESS: Progress = { language: "en", planCase: null, typed: {}, practice: NEW_PRACTICE };
+export type Progress = { language: Language; planCase: PlanCase | null; typed: Partial<DraftDetails>; practice: PracticeState; clips: Record<string, string> };
+export const NO_PROGRESS: Progress = { language: "en", planCase: null, typed: {}, practice: NEW_PRACTICE, clips: {} };
 
 export function NextSteps({
   facts,
@@ -73,7 +73,7 @@ export function NextSteps({
   screen,
   onOpen,
   onBack,
-  progress: { language, planCase, typed, practice },
+  progress: { language, planCase, typed, practice, clips },
   onProgress,
   onStartAgain,
 }: {
@@ -112,7 +112,7 @@ export function NextSteps({
         <div className={`${card} text-lg leading-relaxed`} aria-live="polite">
           {explanation}
         </div>
-        <ReadAloud key={explanation} text={explanation} language={language} />
+        <ReadAloud key={explanation} text={explanation} language={language} saved={clips[explanation]} onSave={(clip) => onProgress({ clips: { ...clips, [explanation]: clip } })} />
         <button type="button" className={primary} onClick={() => onOpen(asksCase ? "case" : "plan")}>
           {t.toPlan}
         </button>
@@ -251,10 +251,20 @@ function DueDate({ deadline, language }: { deadline: string | null; language: La
 // Phones only allow sound that starts on a tap, so play silence first and swap in the voice when it arrives.
 const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
 
-function ReadAloud({ text, language }: { text: string; language: Language }) {
+function ReadAloud({
+  text,
+  language,
+  saved,
+  onSave,
+}: {
+  text: string;
+  language: Language;
+  /** The sound from last time, kept in memory so hearing it again costs nothing. */
+  saved?: string;
+  onSave: (clip: string) => void;
+}) {
   const [state, setState] = useState<"idle" | "loading" | "playing" | "failed">("idle");
   const player = useRef<HTMLAudioElement | null>(null);
-  const clip = useRef<string | null>(null);
   const turn = useRef(0);
   const t = TEXT[language];
 
@@ -283,10 +293,10 @@ function ReadAloud({ text, language }: { text: string; language: Language }) {
     setState("loading");
     const audio = (player.current ??= new Audio());
     audio.onended = null;
-    audio.src = clip.current ?? SILENCE;
+    audio.src = saved ?? SILENCE;
     const started = audio.play();
     try {
-      if (!clip.current) {
+      if (!saved) {
         started.catch(() => {});
         const response = await fetch("/api/speak", {
           method: "POST",
@@ -294,11 +304,11 @@ function ReadAloud({ text, language }: { text: string; language: Language }) {
           body: JSON.stringify({ text, language }),
         });
         const answer = (await response.json()) as { audio?: string };
+        if (answer.audio) onSave(answer.audio);
         if (mine !== turn.current) return;
         if (!answer.audio) throw new Error("no voice");
         audio.src = answer.audio;
         await audio.play();
-        clip.current = answer.audio;
       } else await started;
       if (mine !== turn.current) return;
       audio.onended = () => setState("idle");
