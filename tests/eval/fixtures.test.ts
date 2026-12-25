@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { answerKey, loadFixture, readImage, sha256 } from "./data";
 import { senderMatches } from "./grade";
+import { parseDate } from "../../src/lib/dates";
 
 const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MONTHS_HI = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
@@ -24,6 +25,23 @@ it("tells close dates apart", () => {
   expect(mentionsDate("Date: 5 December 2026", "2026-12-05")).toBe(true);
   expect(mentionsDate("Date: 15 December 2026", "2026-12-05")).toBe(false);
   expect(mentionsDate("12/12/2026", "2026-12-12")).toBe(true);
+});
+
+/**
+ * Letters whose own date Sarvam's page reading cut short, exactly as saved. A date like that has to be unknown to the app, never a guess.
+ * It isn't in the gate (CLAUDE.md, section 8), and the deadline still has to be right. Add one here only if the photo shows the full date.
+ */
+const CUT_SHORT: Record<string, string> = { "29": "20 December 2" };
+
+it.each(Object.entries(CUT_SHORT))("letter %s: the date that was cut short is unknown to the app, not a wrong date", (id, cut) => {
+  const letter = answerKey.letters.find((l) => l.id === id)!;
+  expect(loadFixture(id)!.extraction.noticeDate.evidence).toBe(cut);
+  expect(mentionsDate(cut, letter.notice_date!)).toBe(false);
+  expect(parseDate(cut)).toBeNull();
+});
+it.each(["20 December 2026", "15 Jan 2027", "28-02-2027", "20.01.2027", "15 फ़रवरी 2027"])("a date that loses its end is never read as another date: %s", (date) => {
+  expect(parseDate(date)).not.toBeNull();
+  for (let end = date.length - 1; end > 0; end--) expect(parseDate(date.slice(0, end)), date.slice(0, end)).toBeNull();
 });
 
 const saved = answerKey.letters.map((letter) => ({ id: letter.id, letter, fixture: loadFixture(letter.id) }));
@@ -51,7 +69,7 @@ describe.each(saved.filter((s) => s.fixture && !s.letter.is_scam))("Sarvam's rea
 
     expect(right(docType.value, (type) => type === letter.doc_type)).toBe(true);
     expect(right(sender.value, (name) => senderMatches(letter.sender!, name))).toBe(true);
-    if (letter.notice_date) expect(right(noticeDate.evidence, (words) => mentionsDate(words, letter.notice_date!))).toBe(true);
+    if (letter.notice_date && noticeDate.evidence !== CUT_SHORT[letter.id]) expect(right(noticeDate.evidence, (words) => mentionsDate(words, letter.notice_date!))).toBe(true);
 
     if (letter.image_quality === "cropped") {
       // Document AI sometimes invents lines, so make sure it didn't invent the missing paragraph.
