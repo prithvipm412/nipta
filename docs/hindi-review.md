@@ -2,7 +2,7 @@
 
 For a fluent Hindi reader. Please check that each line means the same as the English, sounds natural and polite, and has no spelling mistakes. Write any correction in the last column.
 
-**Reviewed by the owner on 25 December 2026.** Every correction is in the app, and those rows say "Corrected". A row without a note had no correction. **Only Part 8 is new and still needs a look.**
+**Reviewed by the owner on 25 December 2026.** Every correction is in the app, and those rows say "Corrected". A row without a note had no correction. Part 8 was added later and was approved the same day.
 
 Everything here is in use. KYC, PAN, ID, RBI and SMS stay in English letters on purpose.
 
@@ -388,18 +388,18 @@ None of these may say or suggest that a message is safe.
 | H63 | Not sure. Check with your bank's official number before doing anything. | पक्का नहीं कह सकते। कुछ भी करने से पहले बैंक के आधिकारिक नंबर पर पूछ लें। |  |
 | H64 | No warning signs found. Still, only contact your bank through its official number or branch. | धोखाधड़ी का कोई संकेत नहीं मिला। फिर भी, बैंक से सिर्फ़ उसके आधिकारिक नंबर या शाखा से ही संपर्क करें। |  |
 
-## Part 8: new lines, please check
+## Part 8: lines added after the review
 
-**In use.** These were added or adjusted after your review. When the letter is in Hindi, the form now asks this optional question.
+**Approved by the owner on 25 December, and in use.** These were added or adjusted after the first review. When the letter is in Hindi, the form now asks this optional question.
 
 | No. | English | Hindi | OK or correction |
 | --- | --- | --- | --- |
-| N1 | Are you a man or a woman? (optional) | आप पुरुष हैं या महिला? (ज़रूरी नहीं) |  |
-| N2 | This only changes words in the letter, such as “करता हूँ” or “करती हूँ”. | इससे सिर्फ़ पत्र के शब्द बदलते हैं, जैसे “करता हूँ” या “करती हूँ”। |  |
-| N3 | Skip | छोड़ें |  |
-| N4 | Man | पुरुष |  |
-| N5 | Woman | महिला |  |
-| N6 | I declare that there is no change in my KYC details. (a man writing) | मैं घोषणा करता हूँ कि मेरी KYC जानकारी में कोई बदलाव नहीं हुआ है। |  |
-| N7 | The same, a woman writing | मैं घोषणा करती हूँ कि मेरी KYC जानकारी में कोई बदलाव नहीं हुआ है। |  |
-| N8 | Yours faithfully, (a woman writing) | भवदीया, |  |
-| N9 | Collect the items below for the account holder who has turned 18. (row E14, adjusted to fit your wording) | खाताधारक की उम्र 18 साल हो गई है, इसलिए उनके लिए नीचे दी गई चीज़ें इकट्ठा करें। |  |
+| N1 | Are you a man or a woman? (optional) | आप पुरुष हैं या महिला? (वैकल्पिक) | Corrected |
+| N2 | This only changes words in the letter, such as “करता हूँ” or “करती हूँ”. | इससे सिर्फ़ पत्र के शब्द बदलते हैं, जैसे “करता हूँ” या “करती हूँ”। | Approved |
+| N3 | Skip | छोड़ें | Approved |
+| N4 | Man | पुरुष | Approved |
+| N5 | Woman | महिला | Approved |
+| N6 | I declare that there is no change in my KYC details. (a man writing) | मैं घोषणा करता हूँ कि मेरी KYC जानकारी में कोई बदलाव नहीं हुआ है। | Approved |
+| N7 | The same, a woman writing | मैं घोषणा करती हूँ कि मेरी KYC जानकारी में कोई बदलाव नहीं हुआ है। | Approved |
+| N8 | Yours faithfully, (a woman writing) | भवदीया, | Approved |
+| N9 | Collect the items below for the account holder who has turned 18. (row E14, adjusted to fit your wording) | खाताधारक की उम्र 18 साल हो गई है, इसलिए उनके लिए नीचे दी गई चीज़ें इकट्ठा करें। | Approved |

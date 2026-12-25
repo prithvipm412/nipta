@@ -54,7 +54,7 @@ const TEXT = {
 
 /** Only the Hindi letter has words that change with the writer, so only the Hindi form asks. Skipping it is fine. */
 const WRITER = {
-  label: "आप पुरुष हैं या महिला? (ज़रूरी नहीं)", // Are you a man or a woman? (optional)
+  label: "आप पुरुष हैं या महिला? (वैकल्पिक)", // Are you a man or a woman? (optional)
   why: "इससे सिर्फ़ पत्र के शब्द बदलते हैं, जैसे “करता हूँ” या “करती हूँ”।", // This only changes words in the letter, like ...
   skip: "छोड़ें",
   male: "पुरुष",
