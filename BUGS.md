@@ -1,6 +1,6 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `125463d`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `133ed8e`, the branch `visitor-limits`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 25 of 25 letters, 15 of 15 held-out messages, and every unit test.
 
@@ -41,28 +41,33 @@ Retested live on the same 71 private messages, 37 scams and 34 genuine, three ru
 
 ### 8. Daily limits on the live site
 
-**The limits hold.** I ran the built app as the live site, with a stand-in counter and a stand-in Sarvam:
+**The limits hold, for everyone together and for each visitor.** I ran the built app as the live site, with a stand-in counter and a stand-in Sarvam:
 
-- **Many at once:** 200 photos gave 40 readings. 120 practices gave 15, and 600 more answers never took them past 12 each. 150 requests to read aloud gave 20.
-- **The counter fails:** no reply, a late reply, an error, a used-up quota, nonsense, or half an answer. Every one meant "limit reached" and **nothing was paid for**, also halfway through a practice. The sample letter still works.
-- **Tricks:** made-up, expired or oddly written practice numbers, changed headers, extra recordings in one answer, and other ways of calling the routes got nothing.
-- **Long recordings:** Sarvam refuses anything over 30 seconds. Tested with a 40-second clip.
-- **Lasting test:** `tests/eval/daily-limits.test.ts`. I broke the limits in six ways in a copy, and it failed each time.
+- **One visitor:** 240 requests at the same moment gave 5 photos, 3 practices and 5 readings aloud. Being refused didn't use up anyone else's: other people then got exactly the remaining 35, 12 and 15.
+- **Pretending to be somebody else:** adding addresses to the request, writing the same address differently, and changing the end of a long address all counted as the same visitor.
+- **Everyone together:** 200 photos gave 40 readings, 120 practices gave 15, and 150 requests to read aloud gave 20.
+- **The counter fails:** no reply, an error, a used-up quota, nonsense, or half an answer. Every one meant "limit reached" and **nothing was paid for**.
+- **Reading aloud:** sent text, changed IDs and made-up IDs were all refused before anything was counted or paid for. Nothing over 500 characters is read.
+- **What is stored:** a hash and a count, deleted 24 hours after the first use. The address is not in the store or the app's log.
+- **In the page:** I clicked through reading a letter aloud in English and Hindi. The page sends the ID and the choices, never the text.
+- **Lasting test:** `tests/eval/daily-limits.test.ts`. I broke the new rules in eleven ways in copies, and it failed each time.
 
 **To fix:**
 
-- **One reading aloud can cost nearly three times too much.** `/api/speak` reads out any text up to 1,200 characters. The app's own explanations stay under about 430. Someone could use the day's 20 readings for their own long texts: about ₹113 a day by the app's price guess, instead of ₹41. **Fix:** lower the limit to 500 characters. Better still, refuse text that isn't one of the app's own explanations, which `findUnapproved` can already check.
+- **"Try again" uses up the visitor's share for nothing.** `readText` counts the photo before it looks in `jobs`, the list of photos already paid for. To see it: make Sarvam's status check fail, and send the same photo six times. Sarvam is paid once, five tries are counted, and the sixth says "This internet connection has used its 5 letter readings", though none worked. It also takes five of everyone's 40. This matters more now that a visitor has five, not 40. **Fix:** don't count again when the photo's job is already in `jobs`. Then limit how often one photo can be tried, because each try that gets as far as the text pays for up to three more calls.
 
 **For the owner to know:**
 
-- **One person can use up the whole day.** The limits are for everyone together, so a script could spend all 40 photos in seconds, and judges would then get only the sample letters. Nobody can overspend this way. A limit for each visitor would need something about the visitor to be stored.
-- **The most a day can cost** is about ₹190 as it is, or about ₹125 with shorter texts. The plan keeps ₹300 for the judges and demo.
+- **People on the same Wi-Fi share one visitor's share.** Five people with two photos each: the first five photos are read, and the other five are refused. Some mobile networks also put many customers behind one address. This matters for the real people on 28 December and for judges in one room. The sample letters, self-check practice and the phone's own voice still work for them.
+- **Someone with many addresses** can still use up everyone's day, but can't go past the 40, 15 and 20.
+- **The most a day can cost** is about ₹125 by the app's price guess, or more if the first voice fails and the second takes over. The plan keeps ₹300 for the judges and demo.
 - Giving a counter a new name starts it again from zero, as `5976284` did for the practices. Don't do that while the judges are testing.
 
 **Still open:**
 
-- **Too many requests at once:** Sarvam refused calls (error 429) after about 120 in one minute. The app shows an error or "Not sure", but doesn't wait and retry. A retry of a photo uses another of the 40.
+- **Too many requests at once:** Sarvam refused calls (error 429) after about 120 in one minute. The app shows an error or "Not sure", but doesn't wait and retry.
 - H04, H06 and H07 prove less than the others, because the kind of mistake was described here before they were fixed.
+- **Not checked:** how Vercel fills in the visitor's address on the live site. Its documentation says it replaces whatever a visitor sends.
 
 ### 9. Phone numbers read from a photo can be wrong
 

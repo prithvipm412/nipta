@@ -51,7 +51,7 @@ Puts 30 invented documents, fees, dates and consequences into the explanation an
 
 ## The daily limits: `tests/eval/daily-limits.test.ts`
 
-Acts as the live site with a stand-in counter and a stand-in Sarvam, so nothing is paid for. It sends many requests at the same moment, makes the counter fail in eight ways, and tries made-up practice numbers. It fails if anything is paid for past the limits in CLAUDE.md, section 6, or while the counter can't be reached.
+Acts as the live site with a stand-in counter and a stand-in Sarvam, so nothing is paid for. It sends many requests at the same moment, makes the counter fail in eight ways, tries made-up practice numbers, pretends to be many visitors, and fakes the ID that lets a letter be read aloud. It fails if anything is paid for past the limits in CLAUDE.md, section 6, or while the counter can't be reached.
 
 ## The voice practice: `tests/eval/practice-lines.test.ts`
 
