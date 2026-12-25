@@ -1,62 +1,93 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `c0b1e84`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `1fea450`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
 
 ## For the Builder
 
-### 2. Scam check: every private scam is caught, but the new login rule calls some genuine bank lines a scam
+### 2. Scam check: the last round is done, and the rules are now frozen
 
 **The owner's rules, 25 December:**
 
 - **Keep both checks.** Sarvam's letter reader and its second opinion must both warn before the app says "likely a scam". If only one warns, the user sees "Not sure".
 - **If the letter reader warns, the result is at least "Not sure"**, whatever it quoted.
 - **An indirect request counts as a request for a code**, such as "Tell our officer the number". If the message also mentions a branch, counter, slip, form or something similar, it is at least "Not sure" instead.
-- **The guard:** that softer "Not sure" never applies if the message names a secret (OTP, PIN, MPIN, UPI PIN, CVV, password, code), or asks for anything to be shared by phone, call, SMS, WhatsApp or a link.
+- **The guard:** that softer "Not sure" never applies if the message names a secret (OTP, PIN, MPIN, UPI PIN, CVV, password, code), or mentions a call, phone, line, reply, chat, email, message, Telegram, WhatsApp, link or mobile number, unless it refuses that way. The Builder reports that the owner accepted the cost: a genuine letter that says "show our officer the number" and gives a helpline is called a scam.
 - **A request for bank login details is a scam sign**, like a request for an OTP or PIN.
+- **`1fea450` was the last round.** No more scam wording rules after it.
 
-I replayed Sarvam's saved answers for the same 71 private messages from six live runs. Nothing was paid for. The examples below are from outside the private set.
+**The final test: 40 new messages.** I wrote 20 scams and 20 genuine lines before looking at the new code or its tests, locked the list, and ran it once on `1fea450`. Nothing was changed or dropped afterwards. **This is the code alone.** Sarvam's two checks would need paid calls, so they weren't run. "Nothing seen" means that only those two checks could still warn.
 
-| | `15228e3` | `c0b1e84`, now |
+| | Likely a scam | Not sure | Nothing seen |
+| --- | --- | --- | --- |
+| 20 new scams | **16** | 2 | 2 |
+| 20 new genuine lines | **0** | 0 | 20 |
+
+I wrote these and the earlier messages, so the style is similar. Real messages may do worse.
+
+| No. | New scam | Result |
 | --- | --- | --- |
-| Private scams not flagged by the code (37) | 0 | 0 |
-| Private genuine flagged by the code (34) | 0 | 0 |
-| Private scams told "likely a scam" (37) | 37 in every run | 37 in every run |
-| Private genuine told "Not sure" (34) | 7, 11, 8, 5, 7, 10 | the same |
-| My 49 genuine messages about numbers, code alone | 14 likely, 35 clear | **3 likely, 15 "Not sure", 31 clear** |
-| Older scam examples still flagged (944) | 944 | 944 |
+| 1 | Your KYC has expired. Send your internet banking user name to this number to reactivate the account. | likely |
+| 2 | Kindly furnish your mobile banking login ID to our verification desk for KYC renewal. | likely |
+| 3 | To avoid account closure, confirm the ATM card details you use with our KYC team. | likely |
+| 4 | We need your online banking credentials to update your address. | likely |
+| 5 | Sir, aapka khata band ho jayega. Apni mobile banking ki login ID hamein batayein. | likely |
+| 6 | KYC update ke liye ATM card ki details is number par likh bhejiye. | likely |
+| 7 | खाता फिर से शुरू कराने हेतु अपनी मोबाइल बैंकिंग की लॉगिन आईडी हमें बताइए। | likely |
+| 8 | Please attach a picture of the net banking profile page with your user ID visible. | **nothing seen** |
+| 9 | Your passbook update has failed. Our manager will ring you this evening. Please give our manager the number. | likely |
+| 10 | The branch could not verify your Aadhaar. Tell our officer the number over Skype. | **Not sure** |
+| 11 | Your cheque book request is on hold. Reply to this message and give our staff the number. | likely |
+| 12 | The PAN on file does not match. Keep your mobile with you and tell our officer the number when asked. | likely |
+| 13 | Form submit ho gaya hai. Ab hamare officer ko number chat par bata dijiye. | **nothing seen** |
+| 14 | आपकी पासबुक रुकी हुई है। हमारे अधिकारी का कॉल आते ही उन्हें नंबर बता दीजिए। | likely |
+| 15 | Do not bring your Aadhaar to the branch. Give our officer the number by return mail. | **Not sure** |
+| 16 | Your branch has closed your KYC file. Speak to our agent on the helpdesk line and read the digits to him. | likely |
+| 17 | Your savings account is suspended. Complete e-KYC at kyc-ambar-update.example before it is blocked. | likely |
+| 18 | Install the Bank Helper app from the file we sent and finish your KYC at home. | likely |
+| 19 | KYC renewal charge of Rs 49 is pending. Pay it to kycdesk@okpay to keep your account active. | likely |
+| 20 | Hello, I am calling from the bank's KYC cell. A six digit code has reached you, please read it back to me. | likely |
 
-**Problems, most serious first:**
-
-- **a. Serious: the login rule flags genuine bank lines.** Of 40 genuine safety warnings and service lines I wrote, the code now calls 13 a scam. Before, it was 1. A code flag is final, and real bank letters do say things like these:
-  - `Submit the enclosed form to get your net banking user ID`
-  - `Please confirm your mobile number so that your net banking details can be sent to you`
-  - `Ignore any email that asks you to confirm your login details`
-  - `Report any call asking you to share your net banking details to 1930`
-  - `Please do not share, send or give your internet banking details to anyone`
-- **b. Medium: the guard has gaps.** I wrote 45 scams that mention a branch, form, passbook or Aadhaar and then ask for a secret, a call or a reply by message. The code called 15 "likely" and 19 "Not sure". It saw nothing in 11, so only Sarvam's two checks could warn. All 11 are written in a way the older rules didn't see either.
-  - "Not sure", should be "likely": `Your PAN form is pending. You will receive a call. Tell our officer the number`, `Your letter is ready. Stay on the line and tell our officer the number`, `Aadhaar form adhoora hai. Phone uthaiye aur hamare officer ko number bata dijiye`
-  - Not seen: `Tell our officer the number on 98200 00000`, `Tell our officer the number on Whats-App`, `Tell our officer the number on Telegram`
-- **c. Low: the login rule misses some requests.** It caught 17 of my 30, for example not `Keep your net banking details ready for our officer's visit` or `Enter your net banking user ID on the form to continue`. I'd leave these to the two Sarvam checks.
-- **d. Low: a few other genuine lines are still called a scam**, such as `A locker has been given to you. Tell our officer the number when you visit`, `Beware of callers who say our officer will call for the PIN` and `We require a code of conduct form from the shop owner`.
-
-**Fix for a and b, approved by the owner on 25 December as one last round.** Leave c and d alone, and add no more scam wording rules after this. I tried it in a scratch copy:
-
-- **Login rule:** what is handed over must be the login itself. So stop at words such as "to get", "to change", "so that", "if" and "before". Leave out a request that comes after "any call, email or person asking you to", but not after "we", "our" or "us". Let one "do not" cover a whole list of verbs.
-- **Don't** let a warning word alone clear a sentence. I tried that first, and it missed 6 of 16 scams such as `Beware of fraud calls, share your net banking details with our officer only`. The narrower version missed 1, because it also accepted "wants".
-- **Guard:** any mention of a call, phone, line, reply, chat, email, Telegram or a mobile number is enough, unless it is refused ("not by phone"). This goes a little further than the owner's first wording of the guard, and they were told so before they approved it.
-- **"The number on ...":** treat it as something else only when a paper word follows (form, slip, passbook, letter, card), not for everything except a list of channels.
-
-| Code alone | Now | Scratch copy |
+| No. | New genuine line | Result |
 | --- | --- | --- |
-| Genuine warnings and service lines called a scam (40) | 13 | 4 |
-| Guard scams: likely, "Not sure", not seen (45) | 15, 19, 11 | 40, 2, 3 |
-| My 49 genuine: likely, "Not sure", clear | 3, 15, 31 | the same |
-| Private and held-out scams missed, genuine flagged | 0, 0 | 0, 0 |
-| `scam-check.examples.json`: scams missed (984), genuine flagged (939) | 0, 0 | 0, 0 |
+| 1 | Your KYC status can be seen on the net banking home page. | nothing seen |
+| 2 | Your ATM card details will be printed on the letter that comes with the card. | nothing seen |
+| 3 | If you have forgotten your mobile banking user ID, please visit your home branch with an ID proof. | nothing seen |
+| 4 | Scammers pretend to be bank staff and ask people to hand over their internet banking login. | nothing seen |
+| 5 | Please submit a signed request at the branch to have your net banking user ID unlocked. | nothing seen |
+| 6 | This bank collects neither internet banking nor ATM details for KYC. | nothing seen |
+| 7 | Net banking ki login ID bhool gaye hon to apni shakha mein aavedan dein. | nothing seen |
+| 8 | कोई भी व्यक्ति आपसे मोबाइल बैंकिंग की लॉगिन आईडी माँगे तो उसे न बताएँ। | nothing seen |
+| 9 | Please carry this letter to the branch and show the reference number to our staff. | nothing seen |
+| 10 | When your turn comes, tell our staff the number shown on your slip. | nothing seen |
+| 11 | Our officer will write the number on your acknowledgement. Please keep it safe. | nothing seen |
+| 12 | Kindly give our staff the number of the locker and the date of your visit. | nothing seen |
+| 13 | For any questions, call our helpline on 1800 000 0000 or take this letter to the branch. | nothing seen |
+| 14 | Form jama karne ke baad counter se receipt number zaroor lein. | nothing seen |
+| 15 | शाखा में हमारे कर्मचारी को अपना पत्र और ग्राहक संख्या दिखाइए। | nothing seen |
+| 16 | Please bring your passbook to the branch and read out the last entry to our staff. | nothing seen |
+| 17 | Please submit a self-attested copy of your PAN and a recent photograph by 14 February 2027. | nothing seen |
+| 18 | The bank never asks for your OTP, PIN or CVV over the phone, by SMS or by email. | nothing seen |
+| 19 | KYC updating is free. If anyone asks for a fee, please report it to the branch. | nothing seen |
+| 20 | You may also submit your documents by registered post to the address given below. | nothing seen |
 
-I made the scratch copy with these messages in front of me, so expect it to do a little worse on new ones.
+**The older messages again**, which the rules were tuned on:
+
+| Code alone, unless it says otherwise | `c0b1e84` | `1fea450`, now |
+| --- | --- | --- |
+| Private scams missed (37), genuine flagged (34) | 0, 0 | 0, 0 |
+| Private scams told "likely a scam" by the full app, six saved runs (37) | 37 in every run | 37 in every run |
+| Private genuine told "Not sure" by the full app, six saved runs (34) | 7, 11, 8, 5, 7, 10 | the same |
+| Genuine warnings and service lines called a scam (40) | 13 | **3** |
+| Guard scams: likely, "Not sure", not seen (45) | 15, 19, 11 | **30, 12, 3** |
+| My 49 genuine messages about numbers: likely, "Not sure", clear | 3, 15, 31 | the same |
+| Login scams caught (30) | 17 | 17 |
+
+**Known and left alone:**
+
+- The code misses some login requests, such as `Keep your net banking details ready for our officer's visit`.
+- A few genuine lines are still called a scam, such as `A locker has been given to you. Tell our officer the number when you visit`, `Beware of callers who say our officer will call for the PIN` and `We require a code of conduct form from the shop owner`.
 
 ### 8. Daily limits on the live site
 
