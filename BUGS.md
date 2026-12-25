@@ -1,6 +1,6 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `8895a10`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `63ce5da`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
 
@@ -160,26 +160,28 @@ In letter 24, 040-0000-1175 was read as `040-0001-1175`. The app no longer repea
 
 **Not checked:** adding the file on a real iPhone or Android phone. The owner should try that on both. The Hindi, Part 10 of `docs/hindi-review.md`, was approved by the owner on 25 December (`43bbccf`).
 
-### 12. The nine new languages: safe to use, but some lines need fixing
+### 12. The nine new languages: safe to use, some scam warnings are still weaker than the English
 
-Reviewed at `8895a10`. **No translated line I checked lost a "not", and no date or number is wrong.** Three lines say the wrong thing, and several scam warnings came out weaker than the English. The scam result and the last date always have the English underneath.
+Reviewed at `8895a10`, and the fixes at `63ce5da`. **No translated line I checked lost a "not", and no date or number is wrong.** Three lines said the wrong thing and now show in English. Several scam warnings are weaker than the English (c and d, open). The scam result and the last date always have the English underneath.
 
 No person who speaks these languages has read the lines. "My reading" below means mine, and I'm a machine too.
 
-**Fix now, at no cost.** Set these to `null` in `src/data/translations/`, so the app shows the English:
+**Fixed in `63ce5da`, and confirmed:**
 
-- **a. Kannada and Telugu, "Ask your branch what else they need, and by when..."** Both say "ask your branch what else **you** need". This is the next step when the bank wants something more. My reading; not sent for back-translation.
-- **b. Malayalam, "A utility bill or rent agreement is only a temporary address proof..."** It says these can only be used to prove a **temporary address**. My reading; not sent for back-translation. In Bengali, Gujarati, Tamil and Telugu the line can be read that way too, as the English can.
+- **a.** Kannada and Telugu said "ask your branch what else **you** need" instead of "they". The line now shows in English.
+- **b.** Malayalam said a utility bill or rent agreement can only prove a **temporary address**. The line now shows in English. In Bengali, Gujarati, Tamil and Telugu it can still be read that way, as the English can.
+- **e.** The dropdowns no longer shave the bottoms off letters.
+- **f.** A long choice in a dropdown now wraps and shows in full.
+
+How I confirmed e and f: in all nine languages, at 375 and 320 pixels wide, I compared the language list and every choice in "What the letter asks" with the same text in a box that can't cut anything off. That made 126 comparisons, and nothing was lost. An imitation of the old style was caught. All 288 screens at 320 pixels are still fine. I didn't check English, Hindi or the lists in the letter to the bank; the Builder reports measuring them.
 
 **Fix with a new translation (costs money, so the owner decides).** English alone would be worse here, because someone who can't read it would lose the warning:
 
 - **c. "Likely a scam" became "may be" or "could be".** Result line: Kannada, Malayalam, Odia, Tamil, Telugu. Title: Gujarati, Malayalam, Tamil, Telugu.
 - **d. "Never" became "not".** "A real bank never does": Tamil, in both the OTP line and the net banking line. "Never through this message": Bengali and Odia. Each is still a clear no.
 
-**Small, no cost:**
+**Small, open:**
 
-- **e. The two dropdowns shave the bottoms off some letters,** most clearly in Kannada (even in its own name, ಕನ್ನಡ), then Telugu, Marathi and Odia. They need a taller line. Buttons and normal text are fine.
-- **f. On "Fix something", the closed "What the letter asks" dropdown cuts off its sentence** in all nine languages. English has the same problem (391 pixels of text in 275).
 - **g. Odd wording, by my reading:** "pushes you to contact" is a physical push in Bengali and Punjabi. "Utility bill" is "usage fee" in Tamil. The Odia lines switch between the polite and the familiar "you", and the Telugu title uses the familiar "Stop". Kannada says a signed copy "is needed", where the English says "may". Bengali spells "Nipta" in two ways on the first screen.
 
 **Raw back-translations that differ from the English** (Sarvam Translate, exactly as they came back):
@@ -216,7 +218,7 @@ By my reading, the "only" missing in Bengali, Gujarati and Odia is in the lines 
 
 **Checked and fine:**
 
-- **The guard:** all 1,437 translated lines keep their placeholders, numbers, ₹ amounts and web addresses. I damaged lines in about 14,000 ways, and every damaged or missing line showed in English instead. Three lines were already turned down (Kannada and Odia "utility bill", Malayalam "Voter ID"). The guard can't notice a changed meaning, such as a and b.
+- **The guard:** all 1,437 translated lines keep their placeholders, numbers, ₹ amounts and web addresses. I damaged lines in about 14,000 ways, and every damaged or missing line showed in English instead. That was at `8895a10`; a and b have since taken out three more, so 1,434 are left. The guard can't notice a changed meaning, such as a and b.
 - **English underneath:** the scam title, all nine reasons, "Don't click...", the 1930 line, all three results, the last date, "no deadline", "the last date has passed" and the task list.
 - **The machine-translated note** shows in the new language and in English on every screen, except the letter and the practice. Those show "This part is only in English and Hindi" in both.
 - **Script and layout:** 32 screens in each of nine languages, at 375 and 320 pixels wide. Every letter has a real shape, with no empty boxes, and no button text overflows. I planted nine faults to test this check, and it caught all nine.
