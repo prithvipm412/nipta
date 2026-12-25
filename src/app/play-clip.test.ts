@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import clerkClips from "../data/clerk-clips.json";
 import savedAudio from "../data/saved-audio.json";
+import { TRANSLATED_LANGUAGES } from "../lib/languages";
 import { earlierClip, playClip } from "./play-clip";
 
 /** A player that can't play the addresses in `broken`. */
@@ -46,8 +47,9 @@ describe("a saved clip", () => {
   });
 });
 
-it("every saved clip has a new and an earlier recording, and they differ", () => {
-  const all = [...Object.keys(clerkClips).map((name) => `/audio/clerk/${name}.mp3`), ...Object.values(savedAudio)];
+it("every saved clip in English and Hindi has a new and an earlier recording, and they differ", () => {
+  const translated: string[] = TRANSLATED_LANGUAGES.map((language) => `/audio/01-explanation-${language}.mp3`);
+  const all = [...Object.keys(clerkClips).map((name) => `/audio/clerk/${name}.mp3`), ...Object.values(savedAudio).filter((address) => !translated.includes(address))];
   expect(all).toHaveLength(38);
   for (const address of all) {
     const files = [address, earlierClip(address)!].map((place) => `public${place}`);

@@ -7,6 +7,8 @@ import { NOBODY, takeOne } from "./daily-limits";
 import { ReadProblem } from "./errors";
 import { normalise } from "./dates";
 import { isKycType } from "./doc-types";
+import type { Language } from "./facts";
+import { isTranslated, sarvamCode, type AppLanguage, type Translated } from "./languages";
 import { ANSWER_PROMPT, answerSchema, CONSEQUENCE_PROMPT, consequenceSchema, EXTRACTION_PROMPT, extractionSchema, fieldsSchema, OPINION_PROMPT, opinionSchema, type Extraction, type Opinion } from "./extraction";
 import { plainText } from "./plain-text";
 
@@ -23,6 +25,10 @@ const LATEST_SPEECH_PRICE = 2 * SPEECH_PRICE;
 const LATEST_SPEECH_LIMIT = 500;
 // It is quicker to ask for a few short parts at the same time than for one long one. Measured: 1.8 seconds for 150 characters, 2.7 for 250.
 const LATEST_SPEECH_PART = 170;
+
+const TRANSLATE_PRICE = (2 / 1000) * GST;
+/** The most that translating the app's own text into nine languages may cost, in rupees (owner's rule, 25 Dec). */
+const TRANSLATE_LIMIT = 150;
 
 const root = /*turbopackIgnore: true*/ process.cwd();
 const SPEND_FILE = path.join(root, "logs/spend.csv");
@@ -62,11 +68,14 @@ async function count(...use: Parameters<typeof takeOne>) {
 /** One of our 25 made-up test letters, by its photo or its text. */
 const isTestLetter = (part: "imageSha256" | "ocrText", value: string) => savedAnswers().some((letter) => letter[part] === value);
 
-function reserve(cost: number) {
+function reserve(job: string, cost: number) {
   const lines = existsSync(SPEND_FILE) ? readFileSync(SPEND_FILE, "utf8").trim().split("\n").slice(1) : [];
-  const spent = lines.reduce((sum, line) => sum + Number(line.split(",")[2]), 0);
-  const limit = Number(process.env.SARVAM_BUDGET_INR || 600);
-  if (!(spent + cost <= limit)) throw new ReadProblem("budget", `spent ₹${spent.toFixed(2)} of ₹${limit}`);
+  const check = (limit: number, counted: string[]) => {
+    const spent = counted.reduce((sum, line) => sum + Number(line.split(",")[2]), 0);
+    if (!(spent + cost <= limit)) throw new ReadProblem("budget", `spent ₹${spent.toFixed(2)} of ₹${limit}`);
+  };
+  check(Number(process.env.SARVAM_BUDGET_INR || 600), lines);
+  if (job === "translate") check(TRANSLATE_LIMIT, lines.filter((line) => line.split(",")[1].startsWith("translate")));
 }
 
 function logSpend(job: string, cost: number) {
@@ -83,7 +92,7 @@ async function paid<T>(job: string, estimate: number, run: () => Promise<{ value
     console.log(`sarvam ${job}: about ₹${cost.toFixed(3)}`);
     return value;
   }
-  reserve(estimate);
+  reserve(job, estimate);
   logSpend(job, estimate);
   try {
     const { value, cost } = await run();
@@ -324,14 +333,26 @@ export function splitText(text: string, limit: number, longest = limit): string[
 }
 
 const speechSchema = z.object({ audios: z.array(z.string().min(1)).min(1) });
-const VOICES = {
-  reader: { en: "simran_en_customer", hi: "simran_hi_assistant" },
-  clerk: { en: "simran_en_customer", hi: "ishita_hi_banking" },
+const READERS: Record<AppLanguage, string> = {
+  en: "simran_en_customer",
+  hi: "simran_hi_assistant",
+  bn: "roopa_bn_conversational",
+  gu: "pooja_gu_customer",
+  kn: "sahana_kn_customer",
+  ml: "sreejith_ml_customer",
+  mr: "ritu_mr_insurance",
+  or: "ipsita_or_customer",
+  pa: "jaspal_pa_banking",
+  ta: "nila_ta_customer",
+  te: "bindu_te_customer",
 };
-type Voice = keyof typeof VOICES;
+/** The clerk speaks only the two languages of the voice practice. */
+const CLERK: Record<Language, string> = { en: "simran_en_customer", hi: "ishita_hi_banking" };
+type Voice = "reader" | "clerk";
 
-async function speakWith(job: string, model: string, price: number, text: string, language: "en" | "hi", voice: Voice, options?: { base?: string; timeout: number }) {
-  const body = JSON.stringify({ model, text, language_code: `${language}-IN`, speaker: VOICES[voice][language], output_audio_codec: "mp3" });
+async function speakWith(job: string, model: string, price: number, text: string, language: AppLanguage, voice: Voice, options?: { base?: string; timeout: number }) {
+  const speaker = voice === "clerk" && !isTranslated(language) ? CLERK[language] : READERS[language];
+  const body = JSON.stringify({ model, text, language_code: sarvamCode(language), speaker, output_audio_codec: "mp3" });
   return paid(job, text.length * price, async () => {
     const { audios } = speechSchema.parse(
       await call("/text-to-speech", { method: "POST", headers: { "Content-Type": "application/json" }, body }, options),
@@ -342,15 +363,16 @@ async function speakWith(job: string, model: string, price: number, text: string
 
 /**
  * An MP3 of the text as base64. Uses Sarvam's latest TTS model when it's set up and quick enough, otherwise Bulbul v4 Flash.
+ * The nine translated languages always use Bulbul, whose voices for them are in Sarvam's documentation.
  * Save only our own fixed lines, such as the clerk's. The text read aloud on the site comes from someone's letter.
  * The public site does this a set number of times a day. After that the phone's own voice reads aloud.
  */
-export async function speak(text: string, language: "en" | "hi", { latestTimeout = 4000, voice = "reader" as Voice, save = false, visitor = NOBODY } = {}): Promise<string> {
+export async function speak(text: string, language: AppLanguage, { latestTimeout = 4000, voice = "reader" as Voice, save = false, visitor = NOBODY } = {}): Promise<string> {
   if (!isLive()) throw new ReadProblem("no-saved-answer");
   if (onVercel()) await count("readAloud", visitor);
   const latest = process.env.SARVAM_TTS_BETA_MODEL;
   const key = sha256(`${voice === "reader" ? "" : `${voice}|`}${language}|${text}`);
-  if (latest) {
+  if (latest && !isTranslated(language)) {
     try {
       return await cached(save, `speech-latest-${key}`, async () => {
         const options = { base: process.env.SARVAM_TTS_BETA_URL || undefined, timeout: latestTimeout };
@@ -364,4 +386,23 @@ export async function speak(text: string, language: "en" | "hi", { latestTimeout
     }
   }
   return cached(save, `speech-${key}`, async () => (await speakWith("speech", "bulbul:v4-flash", SPEECH_PRICE, text, language, voice)).toString("base64"));
+}
+
+const translatedSchema = z.object({ translated_text: z.string().trim().min(1) });
+
+/**
+ * One line of the app's own English, translated by Sarvam Translate. Only for scripts/translate.ts, which saves the lines as fixed files.
+ * Nothing is ever translated for a visitor, so on the website this refuses.
+ */
+export async function translateLine(english: string, language: Translated, beforePaying = async () => {}): Promise<string> {
+  if (onVercel() || !isLive()) throw new ReadProblem("no-saved-answer");
+  const body = JSON.stringify({ input: english, source_language_code: "en-IN", target_language_code: sarvamCode(language), model: "sarvam-translate:v1" });
+  const cost = english.length * TRANSLATE_PRICE;
+  return cached(true, `translate-${sha256(body)}`, async () => {
+    await beforePaying();
+    return paid("translate", cost, async () => {
+      const reply = translatedSchema.parse(await call("/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body }));
+      return { value: reply.translated_text, cost };
+    });
+  });
 }

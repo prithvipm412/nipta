@@ -4,6 +4,7 @@ import { formatDate, normalise } from "./dates";
 import { KYC_TYPES, type KycType } from "./doc-types";
 import { fill } from "./safe-text";
 
+/** The two languages a person has checked. The nine machine-translated ones are in languages.ts. */
 export type Language = "en" | "hi";
 
 const kycTypes = Object.keys(KYC_TYPES) as [KycType, ...KycType[]];
@@ -64,22 +65,29 @@ export function safeConsequence({ consequence, deadline }: Pick<Facts, "conseque
   return ANY_DATE_OR_NUMBER.test(rest) ? null : consequence;
 }
 
+export const CLOSING = {
+  en: {
+    noDate: "We couldn't find a definite last date in this letter. Please ask your branch.",
+    letterSays: "The letter says: “{words}”",
+    joint: "This is a joint account, so every holder must do this.",
+  },
+  hi: {
+    noDate: "हमें इस पत्र में पक्की आख़िरी तारीख़ नहीं मिली। अपनी शाखा से पूछ लें।",
+    letterSays: "पत्र में लिखा है: “{words}”",
+    joint: "यह संयुक्त खाता है, इसलिए हर खाताधारक को यह काम करना होगा।",
+  },
+};
+
 /** Sentences that always come from code, never from the AI. */
 export function closingSentences(facts: Facts, language: Language): string {
+  const t = CLOSING[language];
   const consequence = safeConsequence(facts);
-  const hindi = consequence && hindiConsequence(consequence);
-  const lines =
-    language === "hi"
-      ? [
-          !facts.deadline && "हमें इस पत्र में पक्की आख़िरी तारीख़ नहीं मिली। अपनी शाखा से पूछ लें।",
-          consequence && (hindi ? `पत्र के अनुसार, ${hindi}` : `पत्र में लिखा है: “${consequence}”`),
-          facts.isJoint && "यह संयुक्त खाता है, इसलिए हर खाताधारक को यह काम करना होगा।",
-        ]
-      : [
-          !facts.deadline && "We couldn't find a definite last date in this letter. Please ask your branch.",
-          consequence && `The letter says: “${consequence}”`,
-          facts.isJoint && "This is a joint account, so every holder must do this.",
-        ];
+  const hindi = language === "hi" && consequence ? hindiConsequence(consequence) : null;
+  const lines = [
+    !facts.deadline && t.noDate,
+    consequence && (hindi ? `पत्र के अनुसार, ${hindi}` : fill(t.letterSays, { words: consequence })),
+    facts.isJoint && t.joint,
+  ];
   return lines.filter(Boolean).join(" ");
 }
 

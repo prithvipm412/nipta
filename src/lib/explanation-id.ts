@@ -1,7 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import { explain } from "./explain";
+import { spoken } from "./explain";
 import { factsSchema } from "./facts";
+import { APP_LANGUAGES } from "./languages";
 import type { Reading } from "./read-letter";
 import { stamp } from "./stamp";
 
@@ -11,7 +12,7 @@ const lettersWords = z.object({ sender: z.string(), docType: z.string().nullable
 /** What the phone sends to hear an explanation: the ID, and choices that can only be a date, a yes or no, or one from a list. */
 export const explanationSchema = factsSchema.pick({ docType: true, deadline: true, isJoint: true }).extend({
   id: z.string().max(6000),
-  language: z.enum(["en", "hi"]),
+  language: z.enum(APP_LANGUAGES),
 });
 
 /**
@@ -24,7 +25,7 @@ export function explanationId({ sender, docType, consequence }: Pick<Reading, "s
   return `${words}.${stamp("explanation", words)}`;
 }
 
-/** The explanation, put together again by the server. Null when this app didn't make the ID. */
+/** The explanation to read aloud, put together again by the server. Null when this app didn't make the ID. */
 export function explanationFor({ id, language, docType, deadline, isJoint }: z.infer<typeof explanationSchema>): string | null {
   const [words, seal = ""] = id.split(".");
   const expected = Buffer.from(stamp("explanation", words));
@@ -33,5 +34,5 @@ export function explanationFor({ id, language, docType, deadline, isJoint }: z.i
   const letter = lettersWords.parse(JSON.parse(Buffer.from(words, "base64url").toString()));
   // As on the confirm screen: the letter's sentence goes if the user says the letter asks for something else.
   const consequence = docType === letter.docType ? letter.consequence : null;
-  return explain({ sender: letter.sender, docType, deadline, consequence, isJoint }, language).text;
+  return spoken({ sender: letter.sender, docType, deadline, consequence, isJoint }, language);
 }

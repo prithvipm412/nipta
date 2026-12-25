@@ -1,7 +1,10 @@
 import savedTexts from "../data/saved-explanations.json";
+import { formatDate } from "./dates";
 import type { KycType } from "./doc-types";
-import { closingSentences, explanationValues, plainExplanation, type Facts, type Language } from "./facts";
+import { CLOSING, closingSentences, explanationValues, plainExplanation, safeConsequence, type Facts, type Language } from "./facts";
+import { isTranslated, type AppLanguage, type Translated } from "./languages";
 import { fill, findUnapproved, shape, type Shapes } from "./safe-text";
+import { translation } from "./translate";
 
 const SENTENCES: Record<Language, RegExp[]> = {
   en: [
@@ -40,8 +43,39 @@ export const explanationShapes = (language: Language, hasDeadline: boolean): Sha
 export const savedKey = (docType: KycType, language: Language, hasDeadline: boolean) =>
   `${language} ${docType} ${hasDeadline ? "with date" : "no date"}`;
 
+/** The explanation's English for the nine translated languages. Whole sentences, because a request can't be dropped into the middle of one in every language. */
+export const TO_TRANSLATE = {
+  from: "This letter is from {bank}.",
+  asks: {
+    rekyc_advance_notice: "The bank would like you to update your KYC details.",
+    rekyc_reminder: "The bank would like you to update your KYC details.",
+    pan_missing: "The bank would like you to give your PAN or Form 60.",
+    deemed_ovd_followup: "The bank would like you to give an ID document that shows your current address.",
+    minor_to_major: "The bank would like you to update the account, because its holder has turned 18.",
+  } satisfies Record<KycType, string>,
+  lastDate: "The last date for this is {deadline}.",
+};
+
+/** What the explanation says about the last date, in English. It always stands under a translated one. */
+export const lastDateInEnglish = (deadline: string | null) => (deadline ? fill(TO_TRANSLATE.lastDate, { deadline: formatDate(deadline) }) : CLOSING.en.noDate);
+
+/** Fixed sentences. What happens if nothing is done is always the letter's own words, because nobody has checked a translation of it. */
+function translatedExplanation(facts: Facts, language: Translated): string {
+  const { docType, sender, deadline, isJoint } = facts;
+  const words = safeConsequence(facts);
+  const lines = [TO_TRANSLATE.from, TO_TRANSLATE.asks[docType], deadline ? TO_TRANSLATE.lastDate : CLOSING.en.noDate, ...(words ? [CLOSING.en.letterSays] : []), ...(isJoint ? [CLOSING.en.joint] : [])];
+  return lines
+    .map((line) => {
+      const own = translation(line, language);
+      // A sentence that is shown in English gets its date in English too.
+      return fill(own ?? line, { bank: sender, ...(words && { words }), ...(deadline && { deadline: formatDate(deadline, own ? language : "en") }) });
+    })
+    .join(" ");
+}
+
 /** The AI's sentences with the confirmed facts filled in, or fixed wording if any sentence isn't approved. */
-export function explain(facts: Facts, language: Language, written?: string): { text: string; from: "ai" | "fixed" } {
+export function explain(facts: Facts, language: AppLanguage, written?: string): { text: string; from: "ai" | "fixed" } {
+  if (isTranslated(language)) return { text: translatedExplanation(facts, language), from: "fixed" };
   const hasDeadline = facts.deadline !== null;
   const text = written ?? (savedTexts as Record<string, string>)[savedKey(facts.docType, language, hasDeadline)];
   if (!text || findUnapproved(text, explanationShapes(language, hasDeadline))) {
@@ -50,3 +84,9 @@ export function explain(facts: Facts, language: Language, written?: string): { t
   const filled = fill(text, explanationValues(facts, language));
   return { text: [filled, closingSentences(facts, language)].filter(Boolean).join(" "), from: "ai" };
 }
+
+/**
+ * What is read aloud. In a translated language it leaves out the sentence quoted from the letter. That one is in English or Hindi, which those
+ * voices can't say clearly. The screen still shows it.
+ */
+export const spoken = (facts: Facts, language: AppLanguage): string => explain(isTranslated(language) ? { ...facts, consequence: null } : facts, language).text;

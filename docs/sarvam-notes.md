@@ -69,14 +69,27 @@ This is async (job → poll → results), not a single request — the server ro
 - **Default if `model` omitted:** `bulbul:v3` (older) — always pass `model` explicitly so we get v4-flash.
 - **Required fields:** `text` (1–2,500 chars; write Indic words in native script), `language_code` (one of `bn-IN, en-IN, gu-IN, hi-IN, kn-IN, ml-IN, mr-IN, od-IN, pa-IN, ta-IN, te-IN`).
 - **Speakers:** `bulbul:v4-flash` uses persona IDs like `<name>_<language>_<style>` (e.g. `simran_en_customer`); default `shubh_enhi_ads`. Speaker IDs are not shared between v3 and v4-flash — mismatched speaker/model returns `400`.
+- **The nine translated languages** are always read by `bulbul:v4-flash`: `roopa_bn_conversational`, `pooja_gu_customer`, `sahana_kn_customer`, `sreejith_ml_customer`, `ritu_mr_insurance`, `ipsita_or_customer`, `jaspal_pa_banking`, `nila_ta_customer`, `bindu_te_customer`. They leave out the sentence quoted from the letter, which is in English or Hindi.
 - **Optional:** `pace` (0.5–2.0), `pitch` (-0.5–0.5), `loudness` (0.1–2.5), `temperature` (0.01–1.0), `speech_sample_rate` (8000–48000 Hz, default 22050), `output_audio_codec` (`mp3|linear16|mulaw|alaw|opus|flac|aac|wav`, default wav), `enable_preprocessing`, `dict_id`.
 - **Response:** JSON, not raw audio bytes: `{ "request_id": "...", "audios": ["<base64>", ...] }` — decode it, and save it only for our own fixed lines.
 - **Note on our own beta TTS model:** per `CLAUDE.md` §4, its name/model-ID/docs link must never appear here or anywhere public. Its model ID lives only in `.env.local` / Vercel env as `SARVAM_TTS_BETA_MODEL`; code refers to it only as "Sarvam's latest TTS model" and falls back to `bulbul:v4-flash` automatically on empty config, error or >4s timeout.
 
 ---
 
-## 5. Translate (optional — only if sarvam-105b's Hindi isn't good enough)
+## 5. Translate (used once, for the app's own fixed text in nine more languages)
 
+**How Nipta uses it**
+- `scripts/translate.ts` sent the app's fixed English lines once, during the build. The answers are saved in `src/data/translations/`. Nothing is translated live, and `translateLine` in `src/lib/sarvam.ts` refuses on the website.
+- `src/lib/keeps-facts.ts` checks every line when it is saved and again when it is shown. If a placeholder, number, date, ₹ amount or web address differs from the English, the English line is shown.
+- Cost on 25 December: about ₹149 with GST, by our own log (₹145.65 for translating and trials, ₹3.25 for reading the sample letter aloud in nine languages). The cap is ₹150, so running it again needs a new cap from the owner.
+
+**Seen in our own calls**
+- `sarvam-translate:v1` takes up to 2,000 characters a request, and the account 60 requests a minute. Odia is `od-IN`, though its usual code is `or`.
+- Several lines joined with a line break came back line for line.
+- A placeholder that is a word gets translated: `{bank}` came back in Tamil letters. We send `{X}` and put the name back. `{n}` and `{deadline}` came back unchanged.
+- Short labels are often misread ("From" came back as "from here"), and so are words with two meanings ("letter" became a letter of the alphabet). Send a full, plain sentence instead, and read every answer.
+
+**The API**
 - **Endpoint:** `POST /translate` (`application/json`) — short text only (≤1,000–2,000 chars). Whole documents go through a separate Document Translation job endpoint, which we don't need.
 - **Models:** `mayura:v1` (12 languages, all modes, transliteration, `source_language_code: auto` supported) or `sarvam-translate:v1` (22 languages, formal mode only).
 - **Fields:** `input`, `source_language_code`, `target_language_code` (same language-code set as above, e.g. `hi-IN`, `en-IN`), `mode` (`formal` default, `modern-colloquial`, `classic-colloquial`, `code-mixed` — mayura:v1 only for the last three), `output_script`, `numerals_format`, `speaker_gender`.

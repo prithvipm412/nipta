@@ -4,9 +4,10 @@ import { useMemo } from "react";
 import { calendarFile, remindersFor } from "@/lib/calendar";
 import { todayInIndia } from "@/lib/dates";
 import type { Task } from "@/lib/tasks";
+import { textIn } from "@/lib/translate";
 import { primary } from "./styles";
 
-const TEXT = {
+export const CALENDAR_LINK = {
   en: {
     add: "Add to my calendar",
     reminders: {
@@ -41,7 +42,7 @@ export function CalendarLink({ task }: { task: Task }) {
   const today = todayInIndia();
   const href = useMemo(() => calendarHref(task, today), [task, today]);
   if (!href || !task.deadline) return null;
-  const t = TEXT[task.language];
+  const t = textIn(CALENDAR_LINK, task.language);
   return (
     <div className="space-y-2">
       <a href={href} download="nipta-kyc.ics" className={primary}>

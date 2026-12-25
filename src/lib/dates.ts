@@ -1,3 +1,5 @@
+import { isTranslated, TRANSLATED, type AppLanguage } from "./languages";
+
 const MONTHS: Record<string, number> = {};
 const MONTH_NAMES = [
   "january jan जनवरी",
@@ -114,7 +116,11 @@ export function todayInIndia(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 }
 
-export function formatDate(iso: string, language: "en" | "hi" = "en"): string {
+export function formatDate(iso: string, language: AppLanguage = "en"): string {
+  if (isTranslated(language)) {
+    const [year, month, day] = iso.split("-").map(Number);
+    return `${day} ${TRANSLATED[language].months[month - 1]} ${year}`;
+  }
   return new Intl.DateTimeFormat(`${language}-IN-u-nu-latn`, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(`${iso}T00:00:00Z`),
   );

@@ -170,3 +170,39 @@ describe("what is written to disk", () => {
     expect(files.sort()).toEqual(["logs/cache/parse.json", "logs/cache/scam-opinion.json", "logs/spend.csv", "tests/fixtures/01.json"]);
   });
 });
+
+describe("translating the app's own text", () => {
+  const translate = (text = "Take a photo") => sarvam.translateLine(text, "or");
+
+  it("uses Sarvam Translate once for each text, with Sarvam's code for Odia, and logs the cost", async () => {
+    const sent: unknown[] = [];
+    vi.stubGlobal("fetch", async (url: string, { body }: { body: string }) => (sent.push([url, JSON.parse(body)]), reply({ translated_text: "ଫଟୋ ଉଠାନ୍ତୁ" })));
+    expect([await translate(), await translate()]).toEqual(["ଫଟୋ ଉଠାନ୍ତୁ", "ଫଟୋ ଉଠାନ୍ତୁ"]);
+    expect(sent).toEqual([
+      ["https://api.sarvam.ai/translate", { input: "Take a photo", source_language_code: "en-IN", target_language_code: "od-IN", model: "sarvam-translate:v1" }],
+    ]);
+    expect(spent()).toBeCloseTo(12 * 0.00236, 3);
+  });
+
+  it("stops before ₹150, whatever was spent on other things", async () => {
+    mkdirSync(path.join(folder, "logs"));
+    const fetch = vi.fn(async () => reply({ translated_text: "ଫଟୋ" }));
+    vi.stubGlobal("fetch", fetch);
+    writeFileSync(path.join(folder, "logs/spend.csv"), "time,job,estimated_inr\n2026-12-25,speech,200\n2026-12-25,translate,149.99\n");
+    await expect(translate()).rejects.toThrow("budget");
+    expect(fetch).not.toHaveBeenCalled();
+    writeFileSync(path.join(folder, "logs/spend.csv"), "time,job,estimated_inr\n2026-12-25,speech,200\n2026-12-25,translate,149.9\n");
+    expect(await translate()).toBe("ଫଟୋ");
+  });
+
+  it("never happens on the website, or with saved answers", async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    vi.stubEnv("VERCEL", "1");
+    await expect(translate()).rejects.toThrow("no-saved-answer");
+    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("SARVAM_MODE", "replay");
+    await expect(translate()).rejects.toThrow("no-saved-answer");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});

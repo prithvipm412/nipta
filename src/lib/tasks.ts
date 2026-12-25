@@ -1,6 +1,9 @@
 import { z } from "zod";
-import { factsSchema, REQUEST, type Facts, type Language } from "./facts";
+import { KYC_TYPES } from "./doc-types";
+import { factsSchema, REQUEST, type Facts } from "./facts";
+import { APP_LANGUAGES, isTranslated, type AppLanguage } from "./languages";
 import { ADDRESS_CHECK, JOINT, needsCase, type RuleId } from "./rules";
+import { translate } from "./translate";
 
 export const STATUSES = ["todo", "given", "asked", "done"] as const;
 export type Status = (typeof STATUSES)[number];
@@ -13,7 +16,7 @@ export const taskSchema = factsSchema.pick({ sender: true, docType: true, deadli
   id: z.string().regex(/^[0-9a-f]{32}$/),
   planCase: z.enum(["no_change", "address_only", "other_change"]).nullable(),
   status: z.enum(STATUSES),
-  language: z.enum(["en", "hi"]),
+  language: z.enum(APP_LANGUAGES),
 });
 export type Task = z.infer<typeof taskSchema>;
 
@@ -23,7 +26,8 @@ export const newTaskId = () => Array.from(crypto.getRandomValues(new Uint8Array(
 export const withoutOldAnswer = (task: Task): Task => (needsCase(task.docType) ? task : { ...task, planCase: null });
 
 /** What the task is, such as "Update your KYC details". */
-export function taskName({ docType }: Pick<Task, "docType">, language: Language): string {
+export function taskName({ docType }: Pick<Task, "docType">, language: AppLanguage): string {
+  if (isTranslated(language)) return translate(KYC_TYPES[docType], language);
   const request = REQUEST[language][docType];
   return request[0].toUpperCase() + request.slice(1);
 }
