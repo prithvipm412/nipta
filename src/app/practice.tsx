@@ -5,6 +5,7 @@ import type { DraftKind } from "@/lib/draft";
 import type { Language } from "@/lib/facts";
 import { clipName, CLOSING, feedback, MAX_TURNS, nextQuestion, QUESTIONS, type Turn } from "@/lib/practice";
 import { phoneHeader } from "./phone-id";
+import { playClip } from "./play-clip";
 import { COUNT_NOTE } from "./privacy";
 import { card, input, primary, secondary } from "./styles";
 
@@ -138,8 +139,7 @@ export function Practice({
   /** The clerk's words are always on the screen, so a clip that won't play stops nothing. */
   function say(clip: string) {
     const audio = (player.current ??= new Audio());
-    audio.src = `/audio/clerk/${clip}.mp3`;
-    audio.play().catch(() => {});
+    playClip(audio, `/audio/clerk/${clip}.mp3`).catch(() => {});
   }
   const sayQuestion = (next: { id: Turn["id"]; again: boolean }) => say(clipName(next.id, next.again, language));
 
