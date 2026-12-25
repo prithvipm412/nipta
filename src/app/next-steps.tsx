@@ -9,6 +9,7 @@ import { draftKind, type DraftDetails } from "@/lib/draft";
 import { DraftLetter } from "./draft-letter";
 import { NEW_PRACTICE, Practice, type PracticeState } from "./practice";
 import { phoneHeader } from "./phone-id";
+import { playClip } from "./play-clip";
 import { card, primary, secondary } from "./styles";
 
 const TEXT = {
@@ -301,8 +302,7 @@ function ReadAloud({
     setState("loading");
     const audio = (player.current ??= new Audio());
     audio.onended = null;
-    audio.src = saved ?? SILENCE;
-    const started = audio.play();
+    const started = playClip(audio, saved ?? SILENCE);
     try {
       if (!saved) {
         started.catch(() => {});
@@ -316,8 +316,7 @@ function ReadAloud({
         if (answer.audio) onSave(answer.audio);
         if (mine !== turn.current) return;
         if (!answer.audio) throw new Error("no voice");
-        audio.src = answer.audio;
-        await audio.play();
+        await playClip(audio, answer.audio);
       } else await started;
       if (mine !== turn.current) return;
       audio.onended = () => setState("idle");
