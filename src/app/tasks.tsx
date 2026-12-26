@@ -98,7 +98,7 @@ export function TaskList({ tasks, language, onOpen }: { tasks: Task[]; language:
 
 /** What to do if the bank doesn't answer (R12). A screen reader is told when it is in English on a page in another language. */
 function NoReply({ language }: { language: AppLanguage }) {
-  const t = textIn({ en: NO_REPLY.en, hi: NO_REPLY.hi ?? NO_REPLY.en }, language);
+  const t = textIn(NO_REPLY, language);
   return (
     <section className={`${card} space-y-2 text-lg`} lang={t.title === NO_REPLY.en.title ? "en" : language}>
       <h3 className="font-bold">{t.title}</h3>

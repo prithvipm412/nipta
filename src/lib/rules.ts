@@ -40,19 +40,26 @@ export const ADDRESS_CHECK: Line = {
   hi: "इसके बाद बैंक नए पते की पुष्टि करेगा। बैंक वहाँ पत्र भेज सकता है, इसलिए ध्यान रखें।",
 };
 
-const NO_REPLY_EN = {
-  title: "No reply, or not satisfied?",
-  bankFirst: "Complain to your bank first. Keep the complaint number, the date and a copy.",
-  thenRbi: "If the bank doesn't reply within 30 days, or you aren't satisfied with its reply, you can complain to RBI for free at cms.rbi.org.in. Some kinds of complaint have a longer wait.",
-  timeLimit: "Complain to RBI within 90 days after that wait ends, or after the bank's last message, whichever is later.",
-  lastDate: "Keep to the last date in the bank's letter, even if you complain.",
-  source: "Based on RBI's Integrated Ombudsman Scheme, 2026.",
+/** For the task screen after "I gave it to the bank". The owner approved every word in both languages on 26 December (Part 12 of docs/hindi-review.md). */
+export const NO_REPLY = {
+  rule: "R12" as RuleId,
+  en: {
+    title: "No reply, or not satisfied?",
+    bankFirst: "Complain to your bank first. Keep the complaint number, the date and a copy.",
+    thenRbi: "If the bank doesn't reply to your complaint within 30 days, or you aren't satisfied with its reply, you can complain to RBI for free at cms.rbi.org.in. Some kinds of complaint have a longer wait.",
+    timeLimit: "Complain to RBI within 90 days after that wait ends, or after the bank's last message, whichever is later.",
+    lastDate: "Keep to the last date in the bank's letter, even if you complain.",
+    source: "Based on RBI's Integrated Ombudsman Scheme, 2026.",
+  },
+  hi: {
+    title: "जवाब नहीं मिला, या जवाब से संतुष्ट नहीं हैं?",
+    bankFirst: "पहले अपने बैंक में शिकायत करें। शिकायत नंबर, तारीख़ और शिकायत की कॉपी संभालकर रखें।",
+    thenRbi: "अगर बैंक 30 दिन के अंदर आपकी शिकायत का जवाब न दे, या आप उसके जवाब से संतुष्ट न हों, तो आप cms.rbi.org.in पर RBI से मुफ़्त में शिकायत कर सकते हैं। कुछ तरह की शिकायतों में ज़्यादा इंतज़ार करना होता है।",
+    timeLimit: "RBI से शिकायत 90 दिन के अंदर करें। ये दिन उस इंतज़ार के ख़त्म होने से या बैंक के आख़िरी संदेश से गिने जाते हैं, जो भी बाद में हो।",
+    lastDate: "शिकायत करने पर भी, बैंक के पत्र में लिखी आख़िरी तारीख़ तक अपना काम पूरा करें।",
+    source: "RBI की एकीकृत ओम्बड्समैन योजना, 2026 के आधार पर।",
+  },
 };
-/**
- * For the task screen after "I gave it to the bank". The owner approved the English word for word on 26 December. The Hindi is in Part 12 of
- * docs/hindi-review.md and waits for the owner's check. Until then it is null, and Hindi shows the English, as the nine other languages do.
- */
-export const NO_REPLY: { rule: RuleId; en: typeof NO_REPLY_EN; hi: typeof NO_REPLY_EN | null } = { rule: "R12", en: NO_REPLY_EN, hi: null };
 
 const PLANS: Record<PlanCase | "pan_missing" | "deemed_ovd_followup" | "minor_to_major", Omit<Plan, "notes"> & { notes?: Line[] }> = {
   no_change: {
@@ -64,8 +71,8 @@ const PLANS: Record<PlanCase | "pan_missing" | "deemed_ovd_followup" | "minor_to
       },
       {
         rule: "R3",
-        en: "Give a self-declaration that your KYC details have not changed. That is enough. You don't need new documents.",
-        hi: "स्व-घोषणा दें कि आपकी KYC जानकारी नहीं बदली है। इतना काफ़ी है। नए दस्तावेज़ों की ज़रूरत नहीं है।",
+        en: "Give a self-declaration that your KYC details have not changed. That is usually enough. The bank may still ask for new documents, for example if the ones it has have expired. Take your ID and address proof with you, just in case.",
+        hi: "स्व-घोषणा दें कि आपकी KYC जानकारी नहीं बदली है। आमतौर पर इतना काफ़ी होता है। फिर भी बैंक नए दस्तावेज़ माँग सकता है, जैसे अगर उसके पास रखे दस्तावेज़ों की अवधि ख़त्म हो गई हो। एहतियात के लिए अपना पहचान पत्र और पते का प्रमाण साथ ले जाएँ।",
       },
     ],
     documents: [],

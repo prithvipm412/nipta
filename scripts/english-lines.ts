@@ -77,7 +77,7 @@ export const LEFT_IN_ENGLISH: string[] = [
   "NREGA job card signed by a State Government officer",
   "National Population Register letter with your name and address",
   "The bank must give you a notice and a fair chance to explain before it temporarily stops your account. Don't wait for that. If something is stopping you, tell your branch now.",
-  // Added after the limit was reached. A wrong time limit here could cost somebody their complaint.
+  // They would cost ₹11, and the owner's cap for the lines of 26 December is ₹5.
   ...Object.values(NO_REPLY.en),
 ];
 

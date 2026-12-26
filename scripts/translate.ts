@@ -14,12 +14,16 @@ import { SCAM_RESULT } from "../src/app/scam-result";
 import { SCREENS } from "../src/app/screen-text";
 import { englishLines, LEFT_IN_ENGLISH, PUT_TOGETHER, TURNED_DOWN } from "./english-lines";
 
-const UNCHANGED = "Give a self-declaration that your KYC details have not changed. That is enough. You don't need new documents.";
+const UNCHANGED = "Give a self-declaration that your KYC details have not changed.";
+const ENOUGH = "That is usually enough.";
+const MAY_ASK = "The bank may still ask for new documents, for example if the ones it has have expired.";
+const TAKE_ID = "Take your ID and address proof with you, just in case.";
 const FINAL_WORD = "The bank's own letter and branch have the final word.";
 
 /** Lines that mean the same to the reader share one translation, so it's paid for once. A line can also be put together from two. */
 const PIECES: Record<string, string[]> = {
   "Do this by": ["Last date"],
+  [`${UNCHANGED} ${ENOUGH} ${MAY_ASK} ${TAKE_ID}`]: [UNCHANGED, ENOUGH, MAY_ASK, TAKE_ID],
   "One ID from the list below": ["Any one of these IDs"],
   Deadline: ["Last date"],
   "Your task": ["Your pending work"],
@@ -52,6 +56,9 @@ const CLEARER: Record<string, string> = {
   [SCREENS.en.photoNote]: "When you add a photo, it goes to Sarvam's document reader, which may keep it for up to 45 days. Nipta's website doesn't keep a copy.",
   "Nipta explains letters. It is not legal or financial advice.": "The Nipta app explains the letters that banks send. It is not legal or financial advice.",
   [FINAL_WORD]: "What the bank's own letter and your branch say is final.",
+  [ENOUGH]: "This is usually enough.",
+  [MAY_ASK]: "The bank may still ask for new documents, for example if the documents you gave earlier have expired.",
+  [TAKE_ID]: "Please take your ID and address proof with you as a precaution.",
   "The bank would like you to update your KYC details.": "The bank has asked you to update your KYC details.",
   "The bank would like you to give your PAN or Form 60.": "The bank has asked you to give it your PAN or Form 60.",
   "The bank would like you to give an ID document that shows your current address.": "The bank has asked you to give it an ID document that shows your current address.",
@@ -99,14 +106,18 @@ const LIKELY = SCAM_RESULT.likely.en;
 const HIGH = "There is a high chance that this is a fraud.";
 const VERY_HIGH = "The chance that this is a fraud is very high.";
 const OFFICIAL = "Contact your bank only through its official number or branch, never through this message.";
+/** These lost the "for example", so it sounded as if the bank asks only when a document has expired. In two sentences it stays. */
+const FOR_EXAMPLE = "The bank may still ask for new documents. For example, the documents you gave earlier may have expired.";
 const REWORDED: Partial<Record<Translated, Record<string, string>>> = {
   gu: { [SCREENS.en.scam]: `Stop. ${HIGH}` },
   kn: {
+    [MAY_ASK]: FOR_EXAMPLE,
     [LIKELY]: `${VERY_HIGH} ${OFFICIAL}`,
     "It rushes you with a deadline of hours or today.": HURRIES,
     "You may also need the originals and one copy that you have signed. Check with your branch.": "The originals may also be needed, and one copy signed by you. Check with your branch.",
   },
   ml: {
+    [MAY_ASK]: FOR_EXAMPLE,
     [SCREENS.en.scam]: `Stop. ${VERY_HIGH}`,
     [LIKELY]: `${VERY_HIGH} ${OFFICIAL}`,
     [MACHINE_NOTE]: CHECKED_BY_NOBODY,
@@ -125,7 +136,8 @@ const REWORDED: Partial<Record<Translated, Record<string, string>>> = {
     [SCREENS.en.report]: "Report it at {X} or call 1930.",
   },
   // "Stop" alone came back as an order to a child.
-  ta: { [SCREENS.en.scam]: `Please stop. ${HIGH}`, [LIKELY]: `${HIGH} ${OFFICIAL}` },
+  ta: { [SCREENS.en.scam]: `Please stop. ${HIGH}`, [LIKELY]: `${HIGH} ${OFFICIAL}`, [MAY_ASK]: FOR_EXAMPLE },
+  // "As a precaution" came back as "carefully", which is still right to do. "In case the bank asks for them" came back as "if the bank asks", so it isn't used.
   te: { [SCREENS.en.scam]: `Please stop. ${HIGH}`, [LIKELY]: `${HIGH} ${OFFICIAL}` },
 };
 
@@ -203,7 +215,13 @@ async function translateGroup(group: string[], language: Translated): Promise<(s
 
 const memory = (language: Translated) => `logs/cache/pieces-${language}.json`;
 /** What was sent in this language, and what came back. */
-const remembered = (language: Translated): Record<string, string> => (existsSync(memory(language)) ? JSON.parse(readFileSync(memory(language), "utf8")) : {});
+function remembered(language: Translated): Record<string, string> {
+  const known: Record<string, string> = existsSync(memory(language)) ? JSON.parse(readFileSync(memory(language), "utf8")) : {};
+  // Until 26 December this step was one line with an ending that promised too much. Its first sentence is still right, so it isn't paid for twice.
+  const [first] = (known[`${UNCHANGED} That is enough. You don't need new documents.`] ?? "").split(/(?<=[.।])\s/);
+  if (first) known[UNCHANGED] ??= first;
+  return known;
+}
 
 async function translateInto(language: Translated) {
   const known = remembered(language);

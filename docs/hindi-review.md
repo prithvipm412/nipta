@@ -4,7 +4,9 @@ For a fluent Hindi reader. Please check that each line means the same as the Eng
 
 **Reviewed by the owner on 25 December 2026.** Every correction is in the app, and those rows say "Corrected". A row without a note had no correction. Part 8 was added later and was approved the same day. Part 9 was approved the same day too, and so was Part 10, with three corrections (T4, T33 and T41). Part 11, the first screens and the scam warning, was added and approved on 26 December, with one correction (S29).
 
-**Part 12 is waiting for the owner's check.** Everything else here is in use. KYC, PAN, ID, RBI, SMS, OTP, PIN, UPI, ATM, JPG and PNG stay in English letters on purpose.
+Part 12, about complaining if the bank doesn't reply, was approved the same day, with one change (U3). So was the new wording of E6.
+
+Everything here is in use. KYC, PAN, ID, RBI, SMS, OTP, PIN, UPI, ATM, JPG and PNG stay in English letters on purpose.
 
 ## Part 1: what may happen if nothing is done
 
@@ -104,7 +106,7 @@ How it reads as a whole, for a reminder on a joint account:
 | No. | English | Hindi | OK or correction |
 | --- | --- | --- | --- |
 | E5 | Choose how to tell the bank: your registered mobile number or email, an ATM, internet or mobile banking, or a signed letter at a branch. Check your letter to see which of these your bank accepts. | तय करें कि बैंक को कैसे बताना है: रजिस्टर्ड मोबाइल नंबर या ईमेल, ATM, इंटरनेट या मोबाइल बैंकिंग, या शाखा में हस्ताक्षर किया हुआ पत्र। आपका बैंक इनमें से क्या मानता है, यह पत्र में देखें। |  |
-| E6 | Give a self-declaration that your KYC details have not changed. That is enough. You don't need new documents. | स्व-घोषणा दें कि आपकी KYC जानकारी नहीं बदली है। इतना काफ़ी है। नए दस्तावेज़ों की ज़रूरत नहीं है। |  |
+| E6 | Give a self-declaration that your KYC details have not changed. That is usually enough. The bank may still ask for new documents, for example if the ones it has have expired. Take your ID and address proof with you, just in case. | स्व-घोषणा दें कि आपकी KYC जानकारी नहीं बदली है। आमतौर पर इतना काफ़ी होता है। फिर भी बैंक नए दस्तावेज़ माँग सकता है, जैसे अगर उसके पास रखे दस्तावेज़ों की अवधि ख़त्म हो गई हो। एहतियात के लिए अपना पहचान पत्र और पते का प्रमाण साथ ले जाएँ। | The owner's wording, 26 December |
 | E7 | Give a self-declaration with your new address. | अपने नए पते के साथ स्व-घोषणा दें। |  |
 | E8 | The bank will then confirm the new address. It may send a letter there, so watch for it. | इसके बाद बैंक नए पते की पुष्टि करेगा। बैंक वहाँ पत्र भेज सकता है, इसलिए ध्यान रखें। |  |
 | E9 | Collect the documents below. | नीचे दिए गए दस्तावेज़ इकट्ठा करें। |  |
@@ -606,7 +608,7 @@ They must not be weaker than the English, and "never" must stay "never". The tit
 
 ## Part 12: if the bank doesn't reply
 
-**Waiting for the owner's check, and not in use yet.** Until it's approved, the Hindi task screen shows these lines in English. They come below the four choices, after "मैंने बैंक को दे दिया" (T9).
+**Approved by the owner on 26 December, and in use.** U3 has the owner's change: it now says that the 30 days are for answering the complaint. These lines come below the four choices, after "मैंने बैंक को दे दिया" (T9).
 
 The meaning must not get stronger or weaker than the English. The 30 days, the 90 days, the web address and "free" must stay. They come from RBI's own page, in [English](https://www.rbi.org.in/Scripts/FAQDisplay.aspx?Id=153) and [Hindi](https://www.rbi.org.in/commonman/Hindi/Scripts/FAQs.aspx?Id=3407) (questions 9, 17 and 21). "ओम्बड्समैन" and the scheme's name in U6 are the words RBI uses there.
 
@@ -614,7 +616,7 @@ The meaning must not get stronger or weaker than the English. The 30 days, the 9
 | --- | --- | --- | --- |
 | U1 | No reply, or not satisfied? | जवाब नहीं मिला, या जवाब से संतुष्ट नहीं हैं? |  |
 | U2 | Complain to your bank first. Keep the complaint number, the date and a copy. | पहले अपने बैंक में शिकायत करें। शिकायत नंबर, तारीख़ और शिकायत की कॉपी संभालकर रखें। |  |
-| U3 | If the bank doesn't reply within 30 days, or you aren't satisfied with its reply, you can complain to RBI for free at cms.rbi.org.in. Some kinds of complaint have a longer wait. | अगर बैंक 30 दिन के अंदर जवाब न दे, या आप उसके जवाब से संतुष्ट न हों, तो आप cms.rbi.org.in पर RBI से मुफ़्त में शिकायत कर सकते हैं। कुछ तरह की शिकायतों में ज़्यादा इंतज़ार करना होता है। |  |
+| U3 | If the bank doesn't reply to your complaint within 30 days, or you aren't satisfied with its reply, you can complain to RBI for free at cms.rbi.org.in. Some kinds of complaint have a longer wait. | अगर बैंक 30 दिन के अंदर आपकी शिकायत का जवाब न दे, या आप उसके जवाब से संतुष्ट न हों, तो आप cms.rbi.org.in पर RBI से मुफ़्त में शिकायत कर सकते हैं। कुछ तरह की शिकायतों में ज़्यादा इंतज़ार करना होता है। | The owner's change |
 | U4 | Complain to RBI within 90 days after that wait ends, or after the bank's last message, whichever is later. | RBI से शिकायत 90 दिन के अंदर करें। ये दिन उस इंतज़ार के ख़त्म होने से या बैंक के आख़िरी संदेश से गिने जाते हैं, जो भी बाद में हो। |  |
 | U5 | Keep to the last date in the bank's letter, even if you complain. | शिकायत करने पर भी, बैंक के पत्र में लिखी आख़िरी तारीख़ तक अपना काम पूरा करें। |  |
 | U6 | Based on RBI's Integrated Ombudsman Scheme, 2026. | RBI की एकीकृत ओम्बड्समैन योजना, 2026 के आधार पर। |  |

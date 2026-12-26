@@ -30,6 +30,15 @@ it("asks what changed only for a KYC update", () => {
   expect(planFor({ docType: "rekyc_reminder", isJoint: false }, null)).toBeNull();
   expect(planFor({ docType: "pan_missing", isJoint: false }, null)?.documents[0].en).toContain("Form 60");
 });
+it("never promises that the bank can't ask for documents, because with expired ones it must (para 42(5)(i))", () => {
+  for (const [name, plan] of all) for (const { en, hi } of lines(plan)) expect(`${en} ${hi}`, name).not.toMatch(/that is enough|don't need (?:any |new )?documents|दस्तावेज़ों की ज़रूरत नहीं/i);
+  // The owner's words of 26 December, as they stand in the review file.
+  const { en, hi } = planFor({ docType: "rekyc_reminder", isJoint: false }, "no_change")!.steps[1];
+  expect(en).toBe(
+    "Give a self-declaration that your KYC details have not changed. That is usually enough. The bank may still ask for new documents, for example if the ones it has have expired. Take your ID and address proof with you, just in case.",
+  );
+  expect(readFileSync("docs/hindi-review.md", "utf8")).toContain(`| E6 | ${en} | ${hi} |`);
+});
 it("asks for no documents when nothing changed", () => {
   expect(planFor({ docType: "rekyc_advance_notice", isJoint: false }, "no_change")?.documents).toEqual([]);
 });

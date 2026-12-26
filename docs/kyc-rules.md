@@ -24,13 +24,13 @@ App use: **never** use this to tell a user they have more time. They can't know 
 
 ## R3. Nothing has changed: self-declaration (para 42(3)(i))
 
-If the customer's KYC information is unchanged, a self-declaration is enough. Channels: registered email, registered mobile number, ATM, digital channels (internet or mobile banking), or a letter. A bank's Business Correspondent may also collect it after biometric e-KYC.
+If the customer's KYC information is unchanged, a self-declaration is **normally** enough. **The exception (para 42(5)(i)):** the bank needs fresh documents, even with no change, if the ones it has don't meet today's standards or have expired. RBI told the public the same on [5 January 2023](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=54998), points 2 and 3. Channels: registered email, registered mobile number, ATM, digital channels (internet or mobile banking), or a letter. A bank's Business Correspondent may also collect it after biometric e-KYC.
 
-App use: case "no change". Steps: pick a channel from the letter, or a signed letter at any branch. Draft the self-declaration letter.
+App use: case "no change". Steps: pick a channel from the letter, or a signed letter at any branch. Draft the self-declaration letter. Never say that new documents won't be needed. "Take your ID and address proof with you, just in case" is Nipta's own tip, not an RBI rule.
 
 ## R4. Only the address changed (para 42(3)(ii))
 
-The customer self-declares the new address through the same channels. The bank then confirms it by positive confirmation within two months (for example, an address verification letter).
+The customer self-declares the new address through the same channels. The bank then confirms it by positive confirmation within two months (for example, an address verification letter). If its own KYC policy says so, the bank may also ask for a copy of a document that proves the new address (para 42(3)(iii)). The exception in R3 applies here too.
 
 App use: case "address only". Draft the self-declaration with the new address. Tell the user the bank may send a letter to the new address to confirm.
 

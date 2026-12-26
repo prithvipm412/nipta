@@ -12,7 +12,7 @@ import { TaskScreen } from "./tasks";
 const APPROVED = [
   "No reply, or not satisfied?",
   "Complain to your bank first. Keep the complaint number, the date and a copy.",
-  "If the bank doesn't reply within 30 days, or you aren't satisfied with its reply, you can complain to RBI for free at cms.rbi.org.in. Some kinds of complaint have a longer wait.",
+  "If the bank doesn't reply to your complaint within 30 days, or you aren't satisfied with its reply, you can complain to RBI for free at cms.rbi.org.in. Some kinds of complaint have a longer wait.",
   "Complain to RBI within 90 days after that wait ends, or after the bank's last message, whichever is later.",
   "Keep to the last date in the bank's letter, even if you complain.",
   "Based on RBI's Integrated Ombudsman Scheme, 2026.",
@@ -28,7 +28,6 @@ const block = (change: Partial<Task>) => /<section(?:(?!<section).)*<\/section>/
 /** Part 12 of the review file: what the owner reads and approves. */
 const part12 = readFileSync("docs/hindi-review.md", "utf8").split("\n## Part 12")[1].split("\n## ")[0];
 const rows = [...part12.matchAll(/^\| U\d+ \| (.+?) \| (.+?) \|/gm)].map(([, en, hi]) => ({ en, hi }));
-const waiting = part12.includes("**Waiting for the owner's check");
 
 describe("if the bank doesn't reply", () => {
   it("the app says exactly what the owner approved, in this order", () => {
@@ -47,16 +46,16 @@ describe("if the bank doesn't reply", () => {
   });
 
   it.each(APP_LANGUAGES)("it is complete in every language, and says when it is in English (%s)", (language) => {
-    const own = language === "hi" && NO_REPLY.hi;
-    for (const line of Object.values(own || NO_REPLY.en)) expect(block({ language })).toContain(line);
-    expect(block({ language })).toMatch(new RegExp(`^<section[^>]* lang="${own ? "hi" : "en"}"`));
+    const shown = language === "hi" ? "hi" : "en";
+    for (const line of Object.values(NO_REPLY[shown])) expect(block({ language })).toContain(line);
+    expect(block({ language })).toMatch(new RegExp(`^<section[^>]* lang="${shown}"`));
   });
 
-  it("the Hindi in Part 12 keeps every number and the web address, and isn't in the app before the owner approves it", () => {
+  it("the Hindi is the one the owner approved in Part 12, and keeps every number and the web address", () => {
     expect(rows.map(({ en }) => en)).toEqual(APPROVED);
     // Marathi is written in the same letters, so its check fits Hindi too.
     for (const { en, hi } of rows) expect(lostFact(en, hi, "mr"), hi).toBeNull();
-    expect(NO_REPLY.hi && Object.values(NO_REPLY.hi)).toEqual(waiting ? null : rows.map(({ hi }) => hi));
+    expect(Object.values(NO_REPLY.hi)).toEqual(rows.map(({ hi }) => hi));
   });
 
   it("the rules file has the same facts, with their source", () => {

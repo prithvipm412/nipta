@@ -79,7 +79,7 @@ describe("the feedback names only documents the rules list for that case", () =>
   it.each(DRAFT_KINDS)("%s: the list is the same as in the plan", (kind) => {
     const { steps, documents, ids } = planOf(kind);
     const plan = [...steps, ...documents, ...ids].flatMap(({ en, hi }) => [en, hi]).join("\n");
-    // "You don't need new documents" and the ways to reach the bank aren't documents to bring.
+    // An ID "just in case" and the ways to reach the bank aren't documents the rules list.
     for (const [name, words] of Object.entries(SEEN)) expect(CASE_DOCUMENTS[kind].includes(name), name).toBe(words.test(plan));
   });
 
