@@ -26,39 +26,43 @@ export function LanguageToggle({ language, onLanguage }: { language: AppLanguage
   );
 }
 
-/** The nine machine-translated languages, in a list. */
+/** Every language: the two checked ones as buttons, and the nine machine-translated ones in a list. */
 export function LanguagePicker({
   language,
-  hasHindi,
+  oneList = false,
   onLanguage,
 }: {
   language: AppLanguage;
-  /** The screens up to "Is this right?" have no checked Hindi yet, so there one choice stands for English and Hindi. */
-  hasHindi: boolean;
+  /** All of them in the list, for a scam warning, which has only one button. */
+  oneList?: boolean;
   onLanguage: (language: AppLanguage) => void;
 }) {
-  const list = (
-    <select
-      aria-label={hasHindi ? "More languages" : "Language / भाषा"}
-      className={`${input} ${isTranslated(language) ? "border-brand font-semibold" : ""} text-ink`}
-      value={isTranslated(language) ? language : ""}
-      autoComplete="off"
-      onChange={(event) => onLanguage((event.target.value || "en") as AppLanguage)}
-    >
-      <option value="" disabled={hasHindi}>
-        {hasHindi ? "বাংলা, मराठी, தமிழ், తెలుగు…" : "English / हिंदी"}
-      </option>
-      {TRANSLATED_LANGUAGES.map((option) => (
-        <option key={option} value={option}>
-          {TRANSLATED[option].own} ({TRANSLATED[option].english})
-        </option>
-      ))}
-    </select>
-  );
   return (
     <div className="space-y-2">
-      {hasHindi && <LanguageToggle language={language} onLanguage={onLanguage} />}
-      {list}
+      {!oneList && <LanguageToggle language={language} onLanguage={onLanguage} />}
+      <select
+        aria-label={oneList ? "Language / भाषा" : "More languages"}
+        className={`${input} ${isTranslated(language) ? "border-brand font-semibold" : ""} text-ink`}
+        value={oneList || isTranslated(language) ? language : ""}
+        autoComplete="off"
+        onChange={(event) => onLanguage(event.target.value as AppLanguage)}
+      >
+        {oneList ? (
+          <>
+            <option value="en">English</option>
+            <option value="hi">हिंदी (Hindi)</option>
+          </>
+        ) : (
+          <option value="" disabled>
+            বাংলা, मराठी, தமிழ், తెలుగు…
+          </option>
+        )}
+        {TRANSLATED_LANGUAGES.map((option) => (
+          <option key={option} value={option}>
+            {TRANSLATED[option].own} ({TRANSLATED[option].english})
+          </option>
+        ))}
+      </select>
       {isTranslated(language) && (
         <p className="text-sm text-muted">
           {translate(MACHINE_NOTE, language)}

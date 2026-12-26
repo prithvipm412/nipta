@@ -30,7 +30,7 @@ export function translation(english: string, language: Translated): string | nul
   return line;
 }
 
-/** A line that the app has only in English. It stays in English for Hindi too, because only checked Hindi is shown. */
+/** For the nine languages. In Hindi a line stays as it is here, because all Hindi is written by hand and stands beside its English. */
 export const translate = (english: string, language: AppLanguage): string => (isTranslated(language) ? (translation(english, language) ?? english) : english);
 
 /** A line the app has in English and Hindi, in any of its languages. */
