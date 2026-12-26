@@ -6,6 +6,10 @@
 
 It's made for phones and works on a computer too. Built for the Sarvam Year-End Hackathon, 25–30 December 2026.
 
+![Three phone screens. First, "Is this right?" with a letter's bank, its deadline of 31 January 2027 and 36 days left. Second, the letter explained in Hindi. Third, "Stop. Likely a scam" with the reasons.](docs/nipta-screens.png)
+
+*Checking what Nipta read, the explanation in Hindi, and a scam warning. The letter and the scam message are made up.*
+
 ## What it does, and who it's for
 
 Nipta is for anyone in India with a bank KYC letter they keep putting off. The letter is full of formal words, it isn't clear what to take to the branch, and a fake KYC message can look just like a real one.
@@ -56,8 +60,18 @@ A wrong deadline is worse than no deadline. So:
 
 ### The double scam check
 
-1. **Code looks first.** Fixed rules look for clear signs: a link to update KYC, a request for an OTP, PIN, card or login details, an app to install, a personal email address, a payment by UPI, a deadline of hours, or an ordinary mobile number. One sign is enough, and the AI can't overrule it.
-2. **Then the AI looks twice,** once while reading the letter and once as a separate second opinion. Nipta says "Likely a scam" only if both warn and the words they quote are really in the message. If only one warns, it says "Not sure", and to check with the bank's official number first.
+1. **Code looks first.** Fixed rules look for clear signs: a link to update KYC, a request for an OTP, PIN, card or login details, an app to install, a personal email address, a payment by UPI, a deadline of hours, or an ordinary mobile number. One sign is enough: Nipta says "Likely a scam" without asking for the AI's view.
+2. **Only if the code finds no sign, the AI looks too.** It looks twice: once while reading the letter, and once as a separate second opinion.
+   - **Both warn:** "Likely a scam", if at least one quote is really in the message. Quotes that aren't there don't count, and if none is left, it's "Not sure".
+   - **Only one warns, or the second opinion isn't sure:** "Not sure", and to check with the bank's official number first.
+   - **Neither warns:** "No warning signs found", or "Not sure" if the code itself has a doubt.
+
+In two rare cases, one AI warning is enough, if it quotes words that are really in the message:
+
+- **The second opinion fails.** Then the warning from reading the letter counts alone.
+- **The message has fewer than 40 characters.** That's too short to be a letter, so only the second opinion is asked.
+
+Without such a warning, the answer in both cases is "Not sure", never "No warning signs found".
 
 Nipta never says "safe". The most it says is "No warning signs found".
 
@@ -65,7 +79,7 @@ Nipta never says "safe". The most it says is "No warning signs found".
 
 | Test | Result |
 | --- | --- |
-| **30 test letters:** 14 clear ones, 5 phone photos, 4 bad copies (blurry, tilted, dark, low quality), 4 scams, 2 that aren't about KYC, and 1 with the deadline cut off | **30 of 30 right, and no wrong date.** For the cut-off one, right means saying that the deadline can't be seen. |
+| **30 test letters:** 14 clear ones, 5 phone photos, 4 bad copies (blurry, tilted, dark, low quality), 4 scams, 2 that aren't about KYC, and 1 with the deadline cut off | **30 of 30 right, and no wrong date.** For the cut-off one, right means saying that the deadline can't be seen. The test uses Sarvam's real answers, saved on 25 December, so a new live reading can differ. |
 | **20 scam messages the code had never been tried on,** checked by the code rules alone | **16 caught,** 2 "Not sure", 2 missed |
 | **20 new genuine messages,** checked the same way | **0 false alarms** |
 | **Nine languages:** Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu | **Machine-translated, and labelled so in the app.** Nobody who speaks them has checked them yet. |
@@ -83,7 +97,7 @@ Known problems are listed in [BUGS.md](BUGS.md).
 
 - **No login, no user database, no analytics.**
 - **What goes to Sarvam:** the photo and its text, the explanation if you have it read aloud, and what you say or type in the voice practice. Sarvam may keep the photo for up to 45 days, and may keep the rest too.
-- **What Nipta's website keeps:** nothing from your letter or your practice. To count the daily limits, it keeps scrambled codes made from a random ID and your internet address, and deletes them after 24 hours.
+- **What Nipta's website keeps:** nothing from your letter or your practice, only what it needs to count the daily limits. For that, your browser keeps a random ID, and sends it when you have a letter read, hear it read aloud or use the voice practice. The website keeps scrambled codes made from that ID and your internet address, and deletes them after 24 hours.
 - **What stays on your phone:** your task list, the language you picked, and what you type in the letter to the bank. The task list has no photo, no name and no account number.
 
 ## Limits
@@ -135,4 +149,4 @@ npm run eval             # the 30 letters against the answer key
 npm run test:browser     # the whole flow, in Google Chrome
 ```
 
-`npm run check` runs everything before each push. It also needs 15 private scam messages, kept out of this repo so that nobody can write rules around their wording. All 15 must pass before every push. On your computer they show as NOT TESTED, so `npm run eval` ends with GATE NOT PASSED even when all 30 letters pass.
+`npm run check` runs everything before each push. It also needs 15 private test messages, some scams and some genuine, kept out of this repo so that nobody can write rules around their wording. All 15 must pass before every push. On your computer they show as NOT TESTED, so `npm run eval` ends with GATE NOT PASSED even when all 30 letters pass.
