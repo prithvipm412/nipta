@@ -61,6 +61,8 @@ Lists every line the clerk and the feedback can say, for every possible set of a
 
 Makes a calendar file for every last date in two years and checks the day and the reminders. The check also fails if a next step states a date, fee, consequence, extra time or unknown document, if a task keeps anything beyond its eight fields, or if the files that save, list or export tasks, or keep the chosen language, could talk to a server.
 
+It also holds the approved words for "No reply, or not satisfied?" (R12), and checks that the 30 days, the 90 days and RBI's web address stand in the right lines, in English and in Hindi. If RBI changes a time limit, change it here too.
+
 ## The browser test: `tests/browser/full-flow.ts`
 
 Builds the app, runs it on this computer and taps through it in a phone-sized Chrome window that nobody sees. It takes about 10 seconds. `npm run test:browser` runs it alone.

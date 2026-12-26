@@ -1,6 +1,6 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `74bd1da`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `84ce8d8`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
 
@@ -311,6 +311,38 @@ Reviewed at `794a6f9`. Nipta opens in the language picked last time. The choice 
 **New lasting tests:** two in the browser test, now 8 in all, and the language file is on the list of files that may not talk to a server. I planted three faults in copies of the app (not saving, crashing without storage, and setting a cookie), and the browser test caught all three. All languages still pass on every screen at 320 and 375 pixels.
 
 **Not checked:** a real phone. Private browsing may forget the language, which is expected.
+
+### 16. "Nothing has changed": the app promises too much (open, needs the owner)
+
+**This is an older line, not part of `84ce8d8`. I missed it in my earlier reviews.**
+
+- **What the app says** (E6, the steps for "Nothing has changed"): "Give a self-declaration that your KYC details have not changed. That is enough. You don't need new documents." The Hindi says the same, and so does R3 in `docs/kyc-rules.md` ("a self-declaration is enough").
+- **What RBI says:** that is the normal case, with an exception. If the bank's copies don't meet today's standards, or have expired, it needs fresh documents **even when the customer's details are the same** ([KYC Directions](https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13141), para 42(5)(i)). RBI told the public the same on [5 January 2023](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=54998), points 2 and 3.
+- **Why it matters:** someone whose old ID has expired is told they need nothing, and may find out only when the bank refuses, close to the last date.
+- **See it:** sample letter, "Correct", "What do I need to do?", "Nothing has changed".
+- **Suggested English:** "Give a self-declaration that your KYC details have not changed. That is usually enough. The bank may still ask for new documents, for example if the ones it has have expired."
+- **The nine other languages** reuse this line's translation for the next step on the task screen too. After a change they show English until the line is translated again, which costs credit.
+
+### 17. If the bank doesn't reply (R12): the facts are right
+
+Reviewed at `84ce8d8`.
+
+**Checked on RBI's own pages, 26 December:**
+
+- **R12:** the bank first, 30 days or longer for some complaints, 90 days, whichever is later, cms.rbi.org.in, and no fee. All match the [FAQ](https://www.rbi.org.in/Scripts/FAQDisplay.aspx?Id=153) (questions 9, 16, 17 and 21), and its Hindi page has the same numbers. The email address, the helpline, the small banks that aren't covered and the 10 banking outlets are right too.
+- **R8** ("may") and **the acknowledgement** ("must", with the date of receipt) match para 42(7) and 42(5)(iii). The page says it was updated on 27 November 2026.
+- **Not checked:** the scheme's own PDF. That site only lets people in, so somebody has to open it by hand.
+
+**On the screen:** the lines show only after "I gave it to the bank", and go away when the task is done. They fit at 320 and 375 pixels in all languages. The web address is plain text, not a link.
+
+**Small points:**
+
+- **a. R11's source link is dead.** `FAQView.aspx?Id=173` now says "No records found". RBI's [PDF of 9 June 2025](https://www.rbi.org.in/commonman/Upload/English/FAQs/PDFs/KYC09062025.pdf) still has question 12, and it says what R11 says. It was written for the older KYC Directions.
+- **b. When the 30 days start** (for the owner, optional). They run from the day the bank gets the **complaint**, not the KYC papers. The lines come right after "I gave it to the bank", so a quick reader could count from the wrong day. "If the bank doesn't reply **to your complaint** within 30 days" would rule that out.
+
+**The Hindi in Part 12:** I found no line that is stronger or weaker than the English. The numbers, the address, "free" and "whichever is later" are all there, and the scheme's name is the one RBI uses. U3 has the same gap as b. I'm not a native reader, so the owner decides.
+
+**New lasting tests:** the exact English, and which number stands in which line, in English and in Hindi once it's used (`tests/eval/tasks.test.ts`). The browser test checks when the lines show. Three planted faults were each caught: a wrong number of days, the two numbers swapped in the Hindi, and the lines staying after the task is done.
 
 ## Step 6: checked and fine
 

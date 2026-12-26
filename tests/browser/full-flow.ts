@@ -178,14 +178,21 @@ const TESTS: Record<string, (phone: Phone) => Promise<void>> = {
     assert.ok(calendar.includes(`DTSTART;VALUE=DATE:${deadline!.replaceAll("-", "")}\r\n`), "the calendar file has another date");
     assert.equal(calendar.split("BEGIN:VALARM").length - 1, 2, "the calendar file doesn't have two reminders");
 
+    const noReply = page.getByRole("heading", { name: "No reply, or not satisfied?", exact: true });
+    assert.equal(await noReply.count(), 0, "it talks about complaining before the bank has the papers");
     await phone.pick("I gave it to the bank");
     await phone.see("Ask your branch if this is now complete.");
+    await noReply.waitFor();
+    const complain = await noReply.locator("..").innerText();
+    for (const words of ["Complain to your bank first.", "within 30 days", "cms.rbi.org.in", "within 90 days", "Keep to the last date in the bank's letter"]) assert.ok(complain.includes(words), `the complaint lines don't say ${words}`);
+    assert.equal(await noReply.locator("..").getByRole("link").count(), 0, "a link among the complaint lines");
     await phone.kept({ status: "given" });
     await page.reload();
     await page.getByRole("button", { name: /Update your KYC details/ }).click();
     await phone.title("Your task");
     await phone.pick("The bank says it's done");
     await phone.kept({ status: "done", deadline });
+    assert.equal(await noReply.count(), 0, "it still talks about complaining when the task is done");
     await phone.tap("Delete this task");
     await phone.tap("Yes, delete");
     await phone.see("Got a KYC letter from your bank?");
