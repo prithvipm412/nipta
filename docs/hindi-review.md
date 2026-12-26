@@ -109,7 +109,7 @@ How it reads as a whole, for a reminder on a joint account:
 | E8 | The bank will then confirm the new address. It may send a letter there, so watch for it. | इसके बाद बैंक नए पते की पुष्टि करेगा। बैंक वहाँ पत्र भेज सकता है, इसलिए ध्यान रखें। |  |
 | E9 | Collect the documents below. | नीचे दिए गए दस्तावेज़ इकट्ठा करें। |  |
 | E10 | Take them to your branch and say what has changed. The bank may ask for something more. | इन्हें अपनी शाखा में ले जाएँ और बताएँ कि क्या बदला है। बैंक कुछ और भी माँग सकता है। |  |
-| E11 | Give the bank your PAN, at your branch or in another way your letter allows. If you don't have a PAN, fill in and give Form 60 instead. | बैंक को अपना PAN दें, अपनी शाखा में या पत्र में बताए किसी और तरीके से। अगर PAN नहीं है, तो उसकी जगह फ़ॉर्म 60 भरकर दें। |  |
+| E11 | Give the bank your PAN, at your branch or in another way your letter allows. If you don't have a PAN, fill in and give Form 60 instead. | बैंक को अपना PAN दें, अपनी शाखा में या पत्र में बताए किसी और तरीक़े से। अगर PAN नहीं है, तो उसकी जगह फ़ॉर्म 60 भरकर दें। | Corrected on 26 December |
 | E12 | Find one ID from the list below that shows your current address. | नीचे दी गई सूची में से ऐसा एक पहचान पत्र ढूँढें जिसमें आपका मौजूदा पता हो। |  |
 | E13 | Give it to your branch. | उसे अपनी शाखा में दें। |  |
 | E14 | Collect the items below for the account holder who has turned 18. | खाताधारक की उम्र 18 साल हो गई है, इसलिए उनके लिए नीचे दी गई चीज़ें इकट्ठा करें। | Corrected |
@@ -339,7 +339,7 @@ Two whole examples:
 | H28 | Share | शेयर करें |  |
 | H29 | Print | प्रिंट करें |  |
 | H30 | That didn't work on this phone. Press and hold the letter to copy it. | इस फ़ोन पर यह नहीं हो पाया। पत्र को दबाकर रखें और कॉपी करें। |  |
-| H31 | Send it only to your bank, through a way your letter lists or at your branch. | इसे सिर्फ़ अपने बैंक को दें, पत्र में बताए तरीके से या अपनी शाखा में। |  |
+| H31 | Send it only to your bank, through a way your letter lists or at your branch. | इसे सिर्फ़ अपने बैंक को दें, पत्र में बताए तरीक़े से या अपनी शाखा में। | Corrected on 26 December |
 
 ### Voice practice
 

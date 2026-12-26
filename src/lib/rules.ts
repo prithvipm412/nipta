@@ -90,7 +90,7 @@ const PLANS: Record<PlanCase | "pan_missing" | "deemed_ovd_followup" | "minor_to
       {
         rule: "R9",
         en: "Give the bank your PAN, at your branch or in another way your letter allows. If you don't have a PAN, fill in and give Form 60 instead.",
-        hi: "बैंक को अपना PAN दें, अपनी शाखा में या पत्र में बताए किसी और तरीके से। अगर PAN नहीं है, तो उसकी जगह फ़ॉर्म 60 भरकर दें।",
+        hi: "बैंक को अपना PAN दें, अपनी शाखा में या पत्र में बताए किसी और तरीक़े से। अगर PAN नहीं है, तो उसकी जगह फ़ॉर्म 60 भरकर दें।",
       },
     ],
     documents: [pan("R9")],
