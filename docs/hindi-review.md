@@ -4,7 +4,9 @@ For a fluent Hindi reader. Please check that each line means the same as the Eng
 
 **Reviewed by the owner on 25 December 2026.** Every correction is in the app, and those rows say "Corrected". A row without a note had no correction. Part 8 was added later and was approved the same day. Part 9 was approved the same day too, and so was Part 10, with three corrections (T4, T33 and T41).
 
-Everything here is in use. KYC, PAN, ID, RBI and SMS stay in English letters on purpose.
+**Part 11 is new and still needs your check.** It has the first screens and the scam warning.
+
+Everything here is in use. KYC, PAN, ID, RBI, SMS, OTP, PIN, UPI, ATM, JPG and PNG stay in English letters on purpose.
 
 ## Part 1: what may happen if nothing is done
 
@@ -406,7 +408,7 @@ None of these may say or suggest that a message is safe.
 
 ## Part 9: the privacy line
 
-**In use.** Both are approved, P2 with the owner's corrections. Both are on the start screen, under the English. P2 is also at the start of the voice practice.
+**In use.** Both are approved, P2 with the owner's corrections. Both are on the start screen: on their own in Hindi, and under the English in English. P2 is also at the start of the voice practice.
 
 | No. | English | Hindi | OK or correction |
 | --- | --- | --- | --- |
@@ -491,3 +493,115 @@ None of these may say or suggest that a message is safe.
 | No. | English | Hindi | OK or correction |
 | --- | --- | --- | --- |
 | T42 | If you added the last date to your calendar, delete it there too. | अगर आपने आख़िरी तारीख़ अपने कैलेंडर में जोड़ी थी, तो उसे वहाँ से भी हटा दें। |  |
+
+## Part 11: the first screens
+
+**New on 26 December, in use, not yet reviewed.** These are the screens from the start up to "Is this right?", and the scam warning. They were only in English before.
+
+Some lines are already approved and are used again, so they aren't repeated here: P1, T3, H12, H53, H21, T13, H62, H63, H64. What the letter asks for (S34 to S38) uses the words of Part 3.
+
+### The scam warning. Please check these first
+
+They must not be weaker than the English, and "never" must stay "never". The title starts like H62, which you corrected.
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| S1 | Stop. Likely a scam | रुकिए। यह धोखाधड़ी लग रही है |  |
+| S2 | Don't click any link, don't share an OTP, PIN or card number, and don't install anything. | किसी भी लिंक पर क्लिक न करें। किसी को OTP, PIN या कार्ड नंबर न दें। कुछ भी इंस्टॉल न करें। |  |
+| S3 | Report it at cybercrime.gov.in or call 1930. | इसकी शिकायत cybercrime.gov.in पर करें या 1930 पर कॉल करें। |  |
+| S4 | It asks you to use a link. Banks don't ask you to update KYC through a link in a message. | इसमें लिंक इस्तेमाल करने को कहा गया है। बैंक संदेश में लिंक भेजकर KYC अपडेट करने को नहीं कहते। |  |
+| S5 | It asks for an OTP, PIN, password or card details. A real bank never does. | इसमें OTP, PIN, पासवर्ड या कार्ड की जानकारी माँगी गई है। असली बैंक यह कभी नहीं माँगता। |  |
+| S6 | It asks for your net banking or ATM login details. A real bank never does. | इसमें आपकी नेट बैंकिंग या ATM की लॉगिन जानकारी माँगी गई है। असली बैंक यह कभी नहीं माँगता। |  |
+| S7 | It asks you to install an app. | इसमें ऐप इंस्टॉल करने को कहा गया है। |  |
+| S8 | It uses a personal email address, not a bank's. | इसमें किसी का निजी ईमेल है, बैंक का नहीं। |  |
+| S9 | It asks for a payment by UPI. Updating KYC doesn't need one. | इसमें UPI से पैसे देने को कहा गया है। KYC अपडेट करने के लिए पैसे देने की ज़रूरत नहीं होती। |  |
+| S10 | It rushes you with a deadline of hours or today. | इसमें जल्दी करने का दबाव डाला गया है: कुछ ही घंटों में या आज ही। |  |
+| S11 | It comes from an ordinary mobile number. | यह एक आम मोबाइल नंबर से आया है। |  |
+| S12 | It pushes you to contact an ordinary mobile number. | इसमें एक आम मोबाइल नंबर पर संपर्क करने का दबाव डाला गया है। |  |
+| S13 | It says: “the message's own words” | इसमें लिखा है: “the message's own words” |  |
+| S14 | The official number is on your card, passbook or the bank's own website. | आधिकारिक नंबर आपके कार्ड, पासबुक या बैंक की अपनी वेबसाइट पर मिलेगा। |  |
+| S15 | Not sure about this one | इसके बारे में पक्का नहीं कह सकते |  |
+| S16 | I called my bank's official number, and it's from them (a button) | मैंने बैंक के आधिकारिक नंबर पर कॉल करके पूछ लिया, यह बैंक का ही है |  |
+
+### The start screen
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| S17 | Got a KYC letter from your bank? Take a photo of the whole letter, and check what it asks and by when. | बैंक से KYC का पत्र आया है? पूरे पत्र की फ़ोटो खींचें, और देखें कि बैंक क्या चाहता है और कब तक। |  |
+| S18 | Take a photo | फ़ोटो खींचें |  |
+| S19 | Choose a photo | फ़ोटो चुनें |  |
+| S20 | Try a sample letter | नमूना पत्र आज़माएँ |  |
+| S21 | Go back to your letter | अपने पत्र पर वापस जाएँ |  |
+| S22 | Nipta explains letters. It is not legal or financial advice. The bank's own letter and branch have the final word. | Nipta पत्र समझाता है। यह क़ानूनी या पैसों से जुड़ी सलाह नहीं है। आख़िरी फ़ैसला आपके बैंक के पत्र और शाखा का है। |  |
+
+### “Is this right?”
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| S23 | Is this right? | क्या यह सही है? |  |
+| S24 | Your letter | आपका पत्र |  |
+| S25 | Show the whole letter | पूरा पत्र दिखाएँ |  |
+| S26 | Show less | कम दिखाएँ |  |
+| S27 | We couldn't find a deadline we're sure of in this photo. | हमें इस फ़ोटो में पक्की आख़िरी तारीख़ नहीं मिली। |  |
+| S28 | We couldn't read everything. | हम सब कुछ पढ़ नहीं पाए। |  |
+| S29 | Take a photo of the whole letter, or fill in what's missing from the letter yourself. | पूरे पत्र की फ़ोटो खींचें, या जो जानकारी छूट गई है, उसे पत्र में देखकर खुद भरें। |  |
+| S30 | From | किसने भेजा |  |
+| S31 | Bank and branch | बैंक और शाखा |  |
+| S32 | Deadline (leave empty if you can't see one) | आख़िरी तारीख़ (न दिखे, तो खाली छोड़ दें) |  |
+| S33 | What the letter asks | बैंक क्या चाहता है |  |
+| S34 | Update your KYC details with the bank | अपनी KYC जानकारी अपडेट करें |  |
+| S35 | Update your KYC details with the bank (this is a reminder) | अपनी KYC जानकारी अपडेट करें (यह याद दिलाने के लिए है) |  |
+| S36 | Give the bank your PAN or Form 60 | अपना PAN या फ़ॉर्म 60 दें |  |
+| S37 | Give the bank an ID document that shows your current address | ऐसा पहचान पत्र दें जिसमें आपका मौजूदा पता हो |  |
+| S38 | Update the account because its holder has turned 18 | खाता अपडेट करें, क्योंकि खाताधारक की उम्र 18 साल हो गई है |  |
+| S39 | Account holder | खाताधारक |  |
+| S40 | Account holders (joint account) | खाताधारक (संयुक्त खाता) |  |
+| S41 | Account holders, one name on each line | खाताधारक, हर लाइन में एक नाम |  |
+| S42 | 1 day ago (under a date) | 1 दिन पहले निकल चुकी है |  |
+| S43 | 25 days ago (under a date) | 25 दिन पहले निकल चुकी है |  |
+| S44 | You changed this date. | यह तारीख़ आपने बदली है। |  |
+| S45 | The letter says: “the letter's own words” | पत्र में लिखा है: “the letter's own words” |  |
+| S46 | If nothing is done, the letter says (above the letter's own words) | पत्र के अनुसार, कुछ न करने पर |  |
+| S47 | This could be a joint account. If yours has another holder, tap “Fix something” and add their name. | यह संयुक्त खाता हो सकता है। अगर इस खाते में कोई और खाताधारक भी है, तो “कुछ ठीक करना है” दबाएँ और उनका नाम जोड़ें। |  |
+| S48 | This could be a joint account. If yours has another holder, add their name above. | यह संयुक्त खाता हो सकता है। अगर इस खाते में कोई और खाताधारक भी है, तो उनका नाम ऊपर जोड़ें। |  |
+| S49 | Correct | हाँ, सही है |  |
+| S50 | Fix something | कुछ ठीक करना है |  |
+| S51 | Use these details | यह जानकारी इस्तेमाल करें |  |
+| S52 | Use another photo | दूसरी फ़ोटो इस्तेमाल करें |  |
+
+### While the letter is read, and when a photo isn't clear
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| S53 | Reading your letter… | आपका पत्र पढ़ रहे हैं… |  |
+| S54 | This can take up to a minute. Please keep this page open. | इसमें एक मिनट तक लग सकता है। कृपया यह पेज खुला रखें। |  |
+| S55 | Can you take a clearer photo? | क्या आप और साफ़ फ़ोटो खींच सकते हैं? |  |
+| S56 | This picture is too small to read safely. | यह फ़ोटो इतनी छोटी है कि इसे ठीक से पढ़ा नहीं जा सकता। |  |
+| S57 | This photo is too dark to read safely. | इस फ़ोटो में इतना अँधेरा है कि इसे ठीक से पढ़ा नहीं जा सकता। |  |
+| S58 | This photo looks blurry, so we might misread a date. | यह फ़ोटो धुँधली लग रही है, इसलिए हम कोई तारीख़ ग़लत पढ़ सकते हैं। |  |
+| S59 | Lay the letter flat in good light, and keep the whole page in view. | पत्र को अच्छी रोशनी में सीधा फैलाकर रखें, और पूरा पन्ना फ़ोटो में आने दें। |  |
+| S60 | Use this photo anyway | फिर भी यही फ़ोटो इस्तेमाल करें |  |
+
+### When something goes wrong, or it isn't a KYC letter
+
+| No. | English | Hindi | OK or correction |
+| --- | --- | --- | --- |
+| S61 | That didn't work | यह नहीं हो पाया |  |
+| S62 | Choose another photo | दूसरी फ़ोटो चुनें |  |
+| S63 | We couldn't reach Nipta. Check your internet and try again. Your photo is still here. | Nipta से संपर्क नहीं हो पाया। अपना इंटरनेट जाँचें और फिर कोशिश करें। आपकी फ़ोटो यहीं है। |  |
+| S64 | We couldn't open that file. Please choose a photo (JPG or PNG). | हम यह फ़ाइल खोल नहीं पाए। कृपया कोई फ़ोटो चुनें (JPG या PNG)। |  |
+| S65 | We couldn't load the sample letter. Check your internet and try again. | नमूना पत्र खुल नहीं पाया। अपना इंटरनेट जाँचें और फिर कोशिश करें। |  |
+| S66 | Nipta can only read the sample letter for now. Reading your own photos is coming soon. Please try the sample letter. | अभी Nipta सिर्फ़ नमूना पत्र पढ़ सकता है। आपकी अपनी फ़ोटो पढ़ने की सुविधा जल्द आ रही है। कृपया नमूना पत्र आज़माएँ। |  |
+| S67 | Nipta has reached its reading limit for now. Please try the sample letter. | Nipta की पत्र पढ़ने की सीमा अभी पूरी हो गई है। कृपया नमूना पत्र आज़माएँ। |  |
+| S68 | Nipta has read as many letters as it can today. Please try the sample letter now, and come back tomorrow with your own. | Nipta आज जितने पत्र पढ़ सकता था, पढ़ चुका है। अभी नमूना पत्र आज़माएँ, और कल अपने पत्र के साथ फिर आएँ। |  |
+| S69 | This phone has used its 5 letter readings for today. Please try the sample letter now, and come back tomorrow with your own. | इस फ़ोन से आज के 5 पत्र पढ़े जा चुके हैं। अभी नमूना पत्र आज़माएँ, और कल अपने पत्र के साथ फिर आएँ। |  |
+| S70 | The phones on this internet connection have used their 20 letter readings for today. Please try the sample letter now, and come back tomorrow with your own. | इस इंटरनेट कनेक्शन वाले फ़ोनों से आज के 20 पत्र पढ़े जा चुके हैं। अभी नमूना पत्र आज़माएँ, और कल अपने पत्र के साथ फिर आएँ। |  |
+| S71 | Letter reading isn't set up yet. Please try the sample letter. | पत्र पढ़ने की सुविधा अभी चालू नहीं है। कृपया नमूना पत्र आज़माएँ। |  |
+| S72 | Reading is taking longer than usual. Your photo is still here. Please try again. | पत्र पढ़ने में सामान्य से ज़्यादा समय लग रहा है। आपकी फ़ोटो यहीं है। कृपया फिर कोशिश करें। |  |
+| S73 | We couldn't read the letter just now. Your photo is still here. Please try again. | अभी हम पत्र पढ़ नहीं पाए। आपकी फ़ोटो यहीं है। कृपया फिर कोशिश करें। |  |
+| S74 | We couldn't read this photo. Please take a new one in good light, with the whole letter in view. | हम यह फ़ोटो पढ़ नहीं पाए। कृपया अच्छी रोशनी में नई फ़ोटो खींचें, जिसमें पूरा पत्र दिखे। |  |
+| S75 | Please choose a photo of your letter. | कृपया अपने पत्र की फ़ोटो चुनें। |  |
+| S76 | That photo is too large. Please take a new one. | यह फ़ोटो बहुत बड़ी है। कृपया नई फ़ोटो खींचें। |  |
+| S77 | Please use a photo (JPG or PNG). | कृपया फ़ोटो चुनें (JPG या PNG)। |  |
+| S78 | This doesn't look like a bank KYC letter | यह बैंक का KYC पत्र नहीं लगता |  |
+| S79 | Nipta only helps with bank KYC letters. | Nipta सिर्फ़ बैंक के KYC पत्रों में मदद करता है। |  |

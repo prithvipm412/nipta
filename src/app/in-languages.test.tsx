@@ -3,12 +3,15 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { scamReasons } from "../../scripts/english-lines";
 import { formatDate, todayInIndia } from "../lib/dates";
-import { TRANSLATED, TRANSLATED_LANGUAGES } from "../lib/languages";
+import { KYC_TYPES, type KycType } from "../lib/doc-types";
+import { lostFact } from "../lib/keeps-facts";
+import { APP_LANGUAGES, TRANSLATED, TRANSLATED_LANGUAGES } from "../lib/languages";
+import { PHOTO_REFUSALS, READ_PROBLEMS } from "../lib/read-messages";
 import type { Task } from "../lib/tasks";
 import { DueDate } from "./due-date";
 import { LanguagePicker, MACHINE_NOTE } from "./language-picker";
-import { SCAM_RESULT, ScamResultNote } from "./scam-result";
-import { reasonIn, SCREENS, screensIn } from "./screen-text";
+import { OFFICIAL_NUMBER, SCAM_RESULT, ScamResultNote } from "./scam-result";
+import { askIn, messageIn, reasonIn, SCREENS, screensIn } from "./screen-text";
 import { TaskList } from "./tasks";
 
 const shown = (element: ReactElement) =>
@@ -52,14 +55,57 @@ describe.each(TRANSLATED_LANGUAGES)("in %s", (language) => {
   });
 
   it("the picker says that a machine translated it, in English too", () => {
-    const text = shown(<LanguagePicker language={language} hasHindi onLanguage={nothing} />);
+    const text = shown(<LanguagePicker language={language} onLanguage={nothing} />);
     expect(text).toContain(MACHINE_NOTE);
-    expect(screensIn(language).scam).not.toBe(SCREENS.scam);
+    expect(screensIn(language).scam).not.toBe(SCREENS.en.scam);
   });
 });
 
 it.each(["en", "hi"] as const)("%s has no such note, and no doubled deadline", (language) => {
-  expect(shown(<LanguagePicker language={language} hasHindi onLanguage={nothing} />)).not.toContain(MACHINE_NOTE);
+  expect(shown(<LanguagePicker language={language} onLanguage={nothing} />)).not.toContain(MACHINE_NOTE);
   const text = shown(<DueDate deadline="2099-01-31" language={language} />);
   expect(text.match(/31/g)).toHaveLength(1);
+});
+
+type Texts = { [name: string]: string | Texts };
+const pairs = (english: Texts, hindi: Texts): [string, string][] =>
+  Object.entries(english).flatMap(([name, line]) => (typeof line === "string" ? [[line, hindi[name] as string] as [string, string]] : pairs(line, hindi[name] as Texts)));
+
+describe("the first screens in Hindi", () => {
+  const arriving = [...Object.values(READ_PROBLEMS), ...Object.values(PHOTO_REFUSALS), SCREENS.en.noInternet, SCREENS.en.badFile, SCREENS.en.noSample];
+  const everyLine: [string, string][] = [
+    ...pairs(SCREENS.en, SCREENS.hi),
+    [OFFICIAL_NUMBER.en, OFFICIAL_NUMBER.hi],
+    ...scamReasons().map((line): [string, string] => [line, reasonIn(line, "hi")]),
+    ...arriving.map((line): [string, string] => [line, messageIn(line, "hi")]),
+    ...(Object.keys(KYC_TYPES) as KycType[]).map((type): [string, string] => [KYC_TYPES[type], askIn(type, "hi")]),
+  ];
+  /** Names and short forms that stay in English letters, and placeholders. */
+  const KEPT = "KYC PAN OTP PIN UPI ATM JPG PNG Nipta Sarvam cybercrime.gov.in n words quote button".split(" ");
+
+  it.each(everyLine)("%s", (english, hindi) => {
+    // Marathi is written in the same letters, so its check for a lost number, placeholder or web address fits Hindi too.
+    expect(lostFact(english, hindi, "mr")).toBeNull();
+    expect((hindi.match(/[a-z]+(?:\.[a-z]+)*/gi) ?? []).filter((word) => !KEPT.includes(word))).toEqual([]);
+  });
+
+  it("the kinds of letter can be told apart in the list", () => {
+    expect(new Set((Object.keys(KYC_TYPES) as KycType[]).map((type) => askIn(type, "hi"))).size).toBe(Object.keys(KYC_TYPES).length);
+  });
+
+  it("a quote from the message stays as it is", () => {
+    expect(reasonIn("It says: “share the {code} now”", "hi")).toBe("इसमें लिखा है: “share the {code} now”");
+  });
+
+  it.each(["likely", "not-sure", "no-signs"] as const)("the scam result '%s' has the English underneath", (result) => {
+    const text = shown(<ScamResultNote result={result} language="hi" />);
+    expect(text.indexOf(SCAM_RESULT[result].hi)).toBeGreaterThanOrEqual(0);
+    expect(text.indexOf(SCAM_RESULT[result].en)).toBeGreaterThan(text.indexOf(SCAM_RESULT[result].hi));
+  });
+});
+
+it.each(APP_LANGUAGES)("on a scam warning every language is in one list, with no button (%s)", (language) => {
+  const html = renderToStaticMarkup(<LanguagePicker language={language} oneList onLanguage={nothing} />);
+  expect(html).not.toContain("<button");
+  expect([...html.matchAll(/<option value="(\w*)"/g)].map(([, value]) => value)).toEqual([...APP_LANGUAGES]);
 });

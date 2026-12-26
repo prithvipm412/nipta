@@ -73,7 +73,7 @@ describe.each(TRANSLATED_LANGUAGES)("the saved %s lines", (language) => {
     expect(wrong).toEqual([]);
   });
   it("are all there except the ones turned down, which are never a warning, a scam reason or about the last date, apart from one line in three languages", () => {
-    const { scam, dont, report, notSure, noDeadline, deadline } = SCREENS;
+    const { scam, dont, report, notSure, noDeadline, deadline } = SCREENS.en;
     const vital = [scam, dont, report, notSure, noDeadline, deadline, ...scamReasons(), ...Object.values(SCAM_RESULT).map(({ en }) => en), ...Object.values(DUE_DATE.en), CLOSING.en.noDate, TO_TRANSLATE.lastDate];
     // Owner's rule, 26 Dec: a warning that the back-check doesn't confirm is shown in English only.
     const notConfirmed = ["bn", "or", "pa"].includes(language) ? [SCAM_RESULT.likely.en] : [];

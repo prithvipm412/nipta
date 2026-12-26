@@ -1,7 +1,6 @@
-import { isTranslated, type AppLanguage } from "@/lib/languages";
+import type { AppLanguage } from "@/lib/languages";
 import type { ScamResult } from "@/lib/read-letter";
-import { translate } from "@/lib/translate";
-import { InEnglish } from "./in-english";
+import { lineIn } from "@/lib/translate";
 import { card } from "./styles";
 
 /** Shown with every result. The app never says a message is safe. */
@@ -20,22 +19,28 @@ export const SCAM_RESULT: Record<ScamResult, { en: string; hi: string }> = {
   },
 };
 
-export const OFFICIAL_NUMBER = "The official number is on your card, passbook or the bank's own website.";
+export const OFFICIAL_NUMBER = {
+  en: "The official number is on your card, passbook or the bank's own website.",
+  hi: "आधिकारिक नंबर आपके कार्ड, पासबुक या बैंक की अपनी वेबसाइट पर मिलेगा।",
+};
 
-/** Always in English too: with the checked Hindi, or under a machine translation (owner's rule, 25 Dec). */
+/** Always in English too, under the person's own language (owner's rule, 25 Dec). In English it has the Hindi, for someone who hasn't chosen a language. */
 export function ScamResultNote({ result, language }: { result: ScamResult; language: AppLanguage }) {
   const warn = result !== "no-signs";
-  const own = translate(SCAM_RESULT[result].en, language);
-  const number = translate(OFFICIAL_NUMBER, language);
+  const { en, hi } = SCAM_RESULT[result];
+  const own = lineIn(SCAM_RESULT[result], language);
+  const number = lineIn(OFFICIAL_NUMBER, language);
   return (
     <div className={warn ? "space-y-1 rounded-xl border border-warn bg-amber-50 p-4 text-warn" : `${card} space-y-1`}>
       <p className="font-semibold">{own}</p>
-      {isTranslated(language) ? number !== OFFICIAL_NUMBER && <p className="text-sm">{number}</p> : <p lang="hi">{SCAM_RESULT[result].hi}</p>}
-      <InEnglish language={language} above={own} className="pt-2 text-base">
-        {SCAM_RESULT[result].en}
-      </InEnglish>
+      {language === "en" ? <p lang="hi">{hi}</p> : number !== OFFICIAL_NUMBER.en && <p className="text-sm">{number}</p>}
+      {own !== en && (
+        <p lang="en" className="pt-2">
+          {en}
+        </p>
+      )}
       <p lang="en" className="text-sm">
-        {OFFICIAL_NUMBER}
+        {OFFICIAL_NUMBER.en}
       </p>
     </div>
   );

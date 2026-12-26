@@ -49,7 +49,7 @@ const PIECES: Record<string, string[]> = {
  */
 const CLEARER: Record<string, string> = {
   [MACHINE_NOTE]: "This is a machine translation. No person has checked it yet. The app can read bank letters written in English or Hindi.",
-  [SCREENS.photoNote]: "When you add a photo, it goes to Sarvam's document reader, which may keep it for up to 45 days. Nipta's website doesn't keep a copy.",
+  [SCREENS.en.photoNote]: "When you add a photo, it goes to Sarvam's document reader, which may keep it for up to 45 days. Nipta's website doesn't keep a copy.",
   "Nipta explains letters. It is not legal or financial advice.": "The Nipta app explains the letters that banks send. It is not legal or financial advice.",
   [FINAL_WORD]: "What the bank's own letter and your branch say is final.",
   "The bank would like you to update your KYC details.": "The bank has asked you to update your KYC details.",
@@ -100,17 +100,17 @@ const HIGH = "There is a high chance that this is a fraud.";
 const VERY_HIGH = "The chance that this is a fraud is very high.";
 const OFFICIAL = "Contact your bank only through its official number or branch, never through this message.";
 const REWORDED: Partial<Record<Translated, Record<string, string>>> = {
-  gu: { [SCREENS.scam]: `Stop. ${HIGH}` },
+  gu: { [SCREENS.en.scam]: `Stop. ${HIGH}` },
   kn: {
     [LIKELY]: `${VERY_HIGH} ${OFFICIAL}`,
     "It rushes you with a deadline of hours or today.": HURRIES,
     "You may also need the originals and one copy that you have signed. Check with your branch.": "The originals may also be needed, and one copy signed by you. Check with your branch.",
   },
   ml: {
-    [SCREENS.scam]: `Stop. ${VERY_HIGH}`,
+    [SCREENS.en.scam]: `Stop. ${VERY_HIGH}`,
     [LIKELY]: `${VERY_HIGH} ${OFFICIAL}`,
     [MACHINE_NOTE]: CHECKED_BY_NOBODY,
-    [SCREENS.dont]: "Do not click on any link at all. Do not share an OTP, PIN or card number. Do not install anything.",
+    [SCREENS.en.dont]: "Do not click on any link at all. Do not share an OTP, PIN or card number. Do not install anything.",
   },
   mr: { "Check another letter": "Check one more bank letter" },
   or: {
@@ -119,14 +119,14 @@ const REWORDED: Partial<Record<Translated, Record<string, string>>> = {
     "Is this right?": "Is all of this correct?",
   },
   pa: {
-    [SCREENS.scam]: `Stop. ${VERY_HIGH}`,
+    [SCREENS.en.scam]: `Stop. ${VERY_HIGH}`,
     "It rushes you with a deadline of hours or today.": HURRIES,
     "Check another letter": "Check one more bank letter",
-    [SCREENS.report]: "Report it at {X} or call 1930.",
+    [SCREENS.en.report]: "Report it at {X} or call 1930.",
   },
   // "Stop" alone came back as an order to a child.
-  ta: { [SCREENS.scam]: `Please stop. ${HIGH}`, [LIKELY]: `${HIGH} ${OFFICIAL}` },
-  te: { [SCREENS.scam]: `Please stop. ${HIGH}`, [LIKELY]: `${HIGH} ${OFFICIAL}` },
+  ta: { [SCREENS.en.scam]: `Please stop. ${HIGH}`, [LIKELY]: `${HIGH} ${OFFICIAL}` },
+  te: { [SCREENS.en.scam]: `Please stop. ${HIGH}`, [LIKELY]: `${HIGH} ${OFFICIAL}` },
 };
 
 /** Tamil kept the "never" only in a sentence of its own. */

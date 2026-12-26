@@ -2,14 +2,14 @@
 
 import { useState, type ReactNode } from "react";
 import { daysBetween, formatDate, todayInIndia } from "@/lib/dates";
-import { isTranslated, type AppLanguage } from "@/lib/languages";
+import type { AppLanguage } from "@/lib/languages";
 import { followUp, inOrder, STATUSES, taskName, type Status, type Task } from "@/lib/tasks";
-import { lineIn, textIn, translate } from "@/lib/translate";
+import { lineIn, textIn } from "@/lib/translate";
 import { CalendarLink } from "./calendar-link";
 import { DueDate } from "./due-date";
 import { InEnglish } from "./in-english";
 import { LanguagePicker } from "./language-picker";
-import { SCREENS } from "./screen-text";
+import { SCREENS, screensIn } from "./screen-text";
 import { card, input, primary, secondary } from "./styles";
 
 export const TASKS = {
@@ -68,13 +68,7 @@ export function TaskList({ tasks, language, onOpen }: { tasks: Task[]; language:
   return (
     <section className="space-y-3" aria-labelledby="tasks">
       <h2 id="tasks" className="text-xl font-bold">
-        {isTranslated(language) ? (
-          translate(SCREENS.tasks, language)
-        ) : (
-          <>
-            {SCREENS.tasks} <span lang="hi">/ आपके काम</span>
-          </>
-        )}
+        {screensIn(language).tasks} {language === "en" && <span lang="hi">/ {SCREENS.hi.tasks}</span>}
       </h2>
       <ul className="space-y-3">
         {inOrder(tasks).map((task) => {
@@ -134,7 +128,7 @@ export function TaskScreen({
 
   return (
     <div className="space-y-4" lang={language}>
-      <LanguagePicker language={language} hasHindi onLanguage={(next) => onChange({ language: next })} />
+      <LanguagePicker language={language} onLanguage={(next) => onChange({ language: next })} />
       {title(t.title)}
       <div className={`${card} text-lg`}>
         <p className="break-words font-semibold">{taskName(task, language)}</p>

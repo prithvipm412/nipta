@@ -268,7 +268,7 @@ export function NextSteps({
           <LanguageToggle language={writeIn} onLanguage={(next) => onProgress(isTranslated(language) ? { letterLanguage: next } : { language: next })} />
         </>
       ) : (
-        <LanguagePicker language={language} hasHindi onLanguage={(next) => onProgress({ language: next })} />
+        <LanguagePicker language={language} onLanguage={(next) => onProgress({ language: next })} />
       )}
       {body}
     </div>

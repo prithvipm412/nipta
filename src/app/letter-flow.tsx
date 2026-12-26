@@ -10,7 +10,6 @@ import { safeConsequence, type Facts } from "@/lib/facts";
 import { needsCase } from "@/lib/rules";
 import { fill } from "@/lib/safe-text";
 import { newTaskId, sameLetter, type Task } from "@/lib/tasks";
-import { translate } from "@/lib/translate";
 import { daysLeft } from "./due-date";
 import { InEnglish } from "./in-english";
 import { LanguagePicker } from "./language-picker";
@@ -19,7 +18,7 @@ import { preparePhoto } from "./prepare-photo";
 import { phoneHeader } from "./phone-id";
 import { COUNT_NOTE } from "./privacy";
 import { ScamResultNote } from "./scam-result";
-import { reasonIn, SCREENS, screensIn } from "./screen-text";
+import { askIn, messageIn, reasonIn, SCREENS, screensIn } from "./screen-text";
 import { card, input, primary, secondary } from "./styles";
 import { TaskList, TaskScreen } from "./tasks";
 import { useScreens } from "./use-screens";
@@ -71,9 +70,8 @@ export function LetterFlow() {
   const taskWith = (id: string | null) => tasks.find((task) => task.id === id);
   /** The task this letter was saved as, if it was. */
   const saved = taskWith(progress.taskId);
-  /** These screens have no checked Hindi yet, so they stay in English for it. */
-  const early = isTranslated(progress.language) ? progress.language : "en";
-  const t = screensIn(early);
+  const { language } = progress;
+  const t = screensIn(language);
   const setLanguage = (language: AppLanguage) => setProgress((now) => ({ ...now, language }));
   /** A task whose last date has been changed. The old date may still be in the phone's calendar. */
   const [moved, setMoved] = useState<string | null>(null);
@@ -121,7 +119,7 @@ export function LetterFlow() {
       else swap(waiting, stepFor(reading));
     } catch (error) {
       const known = error instanceof Error && !(error instanceof TypeError) && !(error instanceof SyntaxError) && error.message;
-      swap(waiting, { name: "error", message: known || SCREENS.noInternet });
+      swap(waiting, { name: "error", message: known || SCREENS.en.noInternet });
     }
   }
 
@@ -135,7 +133,7 @@ export function LetterFlow() {
       else await read(prepared.photo, waiting);
     } catch {
       setPhoto(null);
-      swap(waiting, { name: "error", message: SCREENS.badFile });
+      swap(waiting, { name: "error", message: SCREENS.en.badFile });
     }
   }
 
@@ -146,7 +144,7 @@ export function LetterFlow() {
       if (!response.ok) throw new Error();
       await choose(new File([await response.blob()], "sample.png", { type: "image/png" }), waiting);
     } catch {
-      swap(waiting, { name: "error", message: SCREENS.noSample });
+      swap(waiting, { name: "error", message: SCREENS.en.noSample });
     }
   }
 
@@ -165,7 +163,7 @@ export function LetterFlow() {
 
   /** Saves the letter as a task, unless it already is one, and shows it. */
   function openTask({ sender, docType, deadline, isJoint }: Facts) {
-    const { language, planCase } = progress;
+    const { planCase } = progress;
     const known = saved ?? sameLetter(tasks, { sender, docType, deadline });
     const task: Task = { id: known?.id ?? newTaskId(), status: known?.status ?? "todo", sender, docType, deadline, isJoint, planCase, language };
     saveTask(task);
@@ -197,9 +195,9 @@ export function LetterFlow() {
     case "start":
       content = (
         <>
-          <TaskList tasks={tasks} language={early} onOpen={({ id }) => open({ name: "task", id })} />
+          <TaskList tasks={tasks} language={language} onOpen={({ id }) => open({ name: "task", id })} />
           <p className="text-lg">{t.intro}</p>
-          <PhotoButtons language={early} onChoose={choose} />
+          <PhotoButtons language={language} onChoose={choose} />
           {sampleButton}
           {next && next.name !== "task" && (
             <button type="button" className={secondary} onClick={forward}>
@@ -207,11 +205,17 @@ export function LetterFlow() {
             </button>
           )}
           <div className="space-y-2 text-sm text-muted">
-            {isTranslated(early) && <p>{t.photoNote}</p>}
-            <p lang="en">
-              {SCREENS.photoNote} {COUNT_NOTE.en}
-            </p>
-            {!isTranslated(early) && <p lang="hi">आपकी फ़ोटो पढ़ने के लिए Sarvam को भेजी जाती है, जो इसे 45 दिन तक रख सकता है। Nipta की वेबसाइट इसकी कॉपी नहीं रखती। {COUNT_NOTE.hi}</p>}
+            {isTranslated(language) && <p>{t.photoNote}</p>}
+            {language !== "hi" && (
+              <p lang="en">
+                {SCREENS.en.photoNote} {COUNT_NOTE.en}
+              </p>
+            )}
+            {!isTranslated(language) && (
+              <p lang="hi">
+                {SCREENS.hi.photoNote} {COUNT_NOTE.hi}
+              </p>
+            )}
           </div>
         </>
       );
@@ -233,8 +237,8 @@ export function LetterFlow() {
           <p className="text-lg">
             {t.problem[step.problem]} {t.layFlat}
           </p>
-          {photo && <LetterPhoto url={photo.url} language={early} />}
-          <PhotoButtons language={early} onChoose={choose} />
+          {photo && <LetterPhoto url={photo.url} language={language} />}
+          <PhotoButtons language={language} onChoose={choose} />
           <button type="button" className={secondary} onClick={() => photo && read(photo.file, startReading())}>
             {t.useAnyway}
           </button>
@@ -246,7 +250,7 @@ export function LetterFlow() {
       content = (
         <div className="space-y-4" role="alert">
           {title(t.failed)}
-          <p className="text-lg">{translate(step.message, early)}</p>
+          <p className="text-lg">{messageIn(step.message, language)}</p>
           {photo && step.tryAgain !== false && (
             <button type="button" className={primary} onClick={() => read(photo.file, startReading())}>
               {t.tryAgain}
@@ -265,15 +269,15 @@ export function LetterFlow() {
         <div className="space-y-4" role="alert">
           <div>
             {title(t.scam)}
-            <InEnglish language={early} above={t.scam} className="text-xl font-bold">
-              {SCREENS.scam}
+            <InEnglish language={language} above={t.scam} className="text-xl font-bold">
+              {SCREENS.en.scam}
             </InEnglish>
           </div>
           <ul className="list-disc space-y-1 pl-5 text-lg">
             {step.flags.map((flag) => (
               <li key={flag}>
-                {reasonIn(flag, early)}
-                <InEnglish language={early} above={reasonIn(flag, early)}>
+                {reasonIn(flag, language)}
+                <InEnglish language={language} above={reasonIn(flag, language)}>
                   {flag}
                 </InEnglish>
               </li>
@@ -281,15 +285,15 @@ export function LetterFlow() {
           </ul>
           <p className="text-lg">
             {t.dont}
-            <InEnglish language={early} above={t.dont}>
-              {SCREENS.dont}
+            <InEnglish language={language} above={t.dont}>
+              {SCREENS.en.dont}
             </InEnglish>
           </p>
-          <ScamResultNote result="likely" language={early} />
+          <ScamResultNote result="likely" language={language} />
           <p className="text-lg font-semibold">
             {t.report}
-            <InEnglish language={early} above={t.report}>
-              {SCREENS.report}
+            <InEnglish language={language} above={t.report}>
+              {SCREENS.en.report}
             </InEnglish>
           </p>
           <button type="button" className={secondary} onClick={startAgain}>
@@ -304,12 +308,12 @@ export function LetterFlow() {
         <div className="space-y-4" role="alert">
           <div>
             {title(t.notSure)}
-            <InEnglish language={early} above={t.notSure} className="text-xl font-bold">
-              {SCREENS.notSure}
+            <InEnglish language={language} above={t.notSure} className="text-xl font-bold">
+              {SCREENS.en.notSure}
             </InEnglish>
           </div>
-          {photo && <LetterPhoto url={photo.url} language={early} />}
-          <ScamResultNote result="not-sure" language={early} />
+          {photo && <LetterPhoto url={photo.url} language={language} />}
+          <ScamResultNote result="not-sure" language={language} />
           <button type="button" className={primary} onClick={startAgain}>
             {t.checkAnother}
           </button>
@@ -325,7 +329,7 @@ export function LetterFlow() {
         <>
           {title(t.notKyc)}
           <p className="text-lg">{t.onlyKyc}</p>
-          <ScamResultNote result={step.reading.scamResult} language={early} />
+          <ScamResultNote result={step.reading.scamResult} language={language} />
           <button type="button" className={primary} onClick={startAgain}>
             {t.checkAnother}
           </button>
@@ -337,12 +341,12 @@ export function LetterFlow() {
       content = (
         <>
           {title(t.isRight)}
-          <ScamResultNote result={step.reading.scamResult} language={early} />
-          {photo && <LetterPhoto url={photo.url} language={early} />}
+          <ScamResultNote result={step.reading.scamResult} language={language} />
+          {photo && <LetterPhoto url={photo.url} language={language} />}
           <ConfirmFields
             reading={step.reading}
             fields={step.fields}
-            language={early}
+            language={language}
             onFields={(change) => swap(step, { ...step, fields: { ...step.fields, ...change } })}
             onConfirm={(facts, names) => {
               const { sender, docType, deadline, isJoint } = facts;
@@ -409,20 +413,21 @@ export function LetterFlow() {
     }
   }
 
-  // The later screens have a picker of their own, with the checked Hindi. A scam warning comes before everything else.
+  // The later screens have a picker of their own. A scam warning comes before everything else, and its only button is the way out.
   const later = step.name === "next" || step.name === "task";
-  const picker = <LanguagePicker language={early} hasHindi={false} onLanguage={setLanguage} />;
+  const warning = step.name === "scam";
+  const picker = <LanguagePicker language={language} oneList={warning} onLanguage={setLanguage} />;
   return (
     <>
-      <div className="space-y-4" lang={early}>
-        {!later && step.name !== "scam" && picker}
+      <div className="space-y-4" lang={language}>
+        {!later && !warning && picker}
         {content}
-        {step.name === "scam" && picker}
+        {warning && picker}
       </div>
-      <p className="mt-auto pt-10 text-sm text-muted" lang={early}>
+      <p className="mt-auto pt-10 text-sm text-muted" lang={language}>
         {t.disclaimer}
-        <InEnglish language={early} above={t.disclaimer} className="">
-          {SCREENS.disclaimer}
+        <InEnglish language={language} above={t.disclaimer} className="">
+          {SCREENS.en.disclaimer}
         </InEnglish>
       </p>
     </>
@@ -505,7 +510,7 @@ function ConfirmFields({
             {reading.deadline ? t.notAll : t.noDeadline}
             {!reading.deadline && (
               <InEnglish language={language} above={t.noDeadline}>
-                {SCREENS.noDeadline}
+                {SCREENS.en.noDeadline}
               </InEnglish>
             )}
           </p>
@@ -527,9 +532,9 @@ function ConfirmFields({
             {t.asks}
             <select className={`${input} text-ink`} value={docType} onChange={(e) => onFields({ docType: e.target.value as KycType | "" })}>
               <option value="">{t.chooseOne}</option>
-              {Object.entries(KYC_TYPES).map(([type, ask]) => (
+              {(Object.keys(KYC_TYPES) as KycType[]).map((type) => (
                 <option key={type} value={type}>
-                  {translate(ask, language)}
+                  {askIn(type, language)}
                 </option>
               ))}
             </select>
@@ -551,7 +556,7 @@ function ConfirmFields({
             <dd className="font-semibold text-warn">
               {daysLeftText(deadline, language)}
               <InEnglish language={language}>
-                {SCREENS.deadline}: {formatDate(deadline)}. {daysLeftText(deadline, "en")}
+                {SCREENS.en.deadline}: {formatDate(deadline)}. {daysLeftText(deadline, "en")}
               </InEnglish>
             </dd>
             {deadline !== reading.deadline && <dd className="mt-1 text-sm">{t.changedDate}</dd>}
@@ -559,7 +564,7 @@ function ConfirmFields({
           </div>
           <div>
             <dt className="text-sm font-semibold text-muted">{t.asks}</dt>
-            <dd>{docType && translate(KYC_TYPES[docType], language)}</dd>
+            <dd>{docType && askIn(docType, language)}</dd>
           </div>
           {names.length > 0 && (
             <div>
