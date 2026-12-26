@@ -1,6 +1,6 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `794a6f9`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `74bd1da`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
 
@@ -286,17 +286,19 @@ Reviewed at `1ab2e8c`. **The owner reviewed and approved Part 11 on 26 December*
 
 **Not checked:** a real phone.
 
-### 14. README: one wrong statement and three small gaps
+### 14. README: fixed
 
-Reviewed at `5b85067`. I checked every number and claim against the code and my own records, and followed "Run it on your computer" in a fresh copy with no key and no private messages.
+**Fixed in `74bd1da`, and confirmed:** a to d below. The scam check is now described exactly as the code does it, including the two exceptions. I compared that text with `src/lib/read-letter.ts`. The new picture at the top shows only the made-up sample letter and scam message.
 
-**To fix:**
+First reviewed at `5b85067`. I checked every number and claim against the code and my own records, and followed "Run it on your computer" in a fresh copy with no key and no private messages.
+
+**What was wrong:**
 
 - **a. "15 private scam messages" is wrong.** They are 8 scams and 7 genuine bank messages. Suggested: "15 private test messages, some scams and some genuine".
 
-**Small, for accuracy:**
+**What was missing:**
 
-- **b. "30 of 30 right"** is measured on answers that Sarvam gave once and that are saved in the repo. The table should say so, because a new live reading can differ.
+- **b. "30 of 30 right"** is measured on answers that Sarvam gave once and that are saved in the repo. The table didn't say so, and a new live reading can differ.
 - **c. "Only if both warn"** has two exceptions in the code. If the second opinion fails, the letter reader's exact quotes are enough. For a message too short to be a letter, the second opinion alone is enough. Suggested: "normally only if both warn".
 - **d. "What stays on your phone"** leaves out the random ID that is used to count the daily limits. It's kept in the browser and sent with each request.
 
