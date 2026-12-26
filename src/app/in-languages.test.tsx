@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -108,4 +109,14 @@ it.each(APP_LANGUAGES)("on a scam warning every language is in one list, with no
   const html = renderToStaticMarkup(<LanguagePicker language={language} oneList onLanguage={nothing} />);
   expect(html).not.toContain("<button");
   expect([...html.matchAll(/<option value="(\w*)"/g)].map(([, value]) => value)).toEqual([...APP_LANGUAGES]);
+});
+
+// Left out: Marathi, which is spelled without this dot, and the scam check, which looks for the words that messages use.
+it("our Hindi always has the dot in ख़ुद, तरीक़ा, आख़िरी and तारीख़", () => {
+  const noDot = /ख(?!\u093C)ुद|तरीक(?!\u093C)|आख(?!\u093C)िर|तारीख(?!\u093C)/;
+  for (const word of ["खुद", "तरीके", "आखिरी", "तारीखें"]) expect(word).toMatch(noDot);
+  const files = ["src", "scripts"].flatMap((folder) => readdirSync(folder, { recursive: true, encoding: "utf8" }).map((file) => `${folder}/${file}`));
+  const ours = files.filter((file) => /\.(?:tsx?|json)$/.test(file) && !/\.test\.|asks-for-code|scam-check|translations\/mr/.test(file));
+  expect(ours).toContain("src/app/practice.tsx");
+  expect(ours.filter((file) => noDot.test(readFileSync(file, "utf8").normalize("NFC")))).toEqual([]);
 });
