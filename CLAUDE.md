@@ -105,7 +105,8 @@ Scam screen: say it's very likely a fraud and why (the flags found), what not to
 
 - The Checker builds the eval first (25 Dec), so the Builder always has a target.
 - The Checker reviews every Builder commit: reads the diff, runs the checks, and writes problems to `BUGS.md` with steps to reproduce.
-- The owner merges `check` into `main` (and back) a few times a day: `git merge check` in `~/nipta`, `git merge main` in `~/nipta-check`.
+- **Merging** (owner's rule, 26 Dec): the Builder merges `check` into `main` (`git merge check` in `~/nipta`) without asking the owner, if all four hold: the Checker says it's ready; it changes only notes, tests or docs; the full check passes; and nothing private is in it (keys, held-out messages, real names, the beta model's name). `main` goes back into `check` with `git merge main` in `~/nipta-check`.
+- The Builder still asks the owner before anything that changes the app's behaviour, spends credit or deletes something.
 - If the two disagree, this file wins. Change this file only when the owner agrees.
 
 ## 8. The gate: nothing is "done" until this passes
