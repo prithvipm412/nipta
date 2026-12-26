@@ -53,7 +53,7 @@ export function englishLines(): Record<string, string[]> {
 }
 
 /**
- * Translating every line would cost ₹201, and the owner's limit is ₹150. These stay in English: messages that hardly anyone sees, and the long
+ * Translating every line would cost ₹201, and the owner's limit is ₹157. These stay in English: messages that hardly anyone sees, and the long
  * privacy details, where a wrong translation would be a false promise.
  */
 export const LEFT_IN_ENGLISH: string[] = [
@@ -81,13 +81,18 @@ export const LEFT_IN_ENGLISH: string[] = [
 
 const WHAT_ELSE = "Ask your branch what else they need, and by when. If the last date is different now, change it here.";
 const UTILITY_BILL = "A utility bill or rent agreement is only a temporary address proof, so it isn't enough this time.";
+const LIKELY = SCAM_RESULT.likely.en;
 /**
  * Lines that came back wrong in one language, so they are shown in English there: "what else they need" became "what else you need", and a "utility
  * bill" a "useful bill", or in Malayalam a proof of a temporary address. "Voter ID" came back partly in Tamil letters.
+ * The "likely a scam" line in Bengali, Odia and Punjabi reads right, but translating it back didn't confirm that it is as strong as the English.
+ * The owner's rule for that is English only, and nothing more spent (26 Dec).
  */
 export const TURNED_DOWN: Partial<Record<Translated, string[]>> = {
+  bn: [LIKELY],
   kn: [WHAT_ELSE, UTILITY_BILL],
   ml: [UTILITY_BILL, "Voter ID"],
-  or: [UTILITY_BILL],
+  or: [UTILITY_BILL, LIKELY],
+  pa: [LIKELY],
   te: [WHAT_ELSE],
 };
