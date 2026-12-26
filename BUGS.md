@@ -1,8 +1,10 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `1e3372b`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `ec24252`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
+
+**The live site has accepted real photos since 25 December** (the Builder's report; I haven't checked the live site myself). So the owner's exception for a site that only reads sample letters no longer applies: all 15 held-out messages must pass before every push. `npm run check` already blocks on them.
 
 ## For the Builder
 
@@ -268,9 +270,11 @@ By my reading, the "only" missing in Bengali, Gujarati and Odia is in the lines 
 
 **Not checked:** a real phone (this was Chrome on a Mac, which has its own fonts, so please open Odia, Malayalam and Punjabi on an iPhone and an Android phone), and how the nine saved recordings sound.
 
-### 13. Hindi on the first screens: no problems found, waiting for the owner's review
+### 13. Hindi on the first screens: no problems found, approved by the owner
 
-Reviewed at `1ab2e8c`. **I read every new Hindi line against its English. No "not" or "never" is lost, no warning is weaker by my reading, and no number is wrong.** I'm a machine, so this doesn't replace the owner's review of Part 11 in `docs/hindi-review.md`. S1 to S16, the scam warning, matter most. The new Hindi is already in use.
+Reviewed at `1ab2e8c`. **The owner reviewed and approved Part 11 on 26 December**, with one correction: "ख़ुद" in S29. That's in `ec24252`, and it's the only word that changed in the app. Two older approved lines in the voice practice, H36 and H54, still have "खुद" without the dot, and the Builder is asking the owner about them.
+
+**I read every new Hindi line against its English. No "not" or "never" is lost, no warning is weaker by my reading, and no number is wrong.**
 
 **Checked and fine:**
 
@@ -291,7 +295,7 @@ Reviewed at `1ab2e8c`. **I read every new Hindi line against its English. No "no
 - **Sound:** all 42 lines use clips identical to what Sarvam returned for exactly that text. I haven't listened to them.
 - Six turns at most, one repeat for each question, and two lines of feedback.
 - If the microphone is refused, the user can type. If Sarvam is down, they can check their own answer and carry on. Tested with a fake Sarvam in a phone-sized window.
-- The public site doesn't listen or spend. People check their own answers there.
+- When this was reviewed, the public site didn't listen or spend. It has since been switched on, within the daily limits in item 8.
 - **New lasting test:** `tests/eval/practice-lines.test.ts` fails if a clerk or feedback line gains a date, fee, consequence or unknown document. I proved it by adding bad lines to a copy.
 
 ## Fixed in this review (25 December, morning)
