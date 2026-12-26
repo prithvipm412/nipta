@@ -81,12 +81,13 @@ This is async (job → poll → results), not a single request — the server ro
 **How Nipta uses it**
 - `scripts/translate.ts` sent the app's fixed English lines once, during the build. The answers are saved in `src/data/translations/`. Nothing is translated live, and `translateLine` in `src/lib/sarvam.ts` refuses on the website.
 - `src/lib/keeps-facts.ts` checks every line when it is saved and again when it is shown. If a placeholder, number, date, ₹ amount or web address differs from the English, the English line is shown.
-- Cost on 25 December: about ₹149 with GST, by our own log (₹145.65 for translating and trials, ₹3.25 for reading the sample letter aloud in nine languages). The cap is ₹150, so running it again needs a new cap from the owner.
+- Cost: about ₹155 with GST, by our own log. ₹148.91 on 25 December (₹145.65 for translating and trials, ₹3.26 for reading the sample letter aloud in nine languages), and ₹6.02 on 26 December to make the weaker scam warnings as strong as the English. The owner's cap is ₹157, and no more is to be spent on those warnings.
 
 **Seen in our own calls**
 - `sarvam-translate:v1` takes up to 2,000 characters a request, and the account 60 requests a minute. Odia is `od-IN`, though its usual code is `or`.
 - Several lines joined with a line break came back line for line.
 - A placeholder that is a word gets translated: `{bank}` came back in Tamil letters. We send `{X}` and put the name back. `{n}` and `{deadline}` came back unchanged.
+- A warning can lose its strength. "Likely" and "probably" came back as "may be" in six languages, and "never" as "not" in three. "The chance that this is a fraud is very high", and a "never" in a sentence of its own, kept it.
 - Short labels are often misread ("From" came back as "from here"), and so are words with two meanings ("letter" became a letter of the alphabet). Send a full, plain sentence instead, and read every answer.
 
 **The API**

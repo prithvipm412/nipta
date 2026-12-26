@@ -27,8 +27,8 @@ const LATEST_SPEECH_LIMIT = 500;
 const LATEST_SPEECH_PART = 170;
 
 const TRANSLATE_PRICE = (2 / 1000) * GST;
-/** The most that translating the app's own text into nine languages may cost, in rupees (owner's rule, 25 Dec). */
-const TRANSLATE_LIMIT = 150;
+/** The most that translating the app's own text may cost, in rupees. The owner's cap for the nine languages is ₹157 (26 Dec), and ₹3.26 of it went on their recordings. */
+const TRANSLATE_LIMIT = 153.7;
 
 const root = /*turbopackIgnore: true*/ process.cwd();
 const SPEND_FILE = path.join(root, "logs/spend.csv");

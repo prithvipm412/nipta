@@ -184,14 +184,14 @@ describe("translating the app's own text", () => {
     expect(spent()).toBeCloseTo(12 * 0.00236, 3);
   });
 
-  it("stops before ₹150, whatever was spent on other things", async () => {
+  it("stops before ₹153.70, whatever was spent on other things", async () => {
     mkdirSync(path.join(folder, "logs"));
     const fetch = vi.fn(async () => reply({ translated_text: "ଫଟୋ" }));
     vi.stubGlobal("fetch", fetch);
-    writeFileSync(path.join(folder, "logs/spend.csv"), "time,job,estimated_inr\n2026-12-25,speech,200\n2026-12-25,translate,149.99\n");
+    writeFileSync(path.join(folder, "logs/spend.csv"), "time,job,estimated_inr\n2026-12-25,speech,200\n2026-12-25,translate,153.69\n");
     await expect(translate()).rejects.toThrow("budget");
     expect(fetch).not.toHaveBeenCalled();
-    writeFileSync(path.join(folder, "logs/spend.csv"), "time,job,estimated_inr\n2026-12-25,speech,200\n2026-12-25,translate,149.9\n");
+    writeFileSync(path.join(folder, "logs/spend.csv"), "time,job,estimated_inr\n2026-12-25,speech,200\n2026-12-25,translate,153.6\n");
     expect(await translate()).toBe("ଫଟୋ");
   });
 
