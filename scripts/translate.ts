@@ -99,9 +99,7 @@ const LIKELY = SCAM_RESULT.likely.en;
 const HIGH = "There is a high chance that this is a fraud.";
 const VERY_HIGH = "The chance that this is a fraud is very high.";
 const OFFICIAL = "Contact your bank only through its official number or branch, never through this message.";
-const NEVER = "Contact your bank only through its official number or branch. Never contact the bank through this message.";
 const REWORDED: Partial<Record<Translated, Record<string, string>>> = {
-  bn: { [LIKELY]: `${VERY_HIGH} ${NEVER}` },
   gu: { [SCREENS.scam]: `Stop. ${HIGH}` },
   kn: {
     [LIKELY]: `${VERY_HIGH} ${OFFICIAL}`,
@@ -116,14 +114,12 @@ const REWORDED: Partial<Record<Translated, Record<string, string>>> = {
   },
   mr: { "Check another letter": "Check one more bank letter" },
   or: {
-    [LIKELY]: `${VERY_HIGH} ${NEVER}`,
     [MACHINE_NOTE]: CHECKED_BY_NOBODY,
     "The bank would like you to give your PAN or Form 60.": "The bank has asked you to give your own PAN or Form 60 to the bank.",
     "Is this right?": "Is all of this correct?",
   },
   pa: {
     [SCREENS.scam]: `Stop. ${VERY_HIGH}`,
-    [LIKELY]: `${VERY_HIGH} ${OFFICIAL}`,
     "It rushes you with a deadline of hours or today.": HURRIES,
     "Check another letter": "Check one more bank letter",
     [SCREENS.report]: "Report it at {X} or call 1930.",

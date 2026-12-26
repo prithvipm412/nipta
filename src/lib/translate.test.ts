@@ -72,10 +72,12 @@ describe.each(TRANSLATED_LANGUAGES)("the saved %s lines", (language) => {
     const wrong = Object.entries(SAVED[language]).flatMap(([english, translated]) => (translated ? [[english, lostFact(english, translated, language)]] : [])).filter(([, lost]) => lost);
     expect(wrong).toEqual([]);
   });
-  it("are all there except the ones turned down, which are never a warning, a scam reason or about the last date", () => {
+  it("are all there except the ones turned down, which are never a warning, a scam reason or about the last date, apart from one line in three languages", () => {
     const { scam, dont, report, notSure, noDeadline, deadline } = SCREENS;
     const vital = [scam, dont, report, notSure, noDeadline, deadline, ...scamReasons(), ...Object.values(SCAM_RESULT).map(({ en }) => en), ...Object.values(DUE_DATE.en), CLOSING.en.noDate, TO_TRANSLATE.lastDate];
-    expect(vital.filter((line) => !translation(line, language))).toEqual([]);
+    // Owner's rule, 26 Dec: a warning that the back-check doesn't confirm is shown in English only.
+    const notConfirmed = ["bn", "or", "pa"].includes(language) ? [SCAM_RESULT.likely.en] : [];
+    expect(vital.filter((line) => !translation(line, language))).toEqual(notConfirmed);
     const missing = Object.keys(SAVED[language]).filter((line) => !SAVED[language][line]);
     expect(missing.sort()).toEqual([...(TURNED_DOWN[language] ?? [])].sort());
   });
