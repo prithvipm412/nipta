@@ -1,6 +1,6 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `b83deac`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `c15eee6`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
 
@@ -160,9 +160,9 @@ In letter 24, 040-0000-1175 was read as `040-0001-1175`. The app no longer repea
 
 **Not checked:** adding the file on a real iPhone or Android phone. The owner should try that on both. The Hindi, Part 10 of `docs/hindi-review.md`, was approved by the owner on 25 December (`43bbccf`).
 
-### 12. The nine new languages: safe to use, three scam warnings still unconfirmed
+### 12. The nine new languages: safe to use, one scam line is in English only in three of them
 
-Reviewed at `8895a10`, and the fixes at `63ce5da` and `b83deac`. **No translated line I checked lost a "not", and no date or number is wrong.** Three lines said the wrong thing and now show in English. Several scam warnings were weaker than the English. They were redone in `b83deac`: d is fixed, and c is fixed except for one sentence each in Bengali, Odia and Punjabi, which I couldn't confirm. The scam result and the last date always have the English underneath.
+Reviewed at `8895a10`, and the fixes at `63ce5da`, `b83deac` and `c15eee6`. **No translated line I checked lost a "not", and no date or number is wrong.** Three lines said the wrong thing and now show in English. Several scam warnings were weaker than the English. They were redone in `b83deac`: d is fixed, and c is fixed except for one sentence each in Bengali, Odia and Punjabi, which I couldn't confirm. That line shows in English only there since `c15eee6`. The scam result and the last date always have the English underneath.
 
 No person who speaks these languages has read the lines. "My reading" below means mine, and I'm a machine too.
 
@@ -182,7 +182,9 @@ How I confirmed e and f: in all nine languages, at 375 and 320 pixels wide, I co
 
 **My reading of the three:** all of them say the chance of fraud is very high, so I think the back-translation is wrong and not the lines. The Punjabi title says the same thing in nearly the same words and came back as "very high". But I'm a machine too, and the back-check didn't confirm them.
 
-**The owner's rule, as the Builder passed it on:** a line the back-check still finds weaker shows in English only, with no more spending. By that rule these three result lines go to English. **A free alternative, for the owner to decide:** start each of the three with a sentence that already passed on 25 December. Bengali and Punjabi have one in their old result line, and Odia has one in its title.
+**The owner's rule, as the Builder passed it on:** a line the back-check still finds weaker shows in English only, with no more spending. **Done in `c15eee6`, and confirmed:** in Bengali, Odia and Punjabi the result line shows in English. Only those three lines changed, and the test allows a missing warning for exactly them. The title, the reasons and "Don't click any link..." are still in the person's language.
+
+**Open, for the owner to decide (free):** bring the three lines back, each starting with a sentence that already passed: Bengali from its old result line, Odia from its title, and Punjabi from its new title (the Builder's idea, and better than the older sentence I suggested). The rest of each line passed on 26 December.
 
 **How far to trust this check:** not very far for a single sentence. To stay within ₹3 I sent only the new sentences, each on its own, and Sarvam guesses more without the text around it. The same Tamil sentence was sent twice, and came back once as "a very likely scam" and once as "there might be a scam". I count Tamil as confirmed because of the first, and because the words are the same.
 
@@ -252,10 +254,10 @@ By my reading, the "only" missing in Bengali, Gujarati and Odia is in the lines 
 
 **Checked and fine:**
 
-- **The guard:** all 1,437 translated lines keep their placeholders, numbers, ₹ amounts and web addresses. I damaged lines in about 14,000 ways, and every damaged or missing line showed in English instead. That was at `8895a10`; a and b have since taken out three more, so 1,434 are left. The 14 redone lines pass the guard too. The guard can't notice a changed meaning, such as a and b.
+- **The guard:** all 1,437 translated lines keep their placeholders, numbers, ₹ amounts and web addresses. I damaged lines in about 14,000 ways, and every damaged or missing line showed in English instead. That was at `8895a10`; a and b have since taken out three more, so 1,434 are left. The redone lines pass the guard too. With three more in English only, 1,431 are left at `c15eee6`. The guard can't notice a changed meaning, such as a and b.
 - **English underneath:** the scam title, all nine reasons, "Don't click...", the 1930 line, all three results, the last date, "no deadline", "the last date has passed" and the task list.
 - **The machine-translated note** shows in the new language and in English on every screen, except the letter and the practice. Those show "This part is only in English and Hindi" in both.
-- **Script and layout:** 32 screens in each of nine languages, at 375 and 320 pixels wide. Every letter has a real shape, with no empty boxes, and no button text overflows. I planted nine faults to test this check, and it caught all nine. Repeated at `b83deac`: 288 screens at each width, nothing found.
+- **Script and layout:** 32 screens in each of nine languages, at 375 and 320 pixels wide. Every letter has a real shape, with no empty boxes, and no button text overflows. I planted nine faults to test this check, and it caught all nine. Repeated at `b83deac` and `c15eee6`: 288 screens at each width, nothing found.
 - **Unchanged:** 30 of 30 letters, 15 of 15 held-out messages, the clerk's voice, and the code for scam rules, reading letters, the steps, the letter to the bank and the practice.
 
 **Not checked:** a real phone (this was Chrome on a Mac, which has its own fonts, so please open Odia, Malayalam and Punjabi on an iPhone and an Android phone), and how the nine saved recordings sound.
