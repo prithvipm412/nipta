@@ -88,7 +88,7 @@ This is async (job → poll → results), not a single request — the server ro
 - Several lines joined with a line break came back line for line.
 - A placeholder that is a word gets translated: `{bank}` came back in Tamil letters. We send `{X}` and put the name back. `{n}` and `{deadline}` came back unchanged.
 - A warning can lose its strength. "Likely" and "probably" came back as "may be" in six languages, and "never" as "not" in three. "The chance that this is a fraud is very high", and a "never" in a sentence of its own, kept it.
-- Translating a line back is a noisy check. Three lines that read right came back as the opposite ("the chances are slim"), so the "likely a scam" line shows in English only in Bengali, Odia and Punjabi.
+- Translating a line back is a noisy check. Three lines that read right came back as the opposite ("the chances are slim"), so in Bengali, Odia and Punjabi the "likely a scam" line is put together from other sentences that each came back right.
 - Short labels are often misread ("From" came back as "from here"), and so are words with two meanings ("letter" became a letter of the alphabet). Send a full, plain sentence instead, and read every answer.
 
 **The API**

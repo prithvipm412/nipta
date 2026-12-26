@@ -85,14 +85,38 @@ const LIKELY = SCAM_RESULT.likely.en;
 /**
  * Lines that came back wrong in one language, so they are shown in English there: "what else they need" became "what else you need", and a "utility
  * bill" a "useful bill", or in Malayalam a proof of a temporary address. "Voter ID" came back partly in Tamil letters.
- * The "likely a scam" line in Bengali, Odia and Punjabi reads right, but translating it back didn't confirm that it is as strong as the English.
- * The owner's rule for that is English only, and nothing more spent (26 Dec).
  */
 export const TURNED_DOWN: Partial<Record<Translated, string[]>> = {
-  bn: [LIKELY],
   kn: [WHAT_ELSE, UTILITY_BILL],
   ml: [UTILITY_BILL, "Voter ID"],
-  or: [UTILITY_BILL, LIKELY],
-  pa: [LIKELY],
+  or: [UTILITY_BILL],
   te: [WHAT_ELSE],
+};
+
+/**
+ * Lines put together from sentences that each came back right when they were translated back (owner's decision, 26 Dec). In these three languages the
+ * new first sentence of this warning didn't, so Bengali starts as its first translation did, and Odia and Punjabi start like their title.
+ * They are used exactly as they stand here. They are never sent, so a later run can't change them and they cost nothing.
+ */
+export const PUT_TOGETHER: Partial<Record<Translated, Record<string, string[]>>> = {
+  bn: {
+    [LIKELY]: [
+      "সম্ভবত এটি একটি প্রতারণা।",
+      "শুধুমাত্র আপনার ব্যাঙ্কের অফিসিয়াল নম্বর বা শাখার মাধ্যমে যোগাযোগ করুন।",
+      "এই বার্তার মাধ্যমে কখনও ব্যাঙ্কের সাথে যোগাযোগ করবেন না।",
+    ],
+  },
+  or: {
+    [LIKELY]: [
+      "ଏହା ବୋଧହୁଏ ଏକ ଠକେଇ ଅଟେ।",
+      "କେବଳ ଏହାର ଅଫିସିଆଲ୍ ନମ୍ବର କିମ୍ବା ଶାଖା ମାଧ୍ୟମରେ ହିଁ ଆପଣଙ୍କ ବ୍ୟାଙ୍କ ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ।",
+      "ଏହି ମେସେଜ୍ ମାଧ୍ୟମରେ କେବେବି ବ୍ୟାଙ୍କ ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ ନାହିଁ।",
+    ],
+  },
+  pa: {
+    [LIKELY]: [
+      "ਇਸ ਗੱਲ ਦੀ ਸੰਭਾਵਨਾ ਬਹੁਤ ਜ਼ਿਆਦਾ ਹੈ ਕਿ ਇਹ ਇੱਕ ਧੋਖਾ ਹੈ।",
+      "ਆਪਣੇ ਬੈਂਕ ਨਾਲ ਸਿਰਫ਼ ਇਸਦੇ ਅਧਿਕਾਰਤ ਨੰਬਰ ਜਾਂ ਸ਼ਾਖਾ ਰਾਹੀਂ ਹੀ ਸੰਪਰਕ ਕਰੋ, ਕਦੇ ਵੀ ਇਸ ਸੰਦੇਸ਼ ਰਾਹੀਂ ਨਹੀਂ।",
+    ],
+  },
 };

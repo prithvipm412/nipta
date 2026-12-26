@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { englishLines, LEFT_IN_ENGLISH, scamReasons, TURNED_DOWN } from "../../scripts/english-lines";
+import { englishLines, LEFT_IN_ENGLISH, PUT_TOGETHER, scamReasons, TURNED_DOWN } from "../../scripts/english-lines";
 import { DUE_DATE } from "../app/due-date";
 import { SCAM_RESULT } from "../app/scam-result";
 import { SCREENS } from "../app/screen-text";
@@ -72,14 +72,15 @@ describe.each(TRANSLATED_LANGUAGES)("the saved %s lines", (language) => {
     const wrong = Object.entries(SAVED[language]).flatMap(([english, translated]) => (translated ? [[english, lostFact(english, translated, language)]] : [])).filter(([, lost]) => lost);
     expect(wrong).toEqual([]);
   });
-  it("are all there except the ones turned down, which are never a warning, a scam reason or about the last date, apart from one line in three languages", () => {
+  it("are all there except the ones turned down, which are never a warning, a scam reason or about the last date", () => {
     const { scam, dont, report, notSure, noDeadline, deadline } = SCREENS.en;
     const vital = [scam, dont, report, notSure, noDeadline, deadline, ...scamReasons(), ...Object.values(SCAM_RESULT).map(({ en }) => en), ...Object.values(DUE_DATE.en), CLOSING.en.noDate, TO_TRANSLATE.lastDate];
-    // Owner's rule, 26 Dec: a warning that the back-check doesn't confirm is shown in English only.
-    const notConfirmed = ["bn", "or", "pa"].includes(language) ? [SCAM_RESULT.likely.en] : [];
-    expect(vital.filter((line) => !translation(line, language))).toEqual(notConfirmed);
+    expect(vital.filter((line) => !translation(line, language))).toEqual([]);
     const missing = Object.keys(SAVED[language]).filter((line) => !SAVED[language][line]);
     expect(missing.sort()).toEqual([...(TURNED_DOWN[language] ?? [])].sort());
+  });
+  it("show the lines that were put together from checked sentences exactly as they are", () => {
+    for (const [line, sentences] of Object.entries(PUT_TOGETHER[language] ?? {})) expect(translation(line, language)).toBe(sentences.join(" "));
   });
   it("use Unicode's own month names", () => {
     const name = new Intl.DateTimeFormat(`${language}-IN-u-nu-latn`, { month: "long", timeZone: "UTC" });
