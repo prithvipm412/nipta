@@ -84,7 +84,7 @@ App use: hard-coded checks (see CLAUDE.md, "Scam check"). Any hard flag = scam w
 
 ## R11. Joint accounts (RBI FAQ on KYC, Q12)
 
-All holders of a joint account must submit KYC documents. Source: [RBI FAQs on KYC](https://rbi.org.in/Scripts/FAQView.aspx?Id=173).
+All holders of a joint account must submit KYC documents. Source: [RBI's FAQ on KYC, 9 June 2025](https://www.rbi.org.in/commonman/Upload/English/FAQs/PDFs/KYC09062025.pdf), question 12. It was written for the older Directions of 2016. The current ones say the same about opening a joint account (para 17(7)).
 
 App use: test letter 4. If the letter names two holders, the checklist repeats for each.
 

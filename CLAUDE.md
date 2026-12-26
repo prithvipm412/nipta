@@ -66,7 +66,7 @@ The AI reads; the code decides.
 1. **Evidence or nothing.** For every field, the model returns the value **and the exact words from the letter** it came from. Code checks those words appear in the OCR text. If not, the field is `unknown`.
 2. **Code parses dates.** The model never outputs the final date. Code parses the evidence words (`31 January 2027`, `15 Jan 2027`, `28-02-2027`, `20.01.2027`, `15 फ़रवरी 2027`, `5 जनवरी 2027`) and computes relative ones (`within 30 days of the date of this letter`, `within three months of 1 November 2026`). If parsing fails, the deadline is `unknown`.
 3. **Unknown is a valid answer.** If the deadline isn't visible or isn't sure, say so and ask for a clearer or full photo. **Never guess a date, amount or document.** (Test letter 25 checks this.)
-4. **Steps come from `docs/kyc-rules.md`**, coded as a rules table in `src/lib/rules.ts` with the rule IDs (R1–R11). The model rephrases them; it never adds steps.
+4. **Steps come from `docs/kyc-rules.md`**, coded as a rules table in `src/lib/rules.ts` with the rule IDs (R1–R12). The model rephrases them; it never adds steps.
 5. **Output check:** any date, amount or phone number in the model's explanation or draft must be one the code already holds. Otherwise, regenerate once, then fall back to a plain template.
 6. **The user confirms** extracted fields before anything is built on them.
 7. Never tell the user they have extra time (see R2).
