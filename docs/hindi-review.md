@@ -2,9 +2,7 @@
 
 For a fluent Hindi reader. Please check that each line means the same as the English, sounds natural and polite, and has no spelling mistakes. Write any correction in the last column.
 
-**Reviewed by the owner on 25 December 2026.** Every correction is in the app, and those rows say "Corrected". A row without a note had no correction. Part 8 was added later and was approved the same day. Part 9 was approved the same day too, and so was Part 10, with three corrections (T4, T33 and T41).
-
-**Part 11 is new and still needs your check.** It has the first screens and the scam warning.
+**Reviewed by the owner on 25 December 2026.** Every correction is in the app, and those rows say "Corrected". A row without a note had no correction. Part 8 was added later and was approved the same day. Part 9 was approved the same day too, and so was Part 10, with three corrections (T4, T33 and T41). Part 11, the first screens and the scam warning, was added and approved on 26 December, with one correction (S29).
 
 Everything here is in use. KYC, PAN, ID, RBI, SMS, OTP, PIN, UPI, ATM, JPG and PNG stay in English letters on purpose.
 
@@ -496,11 +494,11 @@ None of these may say or suggest that a message is safe.
 
 ## Part 11: the first screens
 
-**New on 26 December, in use, not yet reviewed.** These are the screens from the start up to "Is this right?", and the scam warning. They were only in English before.
+**Approved by the owner on 26 December, and in use.** S29 has the owner's correction. These are the screens from the start up to "Is this right?", and the scam warning. They were only in English before.
 
 Some lines are already approved and are used again, so they aren't repeated here: P1, T3, H12, H53, H21, T13, H62, H63, H64. What the letter asks for (S34 to S38) uses the words of Part 3.
 
-### The scam warning. Please check these first
+### The scam warning
 
 They must not be weaker than the English, and "never" must stay "never". The title starts like H62, which you corrected.
 
@@ -544,7 +542,7 @@ They must not be weaker than the English, and "never" must stay "never". The tit
 | S26 | Show less | कम दिखाएँ |  |
 | S27 | We couldn't find a deadline we're sure of in this photo. | हमें इस फ़ोटो में पक्की आख़िरी तारीख़ नहीं मिली। |  |
 | S28 | We couldn't read everything. | हम सब कुछ पढ़ नहीं पाए। |  |
-| S29 | Take a photo of the whole letter, or fill in what's missing from the letter yourself. | पूरे पत्र की फ़ोटो खींचें, या जो जानकारी छूट गई है, उसे पत्र में देखकर खुद भरें। |  |
+| S29 | Take a photo of the whole letter, or fill in what's missing from the letter yourself. | पूरे पत्र की फ़ोटो खींचें, या जो जानकारी छूट गई है, उसे पत्र में देखकर ख़ुद भरें। | Corrected |
 | S30 | From | किसने भेजा |  |
 | S31 | Bank and branch | बैंक और शाखा |  |
 | S32 | Deadline (leave empty if you can't see one) | आख़िरी तारीख़ (न दिखे, तो खाली छोड़ दें) |  |
