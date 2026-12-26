@@ -8,6 +8,8 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createServer } from "node:net";
 import path from "node:path";
 import { chromium, type Browser, type Page } from "playwright-core";
+import { screensIn } from "../../src/app/screen-text";
+import type { AppLanguage } from "../../src/lib/languages";
 import { answerKey, ROOT } from "../eval/data";
 
 /** The date the page believes it is, so the letters' last dates always lie ahead. */
@@ -25,7 +27,7 @@ const longDate = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numer
 class Phone {
   readonly problems: string[] = [];
   readonly asked: string[] = [];
-  constructor(readonly page: Page) {}
+  constructor(public page: Page) {}
 
   static async open(browser: Browser, address: string): Promise<Phone> {
     const context = await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, permissions: ["clipboard-read", "clipboard-write"] });
@@ -37,15 +39,31 @@ class Phone {
       phone.problems.push(`tried to reach ${new URL(url).origin}`);
       return route.abort();
     });
-    phone.page.on("request", (request) => {
-      const { pathname } = new URL(request.url());
-      if (pathname.startsWith("/api/")) phone.asked.push(pathname);
-    });
-    phone.page.on("pageerror", (error) => phone.problems.push(`page error: ${error.message}`));
-    phone.page.on("console", (message) => message.type() === "error" && phone.problems.push(`console: ${message.text()}`));
-    await phone.page.clock.setFixedTime(NOW);
-    await phone.page.goto(address);
+    await phone.visit(address);
     return phone;
+  }
+
+  private async visit(address: string) {
+    this.page.on("request", (request) => {
+      const { pathname } = new URL(request.url());
+      if (pathname.startsWith("/api/")) this.asked.push(pathname);
+    });
+    this.page.on("pageerror", (error) => this.problems.push(`page error: ${error.message}`));
+    this.page.on("console", (message) => message.type() === "error" && this.problems.push(`console: ${message.text()}`));
+    await this.page.clock.setFixedTime(NOW);
+    await this.page.goto(address);
+  }
+  /** Closes Nipta and opens it again in the same browser. */
+  async reopen() {
+    const [old, address] = [this.page, this.page.url()];
+    this.page = await old.context().newPage();
+    await old.close();
+    await this.visit(address);
+  }
+  speak = (language: AppLanguage) => this.page.getByLabel("More languages").selectOption(language);
+  /** Waits for the first screen in this language. */
+  async opensIn(language: AppLanguage) {
+    await this.page.getByText(screensIn(language).intro, { exact: true }).waitFor();
   }
 
   tap = (name: string) => this.page.getByRole("button", { name, exact: true }).click();
@@ -248,6 +266,42 @@ const TESTS: Record<string, (phone: Phone) => Promise<void>> = {
     await phone.photo("19");
     await phone.title("This doesn't look like a bank KYC letter");
     assert.equal(await phone.page.getByRole("button", { name: "Correct" }).count(), 0);
+  },
+
+  "Nipta opens in the language picked last time": async (phone) => {
+    await phone.opensIn("en");
+    await phone.speak("ta");
+    await phone.opensIn("ta");
+    await phone.reopen();
+    await phone.opensIn("ta");
+    // It can be picked on a scam warning too, where all languages are in one list.
+    await phone.photo("15");
+    await phone.title(screensIn("ta").scam);
+    await phone.page.locator("main select").selectOption("hi");
+    await phone.title(screensIn("hi").scam);
+    await phone.reopen();
+    await phone.opensIn("hi");
+    await phone.tap("English");
+    await phone.reopen();
+    await phone.opensIn("en");
+    assert.equal(await phone.page.evaluate(() => localStorage.getItem("nipta-language")), "en", "what the browser keeps");
+    assert.deepEqual(await phone.page.context().cookies(), [], "a cookie would send the language to the server");
+  },
+
+  "Without storage, Nipta opens in English and says nothing": async (phone) => {
+    await phone.page.context().addInitScript(() => {
+      Object.defineProperty(window, "localStorage", {
+        get() {
+          throw new DOMException("not allowed", "SecurityError");
+        },
+      });
+    });
+    await phone.reopen();
+    await phone.opensIn("en");
+    await phone.speak("ta");
+    await phone.opensIn("ta");
+    await phone.reopen();
+    await phone.opensIn("en");
   },
 };
 

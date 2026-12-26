@@ -59,15 +59,16 @@ Lists every line the clerk and the feedback can say, for every possible set of a
 
 ## The task list and calendar file: `tests/eval/tasks.test.ts`
 
-Makes a calendar file for every last date in two years and checks the day and the reminders. The check also fails if a next step states a date, fee, consequence, extra time or unknown document, if a task keeps anything beyond its eight fields, or if the files that save, list or export tasks could talk to a server.
+Makes a calendar file for every last date in two years and checks the day and the reminders. The check also fails if a next step states a date, fee, consequence, extra time or unknown document, if a task keeps anything beyond its eight fields, or if the files that save, list or export tasks, or keep the chosen language, could talk to a server.
 
 ## The browser test: `tests/browser/full-flow.ts`
 
-Builds the app, runs it on this computer and taps through it in a phone-sized Chrome window that nobody sees. It takes about 7 seconds. `npm run test:browser` runs it alone.
+Builds the app, runs it on this computer and taps through it in a phone-sized Chrome window that nobody sees. It takes about 10 seconds. `npm run test:browser` runs it alone.
 
 - **The whole flow:** the sample letter, "Is this right?", the explanation and its voice, the steps, the letter to the bank, the practice, the task, the calendar file, a reload and deleting the task.
 - **The two faults of 25 December:** a changed last date that was put back, and a wrong next step after the letter type was corrected.
 - **Three letters that must stop or stay careful:** a scam (15), an electricity bill (19) and the letter with its date cut off (25).
+- **The language:** Nipta opens in the one picked last time, also when it was picked on a scam warning. If the browser refuses storage, it opens in English without an error.
 - **It can't spend credit or reach the live site.** The server gets no keys and may not call out. The page may only open this one local address, and trying anything else fails the test.
 - It needs Google Chrome on the computer, but not the owner's Chrome window or sign-ins. It uses `playwright-core`, which drives a browser and isn't part of the app.
 - It uses `.next`, so stop `npm run start` in the same folder first. `npm run dev` can stay open.

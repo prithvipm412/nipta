@@ -1,6 +1,6 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `ec24252`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `794a6f9`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
 
@@ -272,7 +272,7 @@ By my reading, the "only" missing in Bengali, Gujarati and Odia is in the lines 
 
 ### 13. Hindi on the first screens: no problems found, approved by the owner
 
-Reviewed at `1ab2e8c`. **The owner reviewed and approved Part 11 on 26 December**, with one correction: "ख़ुद" in S29. That's in `ec24252`, and it's the only word that changed in the app. Two older approved lines in the voice practice, H36 and H54, still have "खुद" without the dot, and the Builder is asking the owner about them.
+Reviewed at `1ab2e8c`. **The owner reviewed and approved Part 11 on 26 December**, with one correction: "ख़ुद" in S29. That's in `ec24252`, and it's the only word that changed in the app. Two older lines in the voice practice, H36 and H54, got the same dot in `69b49cc`, and a test now fails if it goes missing.
 
 **I read every new Hindi line against its English. No "not" or "never" is lost, no warning is weaker by my reading, and no number is wrong.**
 
@@ -285,6 +285,30 @@ Reviewed at `1ab2e8c`. **The owner reviewed and approved Part 11 on 26 December*
 - **Unchanged:** the scam rules, reading letters, the practice and the letter to the bank. The nine other languages still pass on 288 screens at each width.
 
 **Not checked:** a real phone.
+
+### 14. README: one wrong statement and three small gaps
+
+Reviewed at `5b85067`. I checked every number and claim against the code and my own records, and followed "Run it on your computer" in a fresh copy with no key and no private messages.
+
+**To fix:**
+
+- **a. "15 private scam messages" is wrong.** They are 8 scams and 7 genuine bank messages. Suggested: "15 private test messages, some scams and some genuine".
+
+**Small, for accuracy:**
+
+- **b. "30 of 30 right"** is measured on answers that Sarvam gave once and that are saved in the repo. The table should say so, because a new live reading can differ.
+- **c. "Only if both warn"** has two exceptions in the code. If the second opinion fails, the letter reader's exact quotes are enough. For a message too short to be a letter, the second opinion alone is enough. Suggested: "normally only if both warn".
+- **d. "What stays on your phone"** leaves out the random ID that is used to count the daily limits. It's kept in the browser and sent with each request.
+
+**Checked and right:** 16, 2 and 2 for the new scams, 0 false alarms, and 3 of the older 40. The make-up of the 30 letters, and all four bad copies giving the right date. The products and model names, the daily limits, 45 days, about ₹0.6 for each letter, and the Node versions. Nothing is translated live, and there is no login or tracking code. The scam picture really is read live on the site. Without a key, all 30 pictures give the right answer in the browser (the blurry one asks for a clearer photo first), `npm test` passes, and `npm run eval` ends with GATE NOT PASSED as described. No key, private link or confidential name is in it.
+
+### 15. Remembering the language: no problems found
+
+Reviewed at `794a6f9`. Nipta opens in the language picked last time. The choice stays in the browser, no cookie is set, and nothing sends it to a server. If the browser refuses storage, Nipta opens in English without an error.
+
+**New lasting tests:** two in the browser test, now 8 in all, and the language file is on the list of files that may not talk to a server. I planted three faults in copies of the app (not saving, crashing without storage, and setting a cookie), and the browser test caught all three. All languages still pass on every screen at 320 and 375 pixels.
+
+**Not checked:** a real phone. Private browsing may forget the language, which is expected.
 
 ## Step 6: checked and fine
 

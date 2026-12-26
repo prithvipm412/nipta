@@ -70,8 +70,8 @@ describe("privacy", () => {
   it("a task keeps only these eight things", () => {
     expect(Object.keys(taskSchema.shape).sort()).toEqual(["deadline", "docType", "id", "isJoint", "language", "planCase", "sender", "status"]);
   });
-  it("nothing that saves, lists or exports a task can talk to a server", () => {
-    for (const file of ["src/app/task-store.ts", "src/app/use-tasks.ts", "src/app/tasks.tsx", "src/app/calendar-link.tsx", "src/app/due-date.tsx", "src/lib/tasks.ts", "src/lib/calendar.ts"]) {
+  it("nothing that saves, lists or exports a task, or keeps the language, can talk to a server", () => {
+    for (const file of ["src/app/task-store.ts", "src/app/use-tasks.ts", "src/app/use-language.ts", "src/app/tasks.tsx", "src/app/calendar-link.tsx", "src/app/due-date.tsx", "src/lib/tasks.ts", "src/lib/calendar.ts"]) {
       expect(readFileSync(file, "utf8"), file).not.toMatch(/\bfetch\b|XMLHttpRequest|sendBeacon|WebSocket|EventSource|https?:\/\/|\/api\/|phoneHeader|use server/);
     }
   });

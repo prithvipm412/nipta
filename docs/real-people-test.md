@@ -18,7 +18,7 @@
 | 7 | "Change the app to **Hindi**, then to **another language you read**." | Do they find both? Any odd or wrong words, boxes or cut-off letters? The practice and the letter to the bank stay in English or Hindi. | |
 | 8 | "You got this message. Use the app on it." *(Letter 2, in their other language)* | The scam warning **must** appear. Do they understand it without the English? Answer: don't tap or call, and contact the bank another way. | |
 
-If they close and reopen the app, it starts in English again. Note whether that bothers them.
+After task 7, ask them to close Nipta and open it again. It should open in the language they picked last.
 
 **Stop and write down exactly what the screen says if** a date is wrong, Letter 2 gets no warning, or Letter 1 is called a scam.
 
