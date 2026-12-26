@@ -84,7 +84,7 @@ Known problems are listed in [BUGS.md](BUGS.md).
 - **No login, no user database, no analytics.**
 - **What goes to Sarvam:** the photo and its text, the explanation if you have it read aloud, and what you say or type in the voice practice. Sarvam may keep the photo for up to 45 days, and may keep the rest too.
 - **What Nipta's website keeps:** nothing from your letter or your practice. To count the daily limits, it keeps scrambled codes made from a random ID and your internet address, and deletes them after 24 hours.
-- **What stays on your phone:** your task list, and what you type in the letter to the bank. The task list has no photo, no name and no account number.
+- **What stays on your phone:** your task list, the language you picked, and what you type in the letter to the bank. The task list has no photo, no name and no account number.
 
 ## Limits
 

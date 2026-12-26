@@ -71,7 +71,8 @@ export type Progress = {
   /** The task this letter was saved as, if it was, and the account holders. Their names aren't part of the task. */
   taskId: string | null;
   names: string[];
-  language: AppLanguage;
+  /** Picked on this visit, or the language of a task that was opened. Null means the one from last time. */
+  language: AppLanguage | null;
   /** For the letter to the bank and the voice practice, when the rest is in a translated language. */
   letterLanguage: Language;
   planCase: PlanCase | null;
@@ -79,7 +80,7 @@ export type Progress = {
   practice: PracticeState;
   clips: Record<string, string>;
 };
-export const NO_PROGRESS: Progress = { taskId: null, names: [], language: "en", letterLanguage: "en", planCase: null, typed: {}, practice: NEW_PRACTICE, clips: {} };
+export const NO_PROGRESS: Progress = { taskId: null, names: [], language: null, letterLanguage: "en", planCase: null, typed: {}, practice: NEW_PRACTICE, clips: {} };
 
 export function NextSteps({
   facts,
@@ -101,7 +102,7 @@ export function NextSteps({
   screen: NextScreen;
   onOpen: (screen: NextScreen) => void;
   onBack: () => void;
-  progress: Progress;
+  progress: Progress & { language: AppLanguage };
   onProgress: (change: Partial<Progress>) => void;
   /** This letter is in the task list already. */
   isTask: boolean;
