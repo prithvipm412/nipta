@@ -1,6 +1,6 @@
 # KYC rules Nipta uses
 
-Checked on 24 December 2026. Re-check the main source before the demo, because RBI updates these Directions.
+Checked on 24 December 2026. On 26 December, R8 and the acknowledgement at the end were checked against the Directions as updated on 27 November 2026, and R12 was added from RBI's own pages about complaints. Re-check the main source before the demo, because RBI updates these Directions.
 
 The app's code turns these rules into steps. The AI only rephrases the steps in the user's language; it never invents a rule, date or document. Every step shown to the user carries one of the rule IDs below.
 
@@ -58,7 +58,7 @@ App use: test letter 14. List what the letter itself asks for (photo, OVD, PAN o
 
 ## R8. Notices banks must send (para 42(7))
 
-At least **three advance intimations** before the due date and **three reminders** after it, with at least one of each set **by letter**. Each must give easy instructions, a way to escalate, and the consequences of not updating. In force from 1 January 2026.
+At least **three advance intimations** before the due date and **three reminders** after it, with at least one of each set **by letter**. The letter **may** also give easy instructions, a way to escalate, and the consequences of not updating. RBI says "may" here, not "must". In force from 1 January 2026.
 
 App use: a genuine bank letter normally says "intimation 2 of 3", "reminder 1" and so on, and gives a branch or helpline. Missing these isn't proof of a scam, but it's worth noting.
 
@@ -88,9 +88,29 @@ All holders of a joint account must submit KYC documents. Source: [RBI FAQs on K
 
 App use: test letter 4. If the letter names two holders, the checklist repeats for each.
 
+## R12. No reply from the bank: complain to the bank first, then to RBI
+
+Source: RBI's FAQ on the Reserve Bank - Integrated Ombudsman Scheme, 2026, dated 1 July 2026 ([English](https://www.rbi.org.in/Scripts/FAQDisplay.aspx?Id=153), [Hindi](https://www.rbi.org.in/commonman/Hindi/Scripts/FAQs.aspx?Id=3407)). The scheme replaced the 2021 one on 1 July 2026, so older advice may give other time limits.
+
+- **The bank first,** with proof: the complaint or acknowledgement number, the date and a copy (questions 16 to 18).
+- **Then RBI,** if the bank hasn't replied within **30 days** of receiving the complaint, or the customer isn't satisfied with its reply. If RBI, NPCI or a card network has set a longer time for that kind of complaint, the longer time counts (question 17).
+- **Within 90 days** after that time ends, or after the bank's last communication, whichever is later (question 17).
+- **Where:** the portal at **cms.rbi.org.in**, an email to crpc@rbi.org.in, or a signed form by post to the Centralised Receipt and Processing Centre, Reserve Bank of India, Central Vista, Sector 17, Chandigarh 160017 (question 9). [RBI's complaints page](https://www.rbi.org.in/Scripts/Complaints.aspx) links to the same portal.
+- **Free,** and no agent is needed (question 21). The helpline 14448 gives guidance and status, but can't take complaints (questions 10 and 11).
+- Some small urban co-operative banks aren't covered (question 13).
+
+Commercial banks with 10 or more banking outlets in India must also give their final decision within 30 days of receiving the complaint ([Internal Ombudsman Directions, 2026](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13271&Mode=0), clause 14(9)).
+
+App use: fixed lines on the task screen after "I gave it to the bank". The app states the rule and never works out a date from it.
+
+**Never say these. The RBI pages above don't:** that RBI accepts complaints about a KYC delay (the FAQ never mentions KYC), that a complaint gives more time for the KYC deadline, or that the bank has a "grievance cell".
+
+Re-check in January 2027: RBI has [draft rules](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64187) on how banks handle complaints, open for comments until 1 January 2027.
+
 ---
 
-## Not yet verified (check before building these parts)
+## Questions that were open
 
-- [ ] How to escalate if the bank doesn't respond: bank grievance cell first, then RBI's complaint system. Look up the current waiting period and the official portal on rbi.org.in before writing the complaint draft.
-- [ ] Whether a bank must send the self-declaration acknowledgement, and in what form.
+- [x] How to escalate if the bank doesn't respond. **Answered in R12,** 26 December 2026.
+- [x] Whether a bank must send the self-declaration acknowledgement, and in what form. **Yes, it must** (para 42(5)(iii)), 26 December 2026. It has to give the date the bank received the documents or the self-declaration. The bank must then also tell the customer the date the KYC was updated. RBI doesn't say in what form.
+- [ ] Open [the scheme's own text](https://rbidocs.rbi.org.in/rdocs/content/pdfs/RBIOOS01072026OB_E.pdf) by hand and check the 30 and 90 days in R12. That site lets only people in, not programs. The FAQ says it is only general guidance, and that readers should go by the scheme itself.

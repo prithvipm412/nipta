@@ -2,7 +2,7 @@ import type { KycType } from "./doc-types";
 import type { Facts } from "./facts";
 
 /** Rule numbers from docs/kyc-rules.md. */
-export type RuleId = "R3" | "R4" | "R5" | "R6" | "R7" | "R9" | "R11";
+export type RuleId = "R3" | "R4" | "R5" | "R6" | "R7" | "R9" | "R11" | "R12";
 export type PlanCase = "no_change" | "address_only" | "other_change";
 export type Line = { rule: RuleId; en: string; hi: string };
 export type Plan = {
@@ -39,6 +39,20 @@ export const ADDRESS_CHECK: Line = {
   en: "The bank will then confirm the new address. It may send a letter there, so watch for it.",
   hi: "इसके बाद बैंक नए पते की पुष्टि करेगा। बैंक वहाँ पत्र भेज सकता है, इसलिए ध्यान रखें।",
 };
+
+const NO_REPLY_EN = {
+  title: "No reply, or not satisfied?",
+  bankFirst: "Complain to your bank first. Keep the complaint number, the date and a copy.",
+  thenRbi: "If the bank doesn't reply within 30 days, or you aren't satisfied with its reply, you can complain to RBI for free at cms.rbi.org.in. Some kinds of complaint have a longer wait.",
+  timeLimit: "Complain to RBI within 90 days after that wait ends, or after the bank's last message, whichever is later.",
+  lastDate: "Keep to the last date in the bank's letter, even if you complain.",
+  source: "Based on RBI's Integrated Ombudsman Scheme, 2026.",
+};
+/**
+ * For the task screen after "I gave it to the bank". The owner approved the English word for word on 26 December. The Hindi is in Part 12 of
+ * docs/hindi-review.md and waits for the owner's check. Until then it is null, and Hindi shows the English, as the nine other languages do.
+ */
+export const NO_REPLY: { rule: RuleId; en: typeof NO_REPLY_EN; hi: typeof NO_REPLY_EN | null } = { rule: "R12", en: NO_REPLY_EN, hi: null };
 
 const PLANS: Record<PlanCase | "pan_missing" | "deemed_ovd_followup" | "minor_to_major", Omit<Plan, "notes"> & { notes?: Line[] }> = {
   no_change: {

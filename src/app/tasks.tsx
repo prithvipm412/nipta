@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { daysBetween, formatDate, todayInIndia } from "@/lib/dates";
 import type { AppLanguage } from "@/lib/languages";
+import { NO_REPLY } from "@/lib/rules";
 import { followUp, inOrder, STATUSES, taskName, type Status, type Task } from "@/lib/tasks";
 import { lineIn, textIn } from "@/lib/translate";
 import { CalendarLink } from "./calendar-link";
@@ -91,6 +92,20 @@ export function TaskList({ tasks, language, onOpen }: { tasks: Task[]; language:
           );
         })}
       </ul>
+    </section>
+  );
+}
+
+/** What to do if the bank doesn't answer (R12). A screen reader is told when it is in English on a page in another language. */
+function NoReply({ language }: { language: AppLanguage }) {
+  const t = textIn({ en: NO_REPLY.en, hi: NO_REPLY.hi ?? NO_REPLY.en }, language);
+  return (
+    <section className={`${card} space-y-2 text-lg`} lang={t.title === NO_REPLY.en.title ? "en" : language}>
+      <h3 className="font-bold">{t.title}</h3>
+      {[t.bankFirst, t.thenRbi, t.timeLimit, t.lastDate].map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+      <p className="text-base text-muted">{t.source}</p>
     </section>
   );
 }
@@ -184,6 +199,8 @@ export function TaskScreen({
           </label>
         ))}
       </fieldset>
+      {/* Below the choices. Above them, it would push them down just as one is picked. */}
+      {status === "given" && <NoReply language={language} />}
 
       {open && (
         <button type="button" className={secondary} onClick={onSteps}>

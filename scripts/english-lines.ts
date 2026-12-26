@@ -13,7 +13,7 @@ import { TO_TRANSLATE } from "../src/lib/explain";
 import { CLOSING } from "../src/lib/facts";
 import type { Translated } from "../src/lib/languages";
 import { PHOTO_REFUSALS, READ_PROBLEMS } from "../src/lib/read-messages";
-import { needsCase, PLAN_CASES, planFor, type PlanCase } from "../src/lib/rules";
+import { needsCase, NO_REPLY, PLAN_CASES, planFor, type PlanCase } from "../src/lib/rules";
 import { followUp, STATUSES } from "../src/lib/tasks";
 
 type Texts = { [name: string]: string | Texts };
@@ -45,7 +45,7 @@ export function englishLines(): Record<string, string[]> {
     "the explanation": [...flat(TO_TRANSLATE), ...flat(CLOSING.en)],
     "the steps": [...flat(NEXT_STEPS.en), ...PLAN_CASES.map(({ en }) => en), ...steps()],
     "the last date": flat(DUE_DATE.en),
-    "the tasks": flat(TASKS.en),
+    "the tasks": [...flat(TASKS.en), ...flat(NO_REPLY.en)],
     "the calendar": [...flat(CALENDAR_LINK.en), ...flat(CALENDAR.en)],
   };
   const seen = new Set<string>();
@@ -77,6 +77,8 @@ export const LEFT_IN_ENGLISH: string[] = [
   "NREGA job card signed by a State Government officer",
   "National Population Register letter with your name and address",
   "The bank must give you a notice and a fair chance to explain before it temporarily stops your account. Don't wait for that. If something is stopping you, tell your branch now.",
+  // Added after the limit was reached. A wrong time limit here could cost somebody their complaint.
+  ...Object.values(NO_REPLY.en),
 ];
 
 const WHAT_ELSE = "Ask your branch what else they need, and by when. If the last date is different now, change it here.";
