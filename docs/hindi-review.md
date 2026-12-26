@@ -351,7 +351,7 @@ The privacy note was rewritten on 25 December. It must keep its exact meaning: S
 | H33 | A pretend bank clerk will ask you a few questions, six at most. Answer aloud, as you would at the branch. | बैंक क्लर्क की भूमिका में एक आवाज़ आपसे कुछ सवाल पूछेगी, ज़्यादा से ज़्यादा छह। बोलकर जवाब दें, जैसे शाखा में देंगे। |  |
 | H34 | This is only practice. The clerk is a computer voice, and nothing goes to your bank. | यह सिर्फ़ अभ्यास है। क्लर्क कंप्यूटर की आवाज़ है, और बैंक को कुछ नहीं भेजा जाता। |  |
 | H35 | What you say or type is sent to Sarvam, which turns speech into text and checks your answer. Sarvam may keep it. Nipta doesn't save your voice or your words. Don't give real account, Aadhaar, PAN or OTP numbers. | आप जो बोलते या लिखते हैं, वह Sarvam को भेजा जाता है। Sarvam आवाज़ को शब्दों में बदलता है और आपका जवाब जाँचता है। Sarvam इसे रख सकता है। Nipta आपकी आवाज़ या आपके शब्द सेव नहीं करता। असली खाता, आधार, PAN या OTP नंबर न दें। |  |
-| H36 | The app can't listen just now, so you'll check your own answers. Your voice isn't recorded. | ऐप अभी सुन नहीं सकता, इसलिए अपने जवाब आप खुद जाँचेंगे। आपकी आवाज़ रिकॉर्ड नहीं होती। |  |
+| H36 | The app can't listen just now, so you'll check your own answers. Your voice isn't recorded. | ऐप अभी सुन नहीं सकता, इसलिए अपने जवाब आप ख़ुद जाँचेंगे। आपकी आवाज़ रिकॉर्ड नहीं होती। | Corrected on 26 December |
 | H37 | Start | शुरू करें |  |
 | H38 | Getting ready… | तैयार हो रहा है… |  |
 | H39 | Bank clerk | बैंक क्लर्क |  |
@@ -369,7 +369,7 @@ The privacy note was rewritten on 25 December. It must keep its exact meaning: S
 | H51 | The phone didn't allow the microphone. You can type your answer. | फ़ोन ने माइक की अनुमति नहीं दी। आप लिखकर जवाब दे सकते हैं। |  |
 | H52 | We couldn't check that answer. Your practice is still here. | हम यह जवाब जाँच नहीं पाए। आपका अभ्यास यहीं है। |  |
 | H53 | Try again | फिर कोशिश करें |  |
-| H54 | Check it myself | मैं खुद जाँचूँ |  |
+| H54 | Check it myself | मैं ख़ुद जाँचूँ | Corrected on 26 December |
 | H55 | Say your answer aloud. Then tap below. | अपना जवाब बोलें। फिर नीचे दबाएँ। |  |
 | H56 | I've said it | मैंने कह दिया |  |
 | H57 | A good answer: | अच्छा जवाब: |  |

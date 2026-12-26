@@ -21,6 +21,7 @@ import { ScamResultNote } from "./scam-result";
 import { askIn, messageIn, reasonIn, SCREENS, screensIn } from "./screen-text";
 import { card, input, primary, secondary } from "./styles";
 import { TaskList, TaskScreen } from "./tasks";
+import { saveLanguage, useOpeningLanguage } from "./use-language";
 import { useScreens } from "./use-screens";
 import { useTasks } from "./use-tasks";
 
@@ -70,9 +71,14 @@ export function LetterFlow() {
   const taskWith = (id: string | null) => tasks.find((task) => task.id === id);
   /** The task this letter was saved as, if it was. */
   const saved = taskWith(progress.taskId);
-  const { language } = progress;
+  const opening = useOpeningLanguage();
+  const language = progress.language ?? opening;
   const t = screensIn(language);
-  const setLanguage = (language: AppLanguage) => setProgress((now) => ({ ...now, language }));
+  /** The language someone picks is also the one Nipta opens in next time. */
+  function pickLanguage(language: AppLanguage) {
+    saveLanguage(language);
+    setProgress((now) => ({ ...now, language }));
+  }
   /** A task whose last date has been changed. The old date may still be in the phone's calendar. */
   const [moved, setMoved] = useState<string | null>(null);
 
@@ -372,12 +378,12 @@ export function LetterFlow() {
           screen={step.screen}
           onOpen={(screen) => open({ ...step, screen })}
           onBack={back}
-          progress={progress}
+          progress={{ ...progress, language }}
           onProgress={(change) => {
             setProgress((now) => ({ ...now, ...change }));
+            if (change.language) saveLanguage(change.language);
             // A new answer or language counts for the task at once.
-            const { planCase, language } = { ...progress, ...change };
-            if (saved && (change.planCase || change.language)) saveTask({ ...saved, planCase, language });
+            if (saved && (change.planCase || change.language)) saveTask({ ...saved, planCase: change.planCase ?? progress.planCase, language: change.language ?? language });
           }}
           isTask={saved !== undefined}
           onTask={() => openTask(facts)}
@@ -398,7 +404,7 @@ export function LetterFlow() {
           title={title}
           onChange={(change) => {
             saveTask({ ...task, ...change });
-            if (change.language) setLanguage(change.language);
+            if (change.language) pickLanguage(change.language);
           }}
           onDelete={() => {
             remove(task.id);
@@ -416,7 +422,7 @@ export function LetterFlow() {
   // The later screens have a picker of their own. A scam warning comes before everything else, and its only button is the way out.
   const later = step.name === "next" || step.name === "task";
   const warning = step.name === "scam";
-  const picker = <LanguagePicker language={language} oneList={warning} onLanguage={setLanguage} />;
+  const picker = <LanguagePicker language={language} oneList={warning} onLanguage={pickLanguage} />;
   return (
     <>
       <div className="space-y-4" lang={language}>

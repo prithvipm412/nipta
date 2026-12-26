@@ -121,7 +121,7 @@ The eval runs all 30 letters and compares with `test-letters/answer-key.json`. T
 - Cropped letter (25): deadline reported as not visible.
 - The owner's phone photos of 01–05 (26–30, in `test-letters/phone/`): same standard as the clean letters.
 
-**Held-out scam messages** (owner's rule, 25 Dec): they don't block pushes while the live site only reads sample letters. All 15 must pass before the site accepts real photos. Everything else in the check must still pass before every push.
+**Held-out scam messages** (owner's rule, 26 Dec): the live site has read real photos since 25 December, so all 15 must pass before every push, like everything else in the check.
 
 Then the owner tries it on a phone. A feature is done only when the check passes **and** the owner has seen it work.
 
