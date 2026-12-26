@@ -1,6 +1,6 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `c15eee6`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `1ab2e8c`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
 
@@ -129,7 +129,7 @@ In letter 24, 040-0000-1175 was read as `040-0001-1175`. The app no longer repea
 - **An ID that has expired or is lost:** if the AI wrongly accepts "my passport has expired" or "Aadhaar kho gaya", the code check lets it through too, and the feedback praises that ID. Not seen in real use. The AI is told to refuse these.
 - **Changing language** during the practice starts it again from the beginning.
 - **Turning 18, practice:** the clerk never mentions the signature, though the plan lists it.
-- **Hindi screens:** the "not legal or financial advice" line stays in English, and the confirm screen has no Hindi version.
+- **Hindi screens:** fixed in `1ab2e8c`. The "not legal or financial advice" line and the confirm screen now have Hindi. See item 13.
 
 ### 11. Step 7, the task list and calendar file: works, both faults fixed
 
@@ -261,6 +261,20 @@ By my reading, the "only" missing in Bengali, Gujarati and Odia is in the lines 
 - **Unchanged:** 30 of 30 letters, 15 of 15 held-out messages, the clerk's voice, and the code for scam rules, reading letters, the steps, the letter to the bank and the practice.
 
 **Not checked:** a real phone (this was Chrome on a Mac, which has its own fonts, so please open Odia, Malayalam and Punjabi on an iPhone and an Android phone), and how the nine saved recordings sound.
+
+### 13. Hindi on the first screens: no problems found, waiting for the owner's review
+
+Reviewed at `1ab2e8c`. **I read every new Hindi line against its English. No "not" or "never" is lost, no warning is weaker by my reading, and no number is wrong.** I'm a machine, so this doesn't replace the owner's review of Part 11 in `docs/hindi-review.md`. S1 to S16, the scam warning, matter most. The new Hindi is already in use.
+
+**Checked and fine:**
+
+- **Every screen from the start to "Is this right?"**, in Hindi and English, at 320 and 375 pixels wide: 54 screens at each width, nothing cut off or too wide. That includes all nine scam reasons, all twelve messages about a photo, passed and near dates, joint accounts, and a letter that isn't KYC.
+- **No English is left on the Hindi screens** except the letter's or message's own words, names, short forms such as "ID", and the English kept on purpose under the scam result.
+- **The scam warning** has one button and one language list. Switching between Hindi, English and Tamil in the middle of a warning changes the warning and keeps it on screen. An error message follows the language too.
+- **The review sheet matches the app:** all 88 lines are in it. Four are shown there with an example in place of the changing part.
+- **Unchanged:** the scam rules, reading letters, the practice and the letter to the bank. The nine other languages still pass on 288 screens at each width.
+
+**Not checked:** a real phone.
 
 ## Step 6: checked and fine
 
