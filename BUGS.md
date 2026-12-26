@@ -1,6 +1,6 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `63ce5da`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `b83deac`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
 
@@ -160,9 +160,9 @@ In letter 24, 040-0000-1175 was read as `040-0001-1175`. The app no longer repea
 
 **Not checked:** adding the file on a real iPhone or Android phone. The owner should try that on both. The Hindi, Part 10 of `docs/hindi-review.md`, was approved by the owner on 25 December (`43bbccf`).
 
-### 12. The nine new languages: safe to use, some scam warnings are still weaker than the English
+### 12. The nine new languages: safe to use, three scam warnings still unconfirmed
 
-Reviewed at `8895a10`, and the fixes at `63ce5da`. **No translated line I checked lost a "not", and no date or number is wrong.** Three lines said the wrong thing and now show in English. Several scam warnings are weaker than the English (c and d, open). The scam result and the last date always have the English underneath.
+Reviewed at `8895a10`, and the fixes at `63ce5da` and `b83deac`. **No translated line I checked lost a "not", and no date or number is wrong.** Three lines said the wrong thing and now show in English. Several scam warnings were weaker than the English. They were redone in `b83deac`: d is fixed, and c is fixed except for one sentence each in Bengali, Odia and Punjabi, which I couldn't confirm. The scam result and the last date always have the English underneath.
 
 No person who speaks these languages has read the lines. "My reading" below means mine, and I'm a machine too.
 
@@ -175,16 +175,50 @@ No person who speaks these languages has read the lines. "My reading" below mean
 
 How I confirmed e and f: in all nine languages, at 375 and 320 pixels wide, I compared the language list and every choice in "What the letter asks" with the same text in a box that can't cut anything off. That made 126 comparisons, and nothing was lost. An imitation of the old style was caught. All 288 screens at 320 pixels are still fine. I didn't check English, Hindi or the lists in the letter to the bank; the Builder reports measuring them.
 
-**Fix with a new translation (costs money, so the owner decides).** English alone would be worse here, because someone who can't read it would lose the warning:
+**Redone in `b83deac`, 26 December (14 lines in 8 languages, nothing else in the translations):**
 
-- **c. "Likely a scam" became "may be" or "could be".** Result line: Kannada, Malayalam, Odia, Tamil, Telugu. Title: Gujarati, Malayalam, Tamil, Telugu.
-- **d. "Never" became "not".** "A real bank never does": Tamil, in both the OTP line and the net banking line. "Never through this message": Bengali and Odia. Each is still a clear no.
+- **c. "Likely a scam" had become "may be" or "could be". Fixed, except three sentences I couldn't confirm.** Confirmed: the title in Gujarati, Malayalam, Punjabi, Tamil and Telugu, and the result line in Kannada, Malayalam, Tamil and Telugu. **Not confirmed: the first sentence of the result line in Bengali, Odia and Punjabi.** Bengali and Punjabi came back as the opposite ("slim", "very low"), and Odia came back garbled.
+- **d. "Never" had become "not". Fixed** in Tamil, Bengali and Odia. Each came back with "never".
+
+**My reading of the three:** all of them say the chance of fraud is very high, so I think the back-translation is wrong and not the lines. The Punjabi title says the same thing in nearly the same words and came back as "very high". But I'm a machine too, and the back-check didn't confirm them.
+
+**The owner's rule, as the Builder passed it on:** a line the back-check still finds weaker shows in English only, with no more spending. By that rule these three result lines go to English. **A free alternative, for the owner to decide:** start each of the three with a sentence that already passed on 25 December. Bengali and Punjabi have one in their old result line, and Odia has one in its title.
+
+**How far to trust this check:** not very far for a single sentence. To stay within ₹3 I sent only the new sentences, each on its own, and Sarvam guesses more without the text around it. The same Tamil sentence was sent twice, and came back once as "a very likely scam" and once as "there might be a scam". I count Tamil as confirmed because of the first, and because the words are the same.
+
+**Raw back-translations of every new sentence, 26 December** (23 sentences, ₹2.88 of the ₹3):
+
+| Language | English line it belongs to | New sentence | Came back as |
+| --- | --- | --- | --- |
+| Bengali | Likely a scam... | এটা জালিয়াতি হওয়ার সম্ভাবনা অনেক বেশি। | The chances that this will be a scam are slim. |
+| Bengali | Likely a scam... | শুধুমাত্র আপনার ব্যাঙ্কের অফিসিয়াল নম্বর বা শাখার মাধ্যমে যোগাযোগ করুন। | Only communicate with your bank via official channels like phone calls or in-branch banking. |
+| Bengali | Likely a scam... | এই বার্তার মাধ্যমে কখনও ব্যাঙ্কের সাথে যোগাযোগ করবেন না। | Never make contact with the bank through these messages. |
+| Gujarati | Stop. Likely a scam | આ એક છેતરપિંડી હોવાની શક્યતા વધુ છે | This is more likely to be a scam. |
+| Kannada | Likely a scam... | ಇದು ವಂಚನೆಯಾಗುವ ಸಾಧ್ಯತೆ ಬಹಳ ಹೆಚ್ಚು. | This is highly suspect. |
+| Malayalam | Stop. Likely a scam | നിർത്തൂ. | Stop it. |
+| Malayalam | Stop. Likely a scam | ഇത് ഒരു തട്ടിപ്പാകാനുള്ള സാധ്യത വളരെ കൂടുതലാണ് | This makes it very likely that the child is a con-twin. |
+| Malayalam | Likely a scam... | ഇതൊരു തട്ടിപ്പാകാനുള്ള സാധ്യത വളരെ കൂടുതലാണ്. | This is highly suspicious and a sign of a scam. |
+| Malayalam | Likely a scam... | നിങ്ങളുടെ ബാങ്കിനെ അതിന്റെ ഔദ്യോഗിക നമ്പറിലൂടെയോ ശാഖയിലൂടെയോ മാത്രം ബന്ധപ്പെടുക, ഈ സന്ദേശത്തിലൂടെ ഒരിക്കലും ബന്ധപ്പെടരുത്. | Only contact your bank through its official number or branch, never through these messages. |
+| Odia | Likely a scam... | ଏହା ଏକ ଠକେଇ ହେବାର ସମ୍ଭାବନା ବହୁତ ଅଧିକ। | That’s a big if for fraud. |
+| Odia | Likely a scam... | କେବଳ ଏହାର ଅଫିସିଆଲ୍ ନମ୍ବର କିମ୍ବା ଶାଖା ମାଧ୍ୟମରେ ହିଁ ଆପଣଙ୍କ ବ୍ୟାଙ୍କ ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ। | Only communicate with your bank through its official channels, like its website or physical branches. |
+| Odia | Likely a scam... | ଏହି ମେସେଜ୍ ମାଧ୍ୟମରେ କେବେବି ବ୍ୟାଙ୍କ ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ ନାହିଁ। | Never make contact with your bank via these messages. |
+| Punjabi | Stop. Likely a scam | ਇਸ ਗੱਲ ਦੀ ਸੰਭਾਵਨਾ ਬਹੁਤ ਜ਼ਿਆਦਾ ਹੈ ਕਿ ਇਹ ਇੱਕ ਧੋਖਾ ਹੈ | The chances of fraud are very high. |
+| Punjabi | Likely a scam... | ਇਸ ਗੱਲ ਦੀ ਸੰਭਾਵਨਾ ਬਹੁਤ ਜ਼ਿਆਦਾ ਹੈ ਕਿ ਇਹ ਧੋਖਾ ਹੈ। | The chances of this being a scam are very low. |
+| Punjabi | Likely a scam... | ਆਪਣੇ ਬੈਂਕ ਨਾਲ ਸਿਰਫ਼ ਇਸਦੇ ਅਧਿਕਾਰਤ ਨੰਬਰ ਜਾਂ ਸ਼ਾਖਾ ਰਾਹੀਂ ਹੀ ਸੰਪਰਕ ਕਰੋ, ਕਦੇ ਵੀ ਇਸ ਸੰਦੇਸ਼ ਰਾਹੀਂ ਨਹੀਂ। | Only communicate with your bank through its official number or branch, never through any other medium like this message. |
+| Tamil | Stop. Likely a scam | தயவுசெய்து நிறுத்துங்கள். | Please stop. |
+| Tamil | Stop. Likely a scam | இது ஒரு மோசடியாக இருக்க அதிக வாய்ப்புள்ளது | This is a very likely scam. |
+| Tamil | It asks for an OTP, PIN, password or card details... | உண்மையான வங்கி உங்களிடம் இந்த விவரங்களை ஒருபோதும் கேட்காது. | A legitimate bank will never ask you for this information. |
+| Tamil | Likely a scam... | இது ஒரு மோசடியாக இருக்க அதிக வாய்ப்புள்ளது. | This is a good indicator that there might be a scam. |
+| Tamil | Likely a scam... | உங்கள் வங்கியின் அதிகாரப்பூர்வ எண் அல்லது கிளை மூலம் மட்டுமே தொடர்பு கொள்ளுங்கள், இந்த செய்தி மூலம் ஒருபோதும் தொடர்பு கொள்ள வேண்டாம். | Only call your bank's official number or branch; never make a call using this method. |
+| Telugu | Stop. Likely a scam | దయచేసి ఆపండి. | Please stop. |
+| Telugu | Stop. Likely a scam | ఇది మోసం అయ్యే అవకాశం చాలా ఎక్కువ | This is a very big scam with high risk. |
+| Telugu | Likely a scam... | ఇది మోసపూరితమైనది అయ్యే అవకాశం చాలా ఉంది. | There is a good chance that this is a scam. |
 
 **Small, open:**
 
-- **g. Odd wording, by my reading:** "pushes you to contact" is a physical push in Bengali and Punjabi. "Utility bill" is "usage fee" in Tamil. The Odia lines switch between the polite and the familiar "you", and the Telugu title uses the familiar "Stop". Kannada says a signed copy "is needed", where the English says "may". Bengali spells "Nipta" in two ways on the first screen.
+- **g. Odd wording, by my reading:** "pushes you to contact" is a physical push in Bengali and Punjabi. "Utility bill" is "usage fee" in Tamil. The Odia lines switch between the polite and the familiar "you", Kannada says a signed copy "is needed", where the English says "may". Bengali spells "Nipta" in two ways on the first screen.
 
-**Raw back-translations that differ from the English** (Sarvam Translate, exactly as they came back):
+**Raw back-translations that differed from the English on 25 December, before the scam lines were redone** (Sarvam Translate, exactly as they came back):
 
 | English line | Language | Came back as |
 | --- | --- | --- |
@@ -218,10 +252,10 @@ By my reading, the "only" missing in Bengali, Gujarati and Odia is in the lines 
 
 **Checked and fine:**
 
-- **The guard:** all 1,437 translated lines keep their placeholders, numbers, ₹ amounts and web addresses. I damaged lines in about 14,000 ways, and every damaged or missing line showed in English instead. That was at `8895a10`; a and b have since taken out three more, so 1,434 are left. The guard can't notice a changed meaning, such as a and b.
+- **The guard:** all 1,437 translated lines keep their placeholders, numbers, ₹ amounts and web addresses. I damaged lines in about 14,000 ways, and every damaged or missing line showed in English instead. That was at `8895a10`; a and b have since taken out three more, so 1,434 are left. The 14 redone lines pass the guard too. The guard can't notice a changed meaning, such as a and b.
 - **English underneath:** the scam title, all nine reasons, "Don't click...", the 1930 line, all three results, the last date, "no deadline", "the last date has passed" and the task list.
 - **The machine-translated note** shows in the new language and in English on every screen, except the letter and the practice. Those show "This part is only in English and Hindi" in both.
-- **Script and layout:** 32 screens in each of nine languages, at 375 and 320 pixels wide. Every letter has a real shape, with no empty boxes, and no button text overflows. I planted nine faults to test this check, and it caught all nine.
+- **Script and layout:** 32 screens in each of nine languages, at 375 and 320 pixels wide. Every letter has a real shape, with no empty boxes, and no button text overflows. I planted nine faults to test this check, and it caught all nine. Repeated at `b83deac`: 288 screens at each width, nothing found.
 - **Unchanged:** 30 of 30 letters, 15 of 15 held-out messages, the clerk's voice, and the code for scam rules, reading letters, the steps, the letter to the bank and the practice.
 
 **Not checked:** a real phone (this was Chrome on a Mac, which has its own fonts, so please open Odia, Malayalam and Punjabi on an iPhone and an Android phone), and how the nine saved recordings sound.
