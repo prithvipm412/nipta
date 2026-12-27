@@ -32,7 +32,7 @@ App use: case "no change". Steps: pick a channel from the letter, or a signed le
 
 The customer self-declares the new address through the same channels. The bank then confirms it by positive confirmation within two months (for example, an address verification letter). If its own KYC policy says so, the bank may also ask for a copy of a document that proves the new address (para 42(3)(iii)). The exception in R3 applies here too.
 
-App use: case "address only". Draft the self-declaration with the new address. Tell the user the bank may send a letter to the new address to confirm.
+App use: case "address only". Draft the self-declaration with the new address. Tell the user that the bank may also ask for proof of the new address ("may", never "must": it depends on the bank's own policy), and that it may send a letter to the new address to confirm.
 
 ## R5. Other details changed: fresh documents (para 23)
 

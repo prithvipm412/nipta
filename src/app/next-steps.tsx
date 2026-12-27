@@ -6,7 +6,7 @@ import type { Facts, Language } from "@/lib/facts";
 import { isTranslated, type AppLanguage } from "@/lib/languages";
 import { needsCase, PLAN_CASES, planFor, type Line, type PlanCase } from "@/lib/rules";
 import { draftKind, type DraftDetails } from "@/lib/draft";
-import { lineIn, textIn, translate } from "@/lib/translate";
+import { langOf, lineIn, textIn, translate } from "@/lib/translate";
 import { DraftLetter } from "./draft-letter";
 import { DueDate } from "./due-date";
 import { InEnglish } from "./in-english";
@@ -209,7 +209,12 @@ export function NextSteps({
     );
   } else {
     const plan = planFor(facts, planCase);
-    const list = (lines: Line[]) => lines.map((line) => <li key={line.en}>{lineIn(line, language)}</li>);
+    const list = (lines: Line[]) =>
+      lines.map((line) => (
+        <li key={line.en} lang={langOf(line.en, language)}>
+          {lineIn(line, language)}
+        </li>
+      ));
     body = plan && (
       <>
         {title(t.planTitle)}

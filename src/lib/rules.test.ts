@@ -39,6 +39,21 @@ it("never promises that the bank can't ask for documents, because with expired o
   );
   expect(readFileSync("docs/hindi-review.md", "utf8")).toContain(`| E6 | ${en} | ${hi} |`);
 });
+it("says that the bank may ask for proof of a new address, and never that it must (para 42(3)(iii))", () => {
+  // The owner's words of 27 December, as they stand in the review file: after the declaration, before the bank confirms the address.
+  const [en, hi] = ["The bank may also ask for proof of the new address.", "बैंक नए पते का प्रमाण भी माँग सकता है।"];
+  for (const [name, { steps, documents }] of all) {
+    const at = steps.findIndex((step) => step.en === en);
+    expect(at, name).toBe(name.endsWith("address_only") ? 2 : -1);
+    if (at < 0) continue;
+    expect(steps[at]).toEqual({ rule: "R4", en, hi });
+    expect(steps[at - 1].en).toBe("Give a self-declaration with your new address.");
+    expect(steps[at + 1].en).toMatch(/^The bank will then confirm the new address\./);
+    // It isn't something the user must bring.
+    expect(documents).toEqual([]);
+  }
+  expect(readFileSync("docs/hindi-review.md", "utf8")).toContain(`| ${en} | ${hi} |`);
+});
 it("asks for no documents when nothing changed", () => {
   expect(planFor({ docType: "rekyc_advance_notice", isJoint: false }, "no_change")?.documents).toEqual([]);
 });

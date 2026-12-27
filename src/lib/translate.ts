@@ -36,6 +36,9 @@ export const translate = (english: string, language: AppLanguage): string => (is
 /** A line the app has in English and Hindi, in any of its languages. */
 export const lineIn = (line: Record<Language, string>, language: AppLanguage): string => (isTranslated(language) ? translate(line.en, language) : line[language]);
 
+/** The `lang` mark for a line that stays in English on a page in one of the nine languages. Without it, a screen reader would read the English in that language's voice. */
+export const langOf = (english: string, language: AppLanguage) => (isTranslated(language) && !translation(english, language) ? "en" : undefined);
+
 type Texts = { [name: string]: string | Texts };
 const each = (texts: Texts, change: (line: string) => string): Texts =>
   Object.fromEntries(Object.entries(texts).map(([name, text]) => [name, typeof text === "string" ? change(text) : each(text, change)]));

@@ -87,6 +87,7 @@ const PLANS: Record<PlanCase | "pan_missing" | "deemed_ovd_followup" | "minor_to
         hi: "तय करें कि बैंक को कैसे बताना है: रजिस्टर्ड मोबाइल नंबर या ईमेल, ATM, इंटरनेट या मोबाइल बैंकिंग, या शाखा में हस्ताक्षर किया हुआ पत्र। आपका बैंक इनमें से क्या मानता है, यह पत्र में देखें।",
       },
       { rule: "R4", en: "Give a self-declaration with your new address.", hi: "अपने नए पते के साथ स्व-घोषणा दें।" },
+      { rule: "R4", en: "The bank may also ask for proof of the new address.", hi: "बैंक नए पते का प्रमाण भी माँग सकता है।" },
       ADDRESS_CHECK,
     ],
     documents: [],

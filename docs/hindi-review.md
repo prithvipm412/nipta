@@ -4,7 +4,7 @@ For a fluent Hindi reader. Please check that each line means the same as the Eng
 
 **Reviewed by the owner on 25 December 2026.** Every correction is in the app, and those rows say "Corrected". A row without a note had no correction. Part 8 was added later and was approved the same day. Part 9 was approved the same day too, and so was Part 10, with three corrections (T4, T33 and T41). Part 11, the first screens and the scam warning, was added and approved on 26 December, with one correction (S29).
 
-Part 12, about complaining if the bank doesn't reply, was approved the same day, with one change (U3). So was the new wording of E6.
+Part 12, about complaining if the bank doesn't reply, was approved the same day, with one change (U3). So was the new wording of E6. E41, the step about proof of a new address, was approved on 27 December.
 
 Everything here is in use. KYC, PAN, ID, RBI, SMS, OTP, PIN, UPI, ATM, JPG and PNG stay in English letters on purpose.
 
@@ -108,6 +108,7 @@ How it reads as a whole, for a reminder on a joint account:
 | E5 | Choose how to tell the bank: your registered mobile number or email, an ATM, internet or mobile banking, or a signed letter at a branch. Check your letter to see which of these your bank accepts. | तय करें कि बैंक को कैसे बताना है: रजिस्टर्ड मोबाइल नंबर या ईमेल, ATM, इंटरनेट या मोबाइल बैंकिंग, या शाखा में हस्ताक्षर किया हुआ पत्र। आपका बैंक इनमें से क्या मानता है, यह पत्र में देखें। |  |
 | E6 | Give a self-declaration that your KYC details have not changed. That is usually enough. The bank may still ask for new documents, for example if the ones it has have expired. Take your ID and address proof with you, just in case. | स्व-घोषणा दें कि आपकी KYC जानकारी नहीं बदली है। आमतौर पर इतना काफ़ी होता है। फिर भी बैंक नए दस्तावेज़ माँग सकता है, जैसे अगर उसके पास मौजूद दस्तावेज़ों की वैधता ख़त्म हो गई हो। एहतियात के लिए अपना पहचान पत्र और पते का प्रमाण साथ ले जाएँ। | The owner's wording, 26 December |
 | E7 | Give a self-declaration with your new address. | अपने नए पते के साथ स्व-घोषणा दें। |  |
+| E41 | The bank may also ask for proof of the new address. | बैंक नए पते का प्रमाण भी माँग सकता है। | Added on 27 December. Approved |
 | E8 | The bank will then confirm the new address. It may send a letter there, so watch for it. | इसके बाद बैंक नए पते की पुष्टि करेगा। बैंक वहाँ पत्र भेज सकता है, इसलिए ध्यान रखें। |  |
 | E9 | Collect the documents below. | नीचे दिए गए दस्तावेज़ इकट्ठा करें। |  |
 | E10 | Take them to your branch and say what has changed. The bank may ask for something more. | इन्हें अपनी शाखा में ले जाएँ और बताएँ कि क्या बदला है। बैंक कुछ और भी माँग सकता है। |  |

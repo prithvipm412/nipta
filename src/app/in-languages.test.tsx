@@ -6,11 +6,12 @@ import { scamReasons } from "../../scripts/english-lines";
 import { formatDate, todayInIndia } from "../lib/dates";
 import { KYC_TYPES, type KycType } from "../lib/doc-types";
 import { lostFact } from "../lib/keeps-facts";
-import { APP_LANGUAGES, TRANSLATED, TRANSLATED_LANGUAGES } from "../lib/languages";
+import { APP_LANGUAGES, isTranslated, TRANSLATED, TRANSLATED_LANGUAGES } from "../lib/languages";
 import { PHOTO_REFUSALS, READ_PROBLEMS } from "../lib/read-messages";
 import type { Task } from "../lib/tasks";
 import { DueDate } from "./due-date";
 import { LanguagePicker, MACHINE_NOTE } from "./language-picker";
+import { NextSteps, NO_PROGRESS } from "./next-steps";
 import { OFFICIAL_NUMBER, SCAM_RESULT, ScamResultNote } from "./scam-result";
 import { askIn, messageIn, reasonIn, SCREENS, screensIn } from "./screen-text";
 import { TaskList } from "./tasks";
@@ -66,6 +67,29 @@ it.each(["en", "hi"] as const)("%s has no such note, and no doubled deadline", (
   expect(shown(<LanguagePicker language={language} onLanguage={nothing} />)).not.toContain(MACHINE_NOTE);
   const text = shown(<DueDate deadline="2099-01-31" language={language} />);
   expect(text.match(/31/g)).toHaveLength(1);
+});
+
+// In the nine other languages this one step is in English (owner's choice, 27 December), and is marked as English for screen readers.
+it.each(APP_LANGUAGES)("the steps for a new address say that the bank may ask for proof of it (%s)", (language) => {
+  const html = renderToStaticMarkup(
+    <NextSteps
+      facts={{ sender: "Asha Bank", docType: "rekyc_reminder", deadline: null, consequence: null, isJoint: false }}
+      names={[]}
+      explanationId={null}
+      screen="plan"
+      progress={{ ...NO_PROGRESS, language, planCase: "address_only" }}
+      isTask={false}
+      onOpen={nothing}
+      onBack={nothing}
+      onProgress={nothing}
+      onTask={nothing}
+      onStartAgain={nothing}
+    />,
+  );
+  const steps = [...html.split("<ol")[1].split("</ol>")[0].matchAll(/<li( lang="en")?>(.*?)<\/li>/g)].map(([, marked, words]) => ({ marked: Boolean(marked), words }));
+  expect(steps).toHaveLength(4);
+  expect(steps[2].words).toBe(language === "hi" ? "बैंक नए पते का प्रमाण भी माँग सकता है।" : "The bank may also ask for proof of the new address.");
+  expect(steps.map(({ marked }) => marked)).toEqual([false, false, isTranslated(language), false]);
 });
 
 type Texts = { [name: string]: string | Texts };

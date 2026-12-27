@@ -2,10 +2,10 @@
 
 import { useState, type ReactNode } from "react";
 import { daysBetween, formatDate, todayInIndia } from "@/lib/dates";
-import { isTranslated, type AppLanguage } from "@/lib/languages";
+import type { AppLanguage } from "@/lib/languages";
 import { NO_REPLY } from "@/lib/rules";
 import { followUp, inOrder, STATUSES, taskName, type Status, type Task } from "@/lib/tasks";
-import { lineIn, textIn } from "@/lib/translate";
+import { langOf, lineIn, textIn } from "@/lib/translate";
 import { CalendarLink } from "./calendar-link";
 import { DueDate } from "./due-date";
 import { InEnglish } from "./in-english";
@@ -96,10 +96,10 @@ export function TaskList({ tasks, language, onOpen }: { tasks: Task[]; language:
   );
 }
 
-/** What to do if the bank doesn't answer (R12). A line that stays in English says so, or a screen reader would read it in the voice of another language. */
+/** What to do if the bank doesn't answer (R12). */
 function NoReply({ language }: { language: AppLanguage }) {
   const t = textIn(NO_REPLY, language);
-  const lang = (name: keyof typeof t) => (isTranslated(language) && t[name] === NO_REPLY.en[name] ? "en" : undefined);
+  const lang = (name: keyof typeof t) => langOf(NO_REPLY.en[name], language);
   return (
     <section className={`${card} space-y-2 text-lg`}>
       <h3 lang={lang("title")} className="font-bold">

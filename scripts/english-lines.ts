@@ -77,6 +77,8 @@ export const LEFT_IN_ENGLISH: string[] = [
   "NREGA job card signed by a State Government officer",
   "National Population Register letter with your name and address",
   "The bank must give you a notice and a fair chance to explain before it temporarily stops your account. Don't wait for that. If something is stopping you, tell your branch now.",
+  // Added on 27 December, when the money for translating was used up (owner's choice).
+  "The bank may also ask for proof of the new address.",
 ];
 
 const WHAT_ELSE = "Ask your branch what else they need, and by when. If the last date is different now, change it here.";
