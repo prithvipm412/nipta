@@ -3,9 +3,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { KYC_TYPES, type KycType } from "../lib/doc-types";
 import { lostFact } from "../lib/keeps-facts";
-import { APP_LANGUAGES } from "../lib/languages";
+import { APP_LANGUAGES, isTranslated } from "../lib/languages";
 import { needsCase, NO_REPLY, PLAN_CASES } from "../lib/rules";
 import { STATUSES, type Task } from "../lib/tasks";
+import { textIn } from "../lib/translate";
 import { TaskScreen } from "./tasks";
 
 /** The owner's words of 26 December, after RBI's own pages were checked. A wrong number of days here could cost somebody their complaint. */
@@ -45,10 +46,11 @@ describe("if the bank doesn't reply", () => {
     }
   });
 
-  it.each(APP_LANGUAGES)("it is complete in every language, and says when it is in English (%s)", (language) => {
-    const shown = language === "hi" ? "hi" : "en";
-    for (const line of Object.values(NO_REPLY[shown])) expect(block({ language })).toContain(line);
-    expect(block({ language })).toMatch(new RegExp(`^<section[^>]* lang="${shown}"`));
+  it.each(APP_LANGUAGES)("it is complete in every language, with every number and the web address (%s)", (language) => {
+    for (const [name, line] of Object.entries(textIn(NO_REPLY, language))) {
+      expect(block({ language })).toContain(line);
+      if (isTranslated(language)) expect(lostFact(NO_REPLY.en[name as keyof typeof NO_REPLY.en], line, language), line).toBeNull();
+    }
   });
 
   it("the Hindi is the one the owner approved in Part 12, and keeps every number and the web address", () => {

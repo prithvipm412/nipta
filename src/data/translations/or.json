@@ -157,6 +157,12 @@
   "Delete it from this phone?": "ଏହାକୁ ଏହି ଫୋନରୁ ଡିଲିଟ୍ କରିବ?",
   "Yes, delete": "ହଁ, ଡିଲିଟ୍ କର",
   "No, keep it": "ନା, ରଖ",
+  "No reply, or not satisfied?": "କୌଣସି ଉତ୍ତର ନାହିଁ, କିମ୍ବା ସନ୍ତୁଷ୍ଟ ନୁହଁନ୍ତି?",
+  "Complain to your bank first. Keep the complaint number, the date and a copy.": "ପ୍ରଥମେ ଆପଣଙ୍କ ବ୍ୟାଙ୍କରେ ଅଭିଯୋଗ କରନ୍ତୁ। ଅଭିଯୋଗ ନମ୍ବର, ତାରିଖ ଏବଂ ଏକ କପି ରଖନ୍ତୁ।",
+  "If the bank doesn't reply to your complaint within 30 days, or you aren't satisfied with its reply, you can complain to RBI for free at cms.rbi.org.in. Some kinds of complaint have a longer wait.": "ଯଦି ବ୍ୟାଙ୍କ 30 ଦିନ ମଧ୍ୟରେ ଆପଣଙ୍କ ଅଭିଯୋଗର ଉତ୍ତର ନଦିଏ, କିମ୍ବା ଆପଣ ଏହାର ଉତ୍ତରରେ ସନ୍ତୁଷ୍ଟ ନୁହଁନ୍ତି, ତେବେ ଆପଣ ମାଗଣାରେ cms.rbi.org.in ରେ RBI କୁ ଅଭିଯୋଗ କରିପାରିବେ। କେତେକ ପ୍ରକାର ଅଭିଯୋଗ ପାଇଁ, ଅପେକ୍ଷା ସମୟ ଅଧିକ ହୋଇଥାଏ।",
+  "Complain to RBI within 90 days after that wait ends, or after the bank's last message, whichever is later.": "ସେହି ଅପେକ୍ଷା ସମୟ ଶେଷ ହେବାର 90 ଦିନ ମଧ୍ୟରେ, କିମ୍ବା ବ୍ୟାଙ୍କର ଶେଷ ବାର୍ତ୍ତା ପରେ, ଯାହା ବିଳମ୍ବ ହୁଏ, RBI କୁ ଅଭିଯୋଗ କରନ୍ତୁ। ଏହି ଦୁଇଟି ତାରିଖ ମଧ୍ୟରୁ ଯେଉଁ ତାରିଖଟି ପରବର୍ତ୍ତୀ, ସେହି ତାରିଖରୁ ଏହି ଦିନଗୁଡ଼ିକୁ ଗଣନା କରନ୍ତୁ।",
+  "Keep to the last date in the bank's letter, even if you complain.": "ଯଦି ଆପଣ ଅଭିଯୋଗ କରନ୍ତି, ତଥାପି ବ୍ୟାଙ୍କର ଚିଠିରେ ଥିବା ଶେଷ ତାରିଖ ସୁଦ୍ଧା KYC କାର୍ଯ୍ୟ କରନ୍ତୁ।",
+  "Based on RBI's Integrated Ombudsman Scheme, 2026.": "RBI ର ସମନ୍ୱିତ ଓମ୍ବୁଡ୍ସମ୍ୟାନ୍ ଯୋଜନା, 2026 ଉପରେ ଆଧାରିତ।",
   "Add to my calendar": "ମୋ କ୍ୟାଲେଣ୍ଡରରେ ଯୋଡନ୍ତୁ",
   "Last date for KYC: {bank}": "KYC ପାଇଁ ଶେଷ ତାରିଖ: {bank}"
 }

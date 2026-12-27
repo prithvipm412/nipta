@@ -12,6 +12,7 @@ import type { SavedLines } from "../src/lib/translate";
 import { MACHINE_NOTE } from "../src/app/language-picker";
 import { SCAM_RESULT } from "../src/app/scam-result";
 import { SCREENS } from "../src/app/screen-text";
+import { NO_REPLY } from "../src/lib/rules";
 import { englishLines, LEFT_IN_ENGLISH, PUT_TOGETHER, TURNED_DOWN } from "./english-lines";
 
 const UNCHANGED = "Give a self-declaration that your KYC details have not changed.";
@@ -19,10 +20,15 @@ const ENOUGH = "That is usually enough.";
 const MAY_ASK = "The bank may still ask for new documents, for example if the ones it has have expired.";
 const TAKE_ID = "Take your ID and address proof with you, just in case.";
 const FINAL_WORD = "The bank's own letter and branch have the final word.";
+const BANK_FIRST = "Complain to your bank first.";
+const THEN_RBI = "If the bank doesn't reply to your complaint within 30 days, or you aren't satisfied with its reply, you can complain to RBI for free at cms.rbi.org.in.";
+const LONGER = "Some kinds of complaint have a longer wait.";
 
 /** Lines that mean the same to the reader share one translation, so it's paid for once. A line can also be put together from two. */
 const PIECES: Record<string, string[]> = {
   "Do this by": ["Last date"],
+  [NO_REPLY.en.bankFirst]: [BANK_FIRST, "Keep the complaint number, the date and a copy."],
+  [NO_REPLY.en.thenRbi]: [THEN_RBI, LONGER],
   [`${UNCHANGED} ${ENOUGH} ${MAY_ASK} ${TAKE_ID}`]: [UNCHANGED, ENOUGH, MAY_ASK, TAKE_ID],
   "One ID from the list below": ["Any one of these IDs"],
   Deadline: ["Last date"],
@@ -56,6 +62,10 @@ const CLEARER: Record<string, string> = {
   [SCREENS.en.photoNote]: "When you add a photo, it goes to Sarvam's document reader, which may keep it for up to 45 days. Nipta's website doesn't keep a copy.",
   "Nipta explains letters. It is not legal or financial advice.": "The Nipta app explains the letters that banks send. It is not legal or financial advice.",
   [FINAL_WORD]: "What the bank's own letter and your branch say is final.",
+  [THEN_RBI]: "If the bank doesn't reply to your complaint within 30 days, or you aren't satisfied with its reply, you can complain to RBI for free at {X}.",
+  [LONGER]: "For some kinds of complaint, the waiting period is longer.",
+  [NO_REPLY.en.timeLimit]: "Complain to RBI within 90 days after that waiting period ends, or after the bank's last message, whichever is later.",
+  [NO_REPLY.en.lastDate]: "Even if you complain, do the KYC work by the last date in the bank's letter.",
   [ENOUGH]: "This is usually enough.",
   [MAY_ASK]: "The bank may still ask for new documents, for example if the documents you gave earlier have expired.",
   [TAKE_ID]: "Please take your ID and address proof with you as a precaution.",
@@ -108,6 +118,12 @@ const VERY_HIGH = "The chance that this is a fraud is very high.";
 const OFFICIAL = "Contact your bank only through its official number or branch, never through this message.";
 /** These lost the "for example", so it sounded as if the bank asks only when a document has expired. In two sentences it stays. */
 const FOR_EXAMPLE = "The bank may still ask for new documents. For example, the documents you gave earlier may have expired.";
+/** Malayalam took {X} for a phone number. */
+const ON_WEBSITE = "If the bank doesn't reply to your complaint within 30 days, or you aren't satisfied with its reply, you can complain to RBI for free on the website {X}.";
+/** Tamil tied the 90 days only to the end of the wait. In this order, four other languages had them count from the later of the two. */
+const LATER_FIRST = "After that waiting period ends, or after the bank's last message, whichever is later, complain to RBI within 90 days.";
+/** The same for Malayalam, in fewer letters, because only 26 paise were left. */
+const LATER_FIRST_SHORT = "After that wait ends, or after the bank's last message, whichever is later, complain to RBI within 90 days.";
 const REWORDED: Partial<Record<Translated, Record<string, string>>> = {
   gu: { [SCREENS.en.scam]: `Stop. ${HIGH}` },
   kn: {
@@ -118,6 +134,8 @@ const REWORDED: Partial<Record<Translated, Record<string, string>>> = {
   },
   ml: {
     [MAY_ASK]: FOR_EXAMPLE,
+    [THEN_RBI]: ON_WEBSITE,
+    [NO_REPLY.en.timeLimit]: LATER_FIRST_SHORT,
     [SCREENS.en.scam]: `Stop. ${VERY_HIGH}`,
     [LIKELY]: `${VERY_HIGH} ${OFFICIAL}`,
     [MACHINE_NOTE]: CHECKED_BY_NOBODY,
@@ -136,30 +154,39 @@ const REWORDED: Partial<Record<Translated, Record<string, string>>> = {
     [SCREENS.en.report]: "Report it at {X} or call 1930.",
   },
   // "Stop" alone came back as an order to a child.
-  ta: { [SCREENS.en.scam]: `Please stop. ${HIGH}`, [LIKELY]: `${HIGH} ${OFFICIAL}`, [MAY_ASK]: FOR_EXAMPLE },
+  ta: { [SCREENS.en.scam]: `Please stop. ${HIGH}`, [LIKELY]: `${HIGH} ${OFFICIAL}`, [MAY_ASK]: FOR_EXAMPLE, [NO_REPLY.en.timeLimit]: LATER_FIRST },
   // "As a precaution" came back as "carefully", which is still right to do. "In case the bank asks for them" came back as "if the bank asks", so it isn't used.
   te: { [SCREENS.en.scam]: `Please stop. ${HIGH}`, [LIKELY]: `${HIGH} ${OFFICIAL}` },
 };
 
 /** Tamil kept the "never" only in a sentence of its own. */
 const REAL_BANK = "A real bank will never ask you for these details.";
+/** These tied the 90 days only to the end of the wait, or lost "whichever is later". This says it once more, on its own. It has no number, so the check for lost numbers still works. */
+const FROM_THE_LATER = [NO_REPLY.en.timeLimit, "Count these days from the later of the two dates."];
 const PIECES_IN: Partial<Record<Translated, Record<string, string[]>>> = {
+  bn: { [NO_REPLY.en.timeLimit]: FROM_THE_LATER },
+  mr: { [NO_REPLY.en.timeLimit]: FROM_THE_LATER },
+  or: { [NO_REPLY.en.timeLimit]: FROM_THE_LATER },
   ta: {
     "It asks for an OTP, PIN, password or card details. A real bank never does.": ["It asks for an OTP, PIN, password or card details.", REAL_BANK],
     "It asks for your net banking or ATM login details. A real bank never does.": ["It asks for your net banking or ATM login details.", REAL_BANK],
   },
 };
 
-/** The words for {bank} and the like would be translated too, so they are sent as {X}. {n} and {deadline} come back whole. */
+/** The words for {bank} and the like would be translated too, so they are sent as {X}, and so is a web address that could be spelled in other letters. {n} and {deadline} come back whole. */
 const STAND_IN = "{X}";
-const NAMED = /\{(?!n\}|deadline\})[^{}]*\}|\bcybercrime\.gov\.in\b/;
+const NAMED = /\{(?!n\}|deadline\})[^{}]*\}|\b(?:cybercrime\.gov|cms\.rbi\.org)\.in\b/;
 const sent = (piece: string, language: Translated) =>
   REWORDED[language]?.[piece] ?? (CLEARER[piece] ?? piece).replace(/\{(?!n\}|deadline\})[^{}]*\}/, STAND_IN);
 
-/** Puts the name back. Tidies only punctuation: a "|" for a "।", spaces inside quotation marks, and a full stop on a label that has none. */
+/**
+ * Puts the names back. Tamil spelled RBI as a word that means nothing, so there it gets the name that the other Tamil lines have, "Reserve Bank".
+ * Tidies only punctuation: a "|" for a "।", spaces inside quotation marks, and a full stop on a label that has none.
+ */
 function received(piece: string, translated: string): string {
   const tidy = translated
     .trim()
+    .replaceAll("ரிபி", "ரிசர்வ் வங்கி")
     .replace(/\s*\|/g, "।")
     .replace(/["“]\s*\{X\}\s*["”]/, `“${STAND_IN}”`);
   return (/[.!?…:]$/.test(piece) ? tidy : tidy.replace(/[.।]$/, "")).replace(STAND_IN, NAMED.exec(piece)?.[0] ?? STAND_IN);

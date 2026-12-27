@@ -81,13 +81,15 @@ This is async (job → poll → results), not a single request — the server ro
 **How Nipta uses it**
 - `scripts/translate.ts` sent the app's fixed English lines once, during the build. The answers are saved in `src/data/translations/`. Nothing is translated live, and `translateLine` in `src/lib/sarvam.ts` refuses on the website.
 - `src/lib/keeps-facts.ts` checks every line when it is saved and again when it is shown. If a placeholder, number, date, ₹ amount or web address differs from the English, the English line is shown.
-- Cost: about ₹155 with GST, by our own log. ₹148.91 on 25 December (₹145.65 for translating and trials, ₹3.26 for reading the sample letter aloud in nine languages), and ₹6.02 on 26 December to make the weaker scam warnings as strong as the English. The owner's cap is ₹157, and no more is to be spent on those warnings. Another ₹4.93 went on the new "Nothing has changed" step on 26 December, out of ₹5 the owner allowed for it. The lines about complaining to RBI would cost ₹11, so they stay in English.
+- Cost: about ₹155 with GST, by our own log. ₹148.91 on 25 December (₹145.65 for translating and trials, ₹3.26 for reading the sample letter aloud in nine languages), and ₹6.02 on 26 December to make the weaker scam warnings as strong as the English. The owner's cap is ₹157, and no more is to be spent on those warnings. Another ₹4.93 went on the new "Nothing has changed" step on 26 December, out of ₹5 the owner allowed for it. The lines about complaining to RBI took another ₹12.99, out of ₹13.
 
 **Seen in our own calls**
 - `sarvam-translate:v1` takes up to 2,000 characters a request, and the account 60 requests a minute. Odia is `od-IN`, though its usual code is `or`.
 - Several lines joined with a line break came back line for line.
 - A placeholder that is a word gets translated: `{bank}` came back in Tamil letters. We send `{X}` and put the name back. `{n}` and `{deadline}` came back unchanged.
 - A small word can go missing. "For example, if …" came back as just "if …" in Kannada, Malayalam and Tamil, until it began a sentence of its own. "In case the bank asks" came back as "if the bank asks" in Telugu.
+- "Within 90 days after A, or after B, whichever is later" came back with the 90 days tied only to A in five languages. "After A, or after B, whichever is later, … within 90 days" came back right.
+- Tamil spelled "RBI" as a word that means nothing, and Malayalam took `{X}` for a phone number until we wrote "on the website {X}".
 - A warning can lose its strength. "Likely" and "probably" came back as "may be" in six languages, and "never" as "not" in three. "The chance that this is a fraud is very high", and a "never" in a sentence of its own, kept it.
 - Translating a line back is a noisy check. Three lines that read right came back as the opposite ("the chances are slim"), so in Bengali, Odia and Punjabi the "likely a scam" line is put together from other sentences that each came back right.
 - Short labels are often misread ("From" came back as "from here"), and so are words with two meanings ("letter" became a letter of the alphabet). Send a full, plain sentence instead, and read every answer.

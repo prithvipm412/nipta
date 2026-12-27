@@ -96,11 +96,11 @@ export function TaskList({ tasks, language, onOpen }: { tasks: Task[]; language:
   );
 }
 
-/** What to do if the bank doesn't answer (R12). A screen reader is told when it is in English on a page in another language. */
+/** What to do if the bank doesn't answer (R12). */
 function NoReply({ language }: { language: AppLanguage }) {
   const t = textIn(NO_REPLY, language);
   return (
-    <section className={`${card} space-y-2 text-lg`} lang={t.title === NO_REPLY.en.title ? "en" : language}>
+    <section className={`${card} space-y-2 text-lg`}>
       <h3 className="font-bold">{t.title}</h3>
       {[t.bankFirst, t.thenRbi, t.timeLimit, t.lastDate].map((line) => (
         <p key={line}>{line}</p>

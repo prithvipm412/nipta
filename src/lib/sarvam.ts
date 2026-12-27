@@ -27,8 +27,8 @@ const LATEST_SPEECH_LIMIT = 500;
 const LATEST_SPEECH_PART = 170;
 
 const TRANSLATE_PRICE = (2 / 1000) * GST;
-/** The most that translating the app's own text may cost, in rupees: the ₹151.67 spent until 26 December, and the owner's ₹5 for the lines that changed that day. */
-const TRANSLATE_LIMIT = 156.67;
+/** The most that translating the app's own text may cost, in rupees: the ₹156.60 spent until 26 December, and the owner's ₹13 for the lines about complaining if the bank doesn't reply. */
+const TRANSLATE_LIMIT = 169.6;
 
 const root = /*turbopackIgnore: true*/ process.cwd();
 const SPEND_FILE = path.join(root, "logs/spend.csv");

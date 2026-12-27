@@ -53,7 +53,7 @@ export function englishLines(): Record<string, string[]> {
 }
 
 /**
- * Translating every line would cost ₹201, and the owner's limit is ₹157. These stay in English: messages that hardly anyone sees, and the long
+ * Translating every line would have cost ₹201, and the owner's limit for that was ₹157. These stay in English: messages that hardly anyone sees, and the long
  * privacy details, where a wrong translation would be a false promise.
  */
 export const LEFT_IN_ENGLISH: string[] = [
@@ -77,8 +77,6 @@ export const LEFT_IN_ENGLISH: string[] = [
   "NREGA job card signed by a State Government officer",
   "National Population Register letter with your name and address",
   "The bank must give you a notice and a fair chance to explain before it temporarily stops your account. Don't wait for that. If something is stopping you, tell your branch now.",
-  // They would cost ₹11, and the owner's cap for the lines of 26 December is ₹5.
-  ...Object.values(NO_REPLY.en),
 ];
 
 const WHAT_ELSE = "Ask your branch what else they need, and by when. If the last date is different now, change it here.";
