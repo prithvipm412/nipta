@@ -1,6 +1,6 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `84ce8d8`, which is on `main`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `285610d`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
 
@@ -312,7 +312,17 @@ Reviewed at `794a6f9`. Nipta opens in the language picked last time. The choice 
 
 **Not checked:** a real phone. Private browsing may forget the language, which is expected.
 
-### 16. "Nothing has changed": the app promises too much (open, needs the owner)
+### 16. "Nothing has changed": the app promised too much (fixed)
+
+**Fixed in `87ad5c8` with the owner's wording of 26 December, and checked.** On 27 December the owner chose the final Hindi for two words of it, "मौजूद … वैधता". `tests/eval/plan-lines.test.ts` holds that text, and it is in the app since `285610d`.
+
+**What I checked:** the old promise is gone in all 11 languages, on the steps and on the task screen. R3 in the rules file now has the exception. It also marks "Take your ID and address proof with you" as Nipta's own tip, not an RBI rule.
+
+**The nine translations:** I had the riskiest part ("The bank may still ask for new documents, for example if…") translated back in Telugu, Odia, Bengali, Punjabi, Tamil, Kannada and Malayalam. All seven kept "may" and the example. In Telugu I also sent the last sentence: the advice came back right, but without "just in case". **Not sent back:** Marathi and Gujarati, and the short sentence "This is usually enough" in every language. I read those myself and saw no problem, but I'm not a native reader. This cost ₹1.96 of the owner's ₹2.
+
+**New lasting test:** `tests/eval/plan-lines.test.ts` holds the owner's words, and fails if the old promise comes back.
+
+What was wrong:
 
 **This is an older line, not part of `84ce8d8`. I missed it in my earlier reviews.**
 
@@ -337,12 +347,14 @@ Reviewed at `84ce8d8`.
 
 **Small points:**
 
-- **a. R11's source link is dead.** `FAQView.aspx?Id=173` now says "No records found". RBI's [PDF of 9 June 2025](https://www.rbi.org.in/commonman/Upload/English/FAQs/PDFs/KYC09062025.pdf) still has question 12, and it says what R11 says. It was written for the older KYC Directions.
-- **b. When the 30 days start** (for the owner, optional). They run from the day the bank gets the **complaint**, not the KYC papers. The lines come right after "I gave it to the bank", so a quick reader could count from the wrong day. "If the bank doesn't reply **to your complaint** within 30 days" would rule that out.
+- **a. R11's source link was dead. Fixed in `33ebc22`, and the new sources are right.** `FAQView.aspx?Id=173` now says "No records found". RBI's [PDF of 9 June 2025](https://www.rbi.org.in/commonman/Upload/English/FAQs/PDFs/KYC09062025.pdf) still has question 12, and it says what R11 says. It was written for the older KYC Directions.
+- **b. When the 30 days start. Fixed in `87ad5c8`, in English and Hindi, with the owner's change.** They run from the day the bank gets the **complaint**, not the KYC papers. The lines come right after "I gave it to the bank", so a quick reader could count from the wrong day. "If the bank doesn't reply **to your complaint** within 30 days" would rule that out.
 
-**The Hindi in Part 12:** I found no line that is stronger or weaker than the English. The numbers, the address, "free" and "whichever is later" are all there, and the scheme's name is the one RBI uses. U3 has the same gap as b. I'm not a native reader, so the owner decides.
+**The Hindi in Part 12:** I found no line that is stronger or weaker than the English. The numbers, the address, "free" and "whichever is later" are all there, and the scheme's name is the one RBI uses. U3 has the same gap as b. I'm not a native reader, so the owner decided: approved on 26 December, and in use since `87ad5c8`.
 
-**New lasting tests:** the exact English, and which number stands in which line, in English and in Hindi once it's used (`tests/eval/tasks.test.ts`). The browser test checks when the lines show. Three planted faults were each caught: a wrong number of days, the two numbers swapped in the Hindi, and the lines staying after the task is done.
+**Not translated:** in the nine other languages these lines stay in English. That would cost about ₹11, says the Builder.
+
+**New lasting tests:** the exact English, and which number stands in which line, in English and in Hindi (`tests/eval/tasks.test.ts`). The browser test checks when the lines show. Three planted faults were each caught: a wrong number of days, the two numbers swapped in the Hindi, and the lines staying after the task is done.
 
 ## Step 6: checked and fine
 

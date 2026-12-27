@@ -57,6 +57,10 @@ Acts as the live site with a stand-in counter and a stand-in Sarvam, so nothing 
 
 Lists every line the clerk and the feedback can say, for every possible set of answers. The check fails if one states a date, fee or consequence, or names a document that isn't in `docs/kyc-rules.md`. If a rule changes, update the allowed names in this file.
 
+## The step for "Nothing has changed": `tests/eval/plan-lines.test.ts`
+
+Holds the owner's exact words in English and Hindi. The check fails if any step promises again that a self-declaration is always enough, or that no documents are needed.
+
 ## The task list and calendar file: `tests/eval/tasks.test.ts`
 
 Makes a calendar file for every last date in two years and checks the day and the reminders. The check also fails if a next step states a date, fee, consequence, extra time or unknown document, if a task keeps anything beyond its eight fields, or if the files that save, list or export tasks, or keep the chosen language, could talk to a server.

@@ -74,18 +74,28 @@ describe("what to do if the bank doesn't reply", () => {
   const LINES = {
     title: "No reply, or not satisfied?",
     bankFirst: "Complain to your bank first. Keep the complaint number, the date and a copy.",
-    thenRbi: "If the bank doesn't reply within 30 days, or you aren't satisfied with its reply, you can complain to RBI for free at cms.rbi.org.in. Some kinds of complaint have a longer wait.",
+    thenRbi: "If the bank doesn't reply to your complaint within 30 days, or you aren't satisfied with its reply, you can complain to RBI for free at cms.rbi.org.in. Some kinds of complaint have a longer wait.",
     timeLimit: "Complain to RBI within 90 days after that wait ends, or after the bank's last message, whichever is later.",
     lastDate: "Keep to the last date in the bank's letter, even if you complain.",
     source: "Based on RBI's Integrated Ombudsman Scheme, 2026.",
   };
+  const HINDI: typeof LINES = {
+    title: "जवाब नहीं मिला, या जवाब से संतुष्ट नहीं हैं?",
+    bankFirst: "पहले अपने बैंक में शिकायत करें। शिकायत नंबर, तारीख़ और शिकायत की कॉपी संभालकर रखें।",
+    thenRbi: "अगर बैंक 30 दिन के अंदर आपकी शिकायत का जवाब न दे, या आप उसके जवाब से संतुष्ट न हों, तो आप cms.rbi.org.in पर RBI से मुफ़्त में शिकायत कर सकते हैं। कुछ तरह की शिकायतों में ज़्यादा इंतज़ार करना होता है।",
+    timeLimit: "RBI से शिकायत 90 दिन के अंदर करें। ये दिन उस इंतज़ार के ख़त्म होने से या बैंक के आख़िरी संदेश से गिने जाते हैं, जो भी बाद में हो।",
+    lastDate: "शिकायत करने पर भी, बैंक के पत्र में लिखी आख़िरी तारीख़ तक अपना काम पूरा करें।",
+    source: "RBI की एकीकृत ओम्बड्समैन योजना, 2026 के आधार पर।",
+  };
   const FACTS: Record<keyof typeof LINES, string[]> = { title: [], bankFirst: [], thenRbi: ["30", "cms.rbi.org.in"], timeLimit: ["90"], lastDate: [], source: ["2026"] };
   const facts = (line: string) => line.match(/\d+|[a-z]+(?:\.[a-z]+)+/gi) ?? [];
 
-  it("the English is exactly what the owner approved", () => expect(NO_REPLY.en).toEqual(LINES));
-  // Null until the owner approves it. This then checks it from the first day it's in the app.
+  it("the English and the Hindi are exactly what the owner approved", () => {
+    expect(NO_REPLY.en).toEqual(LINES);
+    expect(NO_REPLY.hi).toEqual(HINDI);
+  });
   it("in English and in Hindi, each number and the web address stand in the right line, and nothing else does", () => {
-    for (const lines of [NO_REPLY.en, NO_REPLY.hi ?? NO_REPLY.en]) {
+    for (const lines of [LINES, HINDI]) {
       for (const [name, expected] of Object.entries(FACTS)) expect(facts(lines[name as keyof typeof LINES]).sort(), name).toEqual([...expected].sort());
     }
   });
