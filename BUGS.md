@@ -1,6 +1,6 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `178530e`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `15d00fd`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
 
@@ -362,9 +362,19 @@ Reviewed at `84ce8d8`.
 
 **New lasting tests:** the exact English, and which number stands in which line, in all 11 languages, and that the 90 days count from the later date (`tests/eval/tasks.test.ts`). The browser test checks when the lines show. Three planted faults were each caught: a wrong number of days, the two numbers swapped in the Hindi, and the lines staying after the task is done.
 
-### 18. Lines in English without a language mark (small, open)
+### 18. Lines in English without a language mark (small, partly fixed)
 
-In the nine other languages, some lines stay in English because their translation was turned down or never made. Outside the complaint block, they aren't marked as English in the page. So a screen reader may read them aloud with, say, a Kannada voice, which is hard to follow. Sighted users notice nothing. The Builder found this, and it was so before `54464ea`. It can wait until after the hackathon.
+In the nine other languages, some lines stay in English because their translation was turned down or never made. Without a mark in the page, a screen reader may read them aloud with, say, a Kannada voice, which is hard to follow. Sighted users notice nothing.
+
+**Fixed in `178530e` and `15d00fd`:** the complaint block, and the lists of steps, documents and IDs on the "What to do" screen. **Still open:** the "Good to know" notes on that screen, and the other screens. It can wait until after the hackathon.
+
+### 19. "Only my address has changed": the new line is right
+
+Since `15d00fd` the third of the four steps says "The bank may also ask for proof of the new address." The owner approved the English and the Hindi. The nine other languages show it in English, marked as English.
+
+- **The fact:** it matches para 42(3)(iii) of RBI's KYC Directions, where the bank may ask for this if its own policy says so. The app says "may", and doesn't list the proof as something the user must bring.
+- **Nothing contradicts it:** no other line in the app says that documents aren't needed when the address has changed.
+- **A lasting test:** `tests/eval/plan-lines.test.ts` holds the approved words in all 11 languages.
 
 ## Step 6: checked and fine
 

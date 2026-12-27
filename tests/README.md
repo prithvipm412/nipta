@@ -57,9 +57,11 @@ Acts as the live site with a stand-in counter and a stand-in Sarvam, so nothing 
 
 Lists every line the clerk and the feedback can say, for every possible set of answers. The check fails if one states a date, fee or consequence, or names a document that isn't in `docs/kyc-rules.md`. If a rule changes, update the allowed names in this file.
 
-## The step for "Nothing has changed": `tests/eval/plan-lines.test.ts`
+## The steps for "Nothing has changed" and "Only my address has changed": `tests/eval/plan-lines.test.ts`
 
 Holds the owner's exact words in English and Hindi. The check fails if any step promises again that a self-declaration is always enough, or that no documents are needed.
+
+It also holds the owner's words for a new address, "The bank may also ask for proof of the new address.", in all 11 languages (English in the nine translated ones), and checks that this proof isn't listed as something the user must bring.
 
 ## The task list and calendar file: `tests/eval/tasks.test.ts`
 

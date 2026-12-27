@@ -29,3 +29,18 @@ describe("when nothing has changed", () => {
     for (const [language, lines] of Object.entries(SAVED)) expect(Object.keys(lines).filter((line) => /That is enough|don't need new/.test(line)), language).toEqual([]);
   });
 });
+
+/** The owner's words of 27 December. Para 42(3)(iii): the bank may ask for this if its own policy says so. So it is "may", and never on the list of things to bring. */
+describe("when only the address has changed", () => {
+  const ADDRESS_EN = "The bank may also ask for proof of the new address.";
+  const ADDRESS_HI = "बैंक नए पते का प्रमाण भी माँग सकता है।";
+  const plans = (["rekyc_advance_notice", "rekyc_reminder"] as const).flatMap((docType) => [true, false].map((isJoint) => planFor({ docType, isJoint }, "address_only")!));
+
+  it.each(APP_LANGUAGES)("the steps say exactly what the owner approved, once (%s)", (language) => {
+    const expected = same(language === "hi" ? ADDRESS_HI : ADDRESS_EN);
+    for (const { steps } of plans) expect(steps.filter((line) => same(lineIn(line, language)) === expected)).toHaveLength(1);
+  });
+  it("proof of the new address isn't listed as something the user must bring", () => {
+    for (const { documents } of plans) expect(documents).toEqual([]);
+  });
+});
