@@ -2,8 +2,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { calendarFile } from "../../src/lib/calendar";
 import { isKycType, KYC_TYPES } from "../../src/lib/doc-types";
+import { APP_LANGUAGES } from "../../src/lib/languages";
 import { needsCase, NO_REPLY, PLAN_CASES } from "../../src/lib/rules";
 import { followUp, newTaskId, STATUSES, taskSchema, withoutOldAnswer, type Task } from "../../src/lib/tasks";
+import { textIn } from "../../src/lib/translate";
 
 /** Step 7: the task list and the calendar file. A wrong date or an invented step here would reach the user days later, with nobody to check it. */
 const DAY = 86_400_000;
@@ -94,10 +96,16 @@ describe("what to do if the bank doesn't reply", () => {
     expect(NO_REPLY.en).toEqual(LINES);
     expect(NO_REPLY.hi).toEqual(HINDI);
   });
-  it("in English and in Hindi, each number and the web address stand in the right line, and nothing else does", () => {
-    for (const lines of [LINES, HINDI]) {
-      for (const [name, expected] of Object.entries(FACTS)) expect(facts(lines[name as keyof typeof LINES]).sort(), name).toEqual([...expected].sort());
-    }
+  it.each(APP_LANGUAGES)("each number and the web address stand in the right line, and nothing else does (%s)", (language) => {
+    const lines = textIn(NO_REPLY, language);
+    for (const [name, expected] of Object.entries(FACTS)) expect(facts(lines[name as keyof typeof LINES]).filter((fact) => fact !== "KYC" && fact !== "RBI").sort(), name).toEqual([...expected].sort());
+  });
+  /** "Whichever is later", as I read it on 27 December. Without it, somebody could count the 90 days from the wrong day and lose their complaint. */
+  const LATER = { en: "whichever is later", hi: "जो भी बाद में हो", bn: "পরের তারিখ থেকে গণনা", gu: "જે પણ પછીથી હોય, તે પછી 90", kn: "ಯಾವುದು ತಡವೋ ಆ ದಿನಾಂಕದ ನಂತರ 90", ml: "ഏതാണോ പിന്നീട് വരുന്നത്", mr: "नंतरच्या तारखेपासून", or: "ଯେଉଁ ତାରିଖଟି ପରବର୍ତ୍ତୀ, ସେହି ତାରିଖରୁ", pa: "ਜੋ ਵੀ ਬਾਅਦ ਵਿੱਚ ਹੋਵੇ", te: "ఏది ఆలస్యమైతే అది" };
+  it.each(APP_LANGUAGES)("the 90 days count from the later of the two dates (%s)", (language) => {
+    // Tamil shows the English: Sarvam's word for "later" there isn't one we could confirm.
+    const { timeLimit } = textIn(NO_REPLY, language);
+    expect(timeLimit.normalize("NFC")).toContain((language === "ta" ? LATER.en : LATER[language]).normalize("NFC"));
   });
 });
 

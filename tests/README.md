@@ -65,7 +65,7 @@ Holds the owner's exact words in English and Hindi. The check fails if any step 
 
 Makes a calendar file for every last date in two years and checks the day and the reminders. The check also fails if a next step states a date, fee, consequence, extra time or unknown document, if a task keeps anything beyond its eight fields, or if the files that save, list or export tasks, or keep the chosen language, could talk to a server.
 
-It also holds the approved words for "No reply, or not satisfied?" (R12), and checks that the 30 days, the 90 days and RBI's web address stand in the right lines, in English and in Hindi. If RBI changes a time limit, change it here too.
+It also holds the approved words for "No reply, or not satisfied?" (R12), and checks that the 30 days, the 90 days and RBI's web address stand in the right lines in all 11 languages, and that the 90 days count from the later of the two dates. If RBI changes a time limit, change it here too.
 
 ## The browser test: `tests/browser/full-flow.ts`
 

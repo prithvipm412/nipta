@@ -1,6 +1,6 @@
 # Open problems
 
-Written by the Checker, 25 December 2026. Covers the Builder's commits up to `285610d`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
+Written by the Checker, 25 December 2026. Covers the Builder's commits up to `178530e`. **Items 1 and 3 to 7 are fixed.** The other numbers stay the same.
 
 `npm run check` passes: 30 of 30 letters, 15 of 15 held-out messages, and every unit test.
 
@@ -352,9 +352,19 @@ Reviewed at `84ce8d8`.
 
 **The Hindi in Part 12:** I found no line that is stronger or weaker than the English. The numbers, the address, "free" and "whichever is later" are all there, and the scheme's name is the one RBI uses. U3 has the same gap as b. I'm not a native reader, so the owner decided: approved on 26 December, and in use since `87ad5c8`.
 
-**Not translated:** in the nine other languages these lines stay in English. That would cost about ₹11, says the Builder.
+**The nine other languages** (`54464ea`, read on 27 December):
 
-**New lasting tests:** the exact English, and which number stands in which line, in English and in Hindi (`tests/eval/tasks.test.ts`). The browser test checks when the lines show. Three planted faults were each caught: a wrong number of days, the two numbers swapped in the Hindi, and the lines staying after the task is done.
+- I read all 54 lines. In every language, "first" with the bank, the 30 days for an answer to the complaint, the web address, "free" and the longer wait are there.
+- **The 90 days** are clear in eight languages. In Bengali, Marathi and Odia the first sentence is clumsy, but the second one settles it: count from the later of the two dates.
+- **Tamil, the 90 days: shows the English since `178530e`.** The word for "whichever is later" came back as "பிந்தமோ". I don't know it as a Tamil word, and would expect "பிந்தையதோ". A reader could be unsure which date counts.
+- **Small, can stay:** in Marathi and Telugu the scheme's year stands alone at the end ("…, 2026."). Tamil calls RBI "ரிசர்வ் வங்கி" (Reserve Bank), like its other lines.
+- **Not done:** these lines weren't translated back, because no more spending was approved, and no native reader has seen them.
+
+**New lasting tests:** the exact English, and which number stands in which line, in all 11 languages, and that the 90 days count from the later date (`tests/eval/tasks.test.ts`). The browser test checks when the lines show. Three planted faults were each caught: a wrong number of days, the two numbers swapped in the Hindi, and the lines staying after the task is done.
+
+### 18. Lines in English without a language mark (small, open)
+
+In the nine other languages, some lines stay in English because their translation was turned down or never made. Outside the complaint block, they aren't marked as English in the page. So a screen reader may read them aloud with, say, a Kannada voice, which is hard to follow. Sighted users notice nothing. The Builder found this, and it was so before `54464ea`. It can wait until after the hackathon.
 
 ## Step 6: checked and fine
 
