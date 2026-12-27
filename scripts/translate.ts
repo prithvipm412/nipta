@@ -120,10 +120,8 @@ const OFFICIAL = "Contact your bank only through its official number or branch, 
 const FOR_EXAMPLE = "The bank may still ask for new documents. For example, the documents you gave earlier may have expired.";
 /** Malayalam took {X} for a phone number. */
 const ON_WEBSITE = "If the bank doesn't reply to your complaint within 30 days, or you aren't satisfied with its reply, you can complain to RBI for free on the website {X}.";
-/** Tamil tied the 90 days only to the end of the wait. In this order, four other languages had them count from the later of the two. */
-const LATER_FIRST = "After that waiting period ends, or after the bank's last message, whichever is later, complain to RBI within 90 days.";
-/** The same for Malayalam, in fewer letters, because only 26 paise were left. */
-const LATER_FIRST_SHORT = "After that wait ends, or after the bank's last message, whichever is later, complain to RBI within 90 days.";
+/** Malayalam lost "whichever is later" until the two dates came first. */
+const LATER_FIRST = "After that wait ends, or after the bank's last message, whichever is later, complain to RBI within 90 days.";
 const REWORDED: Partial<Record<Translated, Record<string, string>>> = {
   gu: { [SCREENS.en.scam]: `Stop. ${HIGH}` },
   kn: {
@@ -135,7 +133,7 @@ const REWORDED: Partial<Record<Translated, Record<string, string>>> = {
   ml: {
     [MAY_ASK]: FOR_EXAMPLE,
     [THEN_RBI]: ON_WEBSITE,
-    [NO_REPLY.en.timeLimit]: LATER_FIRST_SHORT,
+    [NO_REPLY.en.timeLimit]: LATER_FIRST,
     [SCREENS.en.scam]: `Stop. ${VERY_HIGH}`,
     [LIKELY]: `${VERY_HIGH} ${OFFICIAL}`,
     [MACHINE_NOTE]: CHECKED_BY_NOBODY,
@@ -154,14 +152,14 @@ const REWORDED: Partial<Record<Translated, Record<string, string>>> = {
     [SCREENS.en.report]: "Report it at {X} or call 1930.",
   },
   // "Stop" alone came back as an order to a child.
-  ta: { [SCREENS.en.scam]: `Please stop. ${HIGH}`, [LIKELY]: `${HIGH} ${OFFICIAL}`, [MAY_ASK]: FOR_EXAMPLE, [NO_REPLY.en.timeLimit]: LATER_FIRST },
+  ta: { [SCREENS.en.scam]: `Please stop. ${HIGH}`, [LIKELY]: `${HIGH} ${OFFICIAL}`, [MAY_ASK]: FOR_EXAMPLE },
   // "As a precaution" came back as "carefully", which is still right to do. "In case the bank asks for them" came back as "if the bank asks", so it isn't used.
   te: { [SCREENS.en.scam]: `Please stop. ${HIGH}`, [LIKELY]: `${HIGH} ${OFFICIAL}` },
 };
 
 /** Tamil kept the "never" only in a sentence of its own. */
 const REAL_BANK = "A real bank will never ask you for these details.";
-/** These tied the 90 days only to the end of the wait, or lost "whichever is later". This says it once more, on its own. It has no number, so the check for lost numbers still works. */
+/** These tied the 90 days only to the end of the wait. This says it once more, on its own. It has no number, so the check for lost numbers still works. */
 const FROM_THE_LATER = [NO_REPLY.en.timeLimit, "Count these days from the later of the two dates."];
 const PIECES_IN: Partial<Record<Translated, Record<string, string[]>>> = {
   bn: { [NO_REPLY.en.timeLimit]: FROM_THE_LATER },

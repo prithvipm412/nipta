@@ -84,12 +84,14 @@ const UTILITY_BILL = "A utility bill or rent agreement is only a temporary addre
 const LIKELY = SCAM_RESULT.likely.en;
 /**
  * Lines that came back wrong in one language, so they are shown in English there: "what else they need" became "what else you need", and a "utility
- * bill" a "useful bill", or in Malayalam a proof of a temporary address. "Voter ID" came back partly in Tamil letters.
+ * bill" a "useful bill", or in Malayalam a proof of a temporary address. "Voter ID" came back partly in Tamil letters. In Tamil, "whichever is later"
+ * came back as a word that isn't one, and it decides from which date the 90 days count.
  */
 export const TURNED_DOWN: Partial<Record<Translated, string[]>> = {
   kn: [WHAT_ELSE, UTILITY_BILL],
   ml: [UTILITY_BILL, "Voter ID"],
   or: [UTILITY_BILL],
+  ta: [NO_REPLY.en.timeLimit],
   te: [WHAT_ELSE],
 };
 

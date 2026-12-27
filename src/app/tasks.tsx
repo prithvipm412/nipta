@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { daysBetween, formatDate, todayInIndia } from "@/lib/dates";
-import type { AppLanguage } from "@/lib/languages";
+import { isTranslated, type AppLanguage } from "@/lib/languages";
 import { NO_REPLY } from "@/lib/rules";
 import { followUp, inOrder, STATUSES, taskName, type Status, type Task } from "@/lib/tasks";
 import { lineIn, textIn } from "@/lib/translate";
@@ -96,16 +96,23 @@ export function TaskList({ tasks, language, onOpen }: { tasks: Task[]; language:
   );
 }
 
-/** What to do if the bank doesn't answer (R12). */
+/** What to do if the bank doesn't answer (R12). A line that stays in English says so, or a screen reader would read it in the voice of another language. */
 function NoReply({ language }: { language: AppLanguage }) {
   const t = textIn(NO_REPLY, language);
+  const lang = (name: keyof typeof t) => (isTranslated(language) && t[name] === NO_REPLY.en[name] ? "en" : undefined);
   return (
     <section className={`${card} space-y-2 text-lg`}>
-      <h3 className="font-bold">{t.title}</h3>
-      {[t.bankFirst, t.thenRbi, t.timeLimit, t.lastDate].map((line) => (
-        <p key={line}>{line}</p>
+      <h3 lang={lang("title")} className="font-bold">
+        {t.title}
+      </h3>
+      {(["bankFirst", "thenRbi", "timeLimit", "lastDate"] as const).map((name) => (
+        <p key={name} lang={lang(name)}>
+          {t[name]}
+        </p>
       ))}
-      <p className="text-base text-muted">{t.source}</p>
+      <p lang={lang("source")} className="text-base text-muted">
+        {t.source}
+      </p>
     </section>
   );
 }

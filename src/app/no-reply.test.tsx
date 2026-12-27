@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { TURNED_DOWN } from "../../scripts/english-lines";
 import { KYC_TYPES, type KycType } from "../lib/doc-types";
 import { lostFact } from "../lib/keeps-facts";
 import { APP_LANGUAGES, isTranslated } from "../lib/languages";
@@ -49,8 +50,19 @@ describe("if the bank doesn't reply", () => {
   it.each(APP_LANGUAGES)("it is complete in every language, with every number and the web address (%s)", (language) => {
     for (const [name, line] of Object.entries(textIn(NO_REPLY, language))) {
       expect(block({ language })).toContain(line);
-      if (isTranslated(language)) expect(lostFact(NO_REPLY.en[name as keyof typeof NO_REPLY.en], line, language), line).toBeNull();
+      const english = NO_REPLY.en[name as keyof typeof NO_REPLY.en];
+      if (isTranslated(language) && !TURNED_DOWN[language]?.includes(english)) expect(lostFact(english, line, language), line).toBeNull();
     }
+  });
+
+  it.each(APP_LANGUAGES)("only a line that was turned down is in English, and it is marked as English (%s)", (language) => {
+    const marked = [...block({ language })!.matchAll(/<(?:h3|p) lang="en"[^>]*>(.*?)<\/(?:h3|p)>/g)].map(([, words]) => words);
+    expect(marked).toEqual(isTranslated(language) ? APPROVED.filter((line) => TURNED_DOWN[language]?.includes(line)) : []);
+  });
+
+  // "Whichever is later" came back as a word that isn't one, and it decides from which date the 90 days count.
+  it("in Tamil the 90 days are in English", () => {
+    expect(block({ language: "ta" })).toContain('<p lang="en">Complain to RBI within 90 days after that wait ends, or after the bank\'s last message, whichever is later.</p>');
   });
 
   it("the Hindi is the one the owner approved in Part 12, and keeps every number and the web address", () => {
