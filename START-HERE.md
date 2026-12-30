@@ -56,22 +56,6 @@ SARVAM_API_KEY=your-key-here
 
 Never paste the key into the chat or commit it.
 
-## 4b. The beta voice model (keep it secret)
-
-Make a private notes file, which never gets uploaded:
-
-```
-mkdir -p ~/nipta/docs/private
-touch ~/nipta/docs/private/beta-tts.md
-open -e ~/nipta/docs/private/beta-tts.md
-```
-
-Paste the "Get started" link from Sarvam's email into that file and save it. Then tell the Builder:
-
-> Read docs/private/beta-tts.md and the docs it links to. Follow "The beta TTS model" section of CLAUDE.md. Never write the model's name or link anywhere public.
-
-Before your first push, run `git status` and check `docs/private` isn't listed.
-
 ## 5. Merging the two folders (a few times a day)
 
 ```

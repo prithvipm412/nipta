@@ -65,14 +65,13 @@ This is async (job → poll → results), not a single request — the server ro
 ## 4. Read aloud / clerk voice — Text to Speech (Bulbul)
 
 - **Endpoint:** `POST /text-to-speech` (`application/json`)
-- **Fallback model (public, non-beta):** `bulbul:v4-flash` — use this name everywhere in code, docs, UI and commit messages.
+- **Fallback model:** `bulbul:v4-flash` — use this name everywhere in code, docs, UI and commit messages.
 - **Default if `model` omitted:** `bulbul:v3` (older) — always pass `model` explicitly so we get v4-flash.
 - **Required fields:** `text` (1–2,500 chars; write Indic words in native script), `language_code` (one of `bn-IN, en-IN, gu-IN, hi-IN, kn-IN, ml-IN, mr-IN, od-IN, pa-IN, ta-IN, te-IN`).
 - **Speakers:** `bulbul:v4-flash` uses persona IDs like `<name>_<language>_<style>` (e.g. `simran_en_customer`); default `shubh_enhi_ads`. Speaker IDs are not shared between v3 and v4-flash — mismatched speaker/model returns `400`.
 - **The nine translated languages** are always read by `bulbul:v4-flash`: `roopa_bn_conversational`, `pooja_gu_customer`, `sahana_kn_customer`, `sreejith_ml_customer`, `ritu_mr_insurance`, `ipsita_or_customer`, `jaspal_pa_banking`, `nila_ta_customer`, `bindu_te_customer`. They leave out the sentence quoted from the letter, which is in English or Hindi.
 - **Optional:** `pace` (0.5–2.0), `pitch` (-0.5–0.5), `loudness` (0.1–2.5), `temperature` (0.01–1.0), `speech_sample_rate` (8000–48000 Hz, default 22050), `output_audio_codec` (`mp3|linear16|mulaw|alaw|opus|flac|aac|wav`, default wav), `enable_preprocessing`, `dict_id`.
 - **Response:** JSON, not raw audio bytes: `{ "request_id": "...", "audios": ["<base64>", ...] }` — decode it, and save it only for our own fixed lines.
-- **Note on our own beta TTS model:** per `CLAUDE.md` §4, its name/model-ID/docs link must never appear here or anywhere public. Its model ID lives only in `.env.local` / Vercel env as `SARVAM_TTS_BETA_MODEL`; code refers to it only as "Sarvam's latest TTS model" and falls back to `bulbul:v4-flash` automatically on empty config, error or >4s timeout.
 
 ---
 

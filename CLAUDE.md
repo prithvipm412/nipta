@@ -44,20 +44,14 @@ Before writing any Sarvam code, read https://docs.sarvam.ai/llms.txt and write t
 | Read the letter | Document AI (Parse) or Sarvam Vision | Keep the raw text; extraction works from it |
 | Extract fields, explain, draft, role-play | Sarvam-105B (chat) | Structured JSON output for extraction |
 | User speaks | Speech to text (Saaras) | Hindi, English, Hinglish |
-| Read aloud and the clerk's voice | Sarvam's latest TTS model (beta), falling back to Bulbul v4 Flash | Save only fixed audio: the clerk's lines and the sample letters |
+| Read aloud and the clerk's voice | Sarvam's latest TTS model, falling back to Bulbul v4 Flash | Save only fixed audio: the clerk's lines and the sample letters |
 | Optional | Translate | Only if the chat model's Hindi isn't good enough |
 
 Using several products earns hackathon points, but **only add one when it works fully**.
 
-### The beta TTS model (confidential)
+**Voice fallback:** if the first voice isn't set up, fails or times out (4 s), use Bulbul v4 Flash automatically. The user never sees an error, only the other voice.
 
-The owner has early access to Sarvam's latest TTS model until 30 Dec. Sarvam asked that its **name and docs link are never shared**.
-
-- Its docs link and notes live only in `docs/private/beta-tts.md` (git-ignored). Its model ID and any special base URL live only in `.env.local` and Vercel environment variables, as `SARVAM_TTS_BETA_MODEL` and `SARVAM_TTS_BETA_URL`.
-- **Never** write its name or link in code, comments, commit messages, `docs/sarvam-notes.md`, the UI, logs or anything public. Call it "Sarvam's latest TTS model".
-- **Fallback:** if `SARVAM_TTS_BETA_MODEL` is empty or a call fails or times out (4 s), use Bulbul v4 Flash automatically. The user never sees an error, only the other voice.
-- Pre-generate and save the audio for the sample letters and demo role-play, so the demo sounds right after access ends.
-- Check the cost of one call on the dashboard before using it widely; its price isn't public.
+**Private notes** live only in `docs/private/` (git-ignored). Never copy anything from there into code, comments, commit messages, docs, the UI or logs.
 
 ## 5. Accuracy rules (the most important section)
 
@@ -105,7 +99,7 @@ Scam screen: say it's very likely a fraud and why (the flags found), what not to
 
 - The Checker builds the eval first (25 Dec), so the Builder always has a target.
 - The Checker reviews every Builder commit: reads the diff, runs the checks, and writes problems to `BUGS.md` with steps to reproduce.
-- **Merging** (owner's rule, 26 Dec): the Builder merges `check` into `main` (`git merge check` in `~/nipta`) without asking the owner, if all four hold: the Checker says it's ready; it changes only notes, tests or docs; the full check passes; and nothing private is in it (keys, held-out messages, real names, the beta model's name). `main` goes back into `check` with `git merge main` in `~/nipta-check`.
+- **Merging** (owner's rule, 26 Dec): the Builder merges `check` into `main` (`git merge check` in `~/nipta`) without asking the owner, if all four hold: the Checker says it's ready; it changes only notes, tests or docs; the full check passes; and nothing private is in it (keys, held-out messages, real names, anything from `docs/private/`). `main` goes back into `check` with `git merge main` in `~/nipta-check`.
 - The Builder still asks the owner before anything that changes the app's behaviour, spends credit or deletes something.
 - If the two disagree, this file wins. Change this file only when the owner agrees.
 
@@ -144,7 +138,7 @@ Then the owner tries it on a phone. A feature is done only when the check passes
 | 26 Dec | Steps 1–4 for all letter types; scam check; eval green on clean letters |
 | 27 Dec | Steps 5–6 (draft and role-play); degraded letters pass |
 | 28 Dec | Step 7; 3–5 real people try it on their phones; fix what confuses them |
-| 29 Dec | **Feature freeze.** Only fixes. Record the backup demo video. Test on a second phone. Owner picks the track. Test with `SARVAM_TTS_BETA_MODEL` empty to check the fallback |
+| 29 Dec | **Feature freeze.** Only fixes. Record the backup demo video. Test on a second phone. Owner picks the track. Test the voice fallback |
 | 30 Dec | Submit early in the day. Check the credit balance first |
 
 ## 11. Files
